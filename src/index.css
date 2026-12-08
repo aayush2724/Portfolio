@@ -1,10 +1,3 @@
-/* ── Self-hosted fonts ──────────────────────────────────────────────────────
-   Inter, JetBrains Mono and Instrument Serif come from the @fontsource packages
-   (SIL Open Font License, latin subset only — the site is English) and are
-   bundled by Vite; Clash Display (Indian Type
-   Foundry, Fontshare free licence) is served from /public/fonts. No request
-   leaves this origin for a font — visitor IPs never reach a font CDN and two
-   render-critical third-party connections are gone. */
 @import "@fontsource/inter/latin-300.css";
 @import "@fontsource/inter/latin-400.css";
 @import "@fontsource/inter/latin-500.css";
@@ -20,48 +13,31 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Design tokens ──────────────────────────────────────────────────────────── */
+/* ── Design tokens ──────────────────────────────────────────────────────────
+   Acid lime on near-black, with surfaces lifted a step off the page so cards,
+   the terminal and the nav read as planes instead of outlines. Every colour on
+   the site derives from these. The *-rgb twins are the same colour as
+   space-separated channels so components (and Tailwind's /opacity modifiers)
+   can tint a token at any alpha — rgb(var(--accent-rgb) / 0.15). Keep each
+   pair in sync. */
 :root {
-  --bg: #0a0a0b;
-  --surface: #101014;
-  --fg: #f4f4f5;
-  --muted: #8b8b93;
-  --line: rgba(255,255,255,0.10);
-  --accent: #d4ff3f;     /* ← change this one line to re-theme the whole site */
-  --accent-ink: #0a0a0b; /* text that sits on the accent */
+  --bg: #09090b;
+  --bg-rgb: 9 9 11;
+  --surface: #131316;
+  --fg: #f4f2e9;
+  --fg-rgb: 244 242 233;
+  --muted: #acaeaa;
+  --line: rgb(243 243 245 / 0.10);
+  --accent: #d4ff3f;           /* acid lime */
+  --accent-rgb: 212 255 63;
+  --accent-ink: #09090b;       /* text that sits on the accent */
+  --ember: #ff9900;            /* hot secondary: streak card, LeetCode heatmap, low signal in Pluck It */
+  --ember-rgb: 255 153 0;
+  --ok: #52d273;               /* status dots only ("available", "live") — never decoration */
 }
-
-/* ── Clash Display (self-hosted) ────────────────────────────────────────────
-   Weights 400–700 are the ones the site uses; Tailwind's font-extrabold (800)
-   resolves to 700. The two first-paint weights are preloaded from index.html. */
-@font-face {
-  font-family: "Clash Display";
-  src: url("/fonts/ClashDisplay-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Clash Display";
-  src: url("/fonts/ClashDisplay-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Clash Display";
-  src: url("/fonts/ClashDisplay-Semibold.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Clash Display";
-  src: url("/fonts/ClashDisplay-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* Alternates tried and parked (swap the eight paired values above):
+   amber   --bg #0c0b09 · --surface #151310 · --fg #f3efe7 · --muted #9b958a · --accent #ffb224 (255 178 36) · --ember #ff6a3d
+   cyan    --bg #07090d · --surface #0e1218 · --fg #eef2f7 · --muted #8a94a3 · --accent #3de0ff (61 224 255)  · --ember #ff7059 */
 
 /* ── Reset ──────────────────────────────────────────────────────────────────── */
 *,
@@ -173,8 +149,8 @@ a:focus-visible {
    avoids touching layout; disabled on touch devices where the repaint cost
    outweighs the flourish. */
 @keyframes glow-breathe {
-  0%, 100% { box-shadow: 0 0 24px 0 rgba(212, 255, 63, 0.25); }
-  50%      { box-shadow: 0 0 44px 6px rgba(212, 255, 63, 0.45); }
+  0%, 100% { box-shadow: 0 0 24px 0 rgb(var(--accent-rgb) / 0.25); }
+  50%      { box-shadow: 0 0 44px 6px rgb(var(--accent-rgb) / 0.45); }
 }
 @media (pointer: fine) {
   .glow-pill {
@@ -208,15 +184,15 @@ a:focus-visible {
 .fog-a {
   background: radial-gradient(
     60% 85% at 50% 100%,
-    rgba(165, 195, 225, 0.28),
-    rgba(165, 195, 225, 0.10) 45%,
+    rgba(165, 195, 225, 0.26),
+    rgba(165, 195, 225, 0.09) 45%,
     transparent 72%
   );
 }
 .fog-b {
   background: radial-gradient(
     48% 70% at 28% 100%,
-    rgba(205, 225, 245, 0.16),
+    rgba(205, 225, 245, 0.15),
     transparent 65%
   );
 }
@@ -359,3 +335,159 @@ a:focus-visible {
   0%, 60%, 100% { transform: translateY(0); }
   30%           { transform: translateY(-5px); }
 }
+
+/* ── Custom cursor ──────────────────────────────────────────────────────────
+   AccentCursor stamps html.cursor-custom once it is running on a fine-pointer,
+   motion-OK device; only then is the native pointer hidden, so a script
+   failure never leaves the visitor without a cursor. Fields keep the native
+   I-beam (the overlay fades out over them). */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.cursor-custom,
+  html.cursor-custom * {
+    cursor: none !important;
+  }
+  html.cursor-custom input,
+  html.cursor-custom textarea,
+  html.cursor-custom select,
+  html.cursor-custom [contenteditable="true"] {
+    cursor: auto !important;
+  }
+}
+
+/* ── HQ room on touch devices ───────────────────────────────────────────────
+   The canvas lets vertical pans through to the page and keeps sideways drags
+   for looking around (react-three-fiber would otherwise set touch-action:
+   none). Markers grow into comfortable tap targets. */
+.hq-room canvas {
+  touch-action: pan-y !important;
+}
+@media (pointer: coarse) {
+  .hq-marker {
+    padding: 8px 14px 8px 8px;
+    font-size: 11px;
+  }
+}
+
+/* ── 404 hunt ───────────────────────────────────────────────────────────────
+   The "shortcut home" button pulses once the visitor finds the page. Lives
+   here rather than in a <style> on 404.html because of the strict style-src. */
+@keyframes nf-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--accent-rgb) / 0.55); }
+  70% { box-shadow: 0 0 0 12px rgb(var(--accent-rgb) / 0); }
+}
+.nf-pulse {
+  animation: nf-pulse 1.6s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-pulse { animation: none; }
+}
+
+/* ── Blog ───────────────────────────────────────────────────────────────────
+   Posts reuse the README renderer, whose paragraphs are sized for a project
+   card. Reading-length prose gets a size and measure of its own. */
+.blog-body p,
+.blog-body li {
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.blog-body p {
+  color: rgb(var(--fg-rgb) / 0.86);
+}
+.blog-body > :first-child {
+  margin-top: 0;
+}
+
+/* Hero: the ticker's caret. */
+.hero-caret {
+  animation: hero-caret 1.05s steps(1, end) infinite;
+}
+@keyframes hero-caret {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-caret { animation: none; }
+}
+
+/* Deck screenshot → case-study cover (ProjectsBold openCaseStudy). The
+   cover morphs on the ENTER curve; the rest of the page crossfades quickly. */
+::view-transition-group(project-cover) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+
+/* SoundToggle: equaliser bars that move only while sound is on. */
+.sound-bars > span {
+  width: 2px;
+  height: 30%;
+  border-radius: 1px;
+  transition: height 0.3s ease;
+}
+.sound-bars.is-on > span {
+  animation: sound-bar 1.1s ease-in-out infinite alternate;
+}
+@keyframes sound-bar {
+  0% { height: 25%; }
+  50% { height: 100%; }
+  100% { height: 45%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-bars.is-on > span { animation: none; height: 70%; }
+}
+
+:root { --poster-face: 'Inter', sans-serif; }
+
+.chapter-title {
+  font: 800 clamp(2.3rem, 6.2vw, 6rem)/1.04 var(--poster-face);
+  font-stretch: 88%;
+  letter-spacing: -.055em;
+}
+.chapter-title .serif-accent { color: var(--accent); }
+.primary-nav-links {
+  padding: 5px 10px 6px;
+  border: 1px solid color-mix(in srgb, var(--fg) 9%, transparent);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  box-shadow: 0 2px 0 rgb(0 0 0 / .5), 0 6px 16px rgb(0 0 0 / .24);
+}
+.primary-nav-link {
+  padding: .45rem .9rem;
+  border-radius: 999px;
+  color: var(--fg);
+  font-size: .875rem;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .primary-nav-link {
+    transition: transform .18s ease-out;
+  }
+  .primary-nav-link:hover {
+    transform: translateY(-3px);
+  }
+}
+.primary-nav-link:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.hero-shell-button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg);
+  transition: color .2s;
+}
+.hero-shell-button:hover {
+  color: var(--accent);
+}
+.hero-shell-button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.project-scrubber { width: clamp(4rem, 25vw, 18rem); height: 44px; accent-color: var(--accent); }
+#about, #contact, #life, #now { background: #0e1511; }
+#stats { background-color: #111c20; --accent: #9de9ff; }
+#stats .chapter-title { letter-spacing: -.065em; }
+#now { --journal-paper: #19221b; }
+#contact .glow-pill { animation: none; }

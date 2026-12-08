@@ -1,0 +1,73 @@
+.blog-page {
+  --journal-paper: #19221b;
+}
+
+.blog-filter {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--fg);
+  font-size: 0.8125rem;
+}
+
+.blog-filter:hover,
+.blog-filter[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.blog-filter[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--journal-paper));
+  font-weight: 600;
+}
+
+.blog-filter:focus-visible,
+.blog-section-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.blog-timeline-model {
+  position: relative;
+  min-height: 10rem;
+  perspective: 490px;
+  pointer-events: none;
+}
+
+.blog-timeline-stack {
+  position: absolute;
+  inset: 0;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: auto;
+  transform: translateY(1.4rem) rotateX(58deg) rotateZ(-38deg);
+  transform-style: preserve-3d;
+}
+
+.blog-timeline-layer {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--muted) 65%, var(--line));
+  border-radius: 0.65rem;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 13px, var(--line) 13px 14px),
+    var(--journal-paper);
+  box-shadow: 0 5px 0 var(--line);
+  transform: translateZ(var(--layer-height));
+  transition: transform 230ms ease, border-color 230ms ease;
+}
+
+.blog-timeline-layer[data-selected="true"] {
+  border-color: var(--accent);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 13px, var(--line) 13px 14px),
+    color-mix(in srgb, var(--accent) 25%, var(--journal-paper));
+  box-shadow: 0 5px 0 var(--line), 0 0 16px color-mix(in srgb, var(--accent) 30%, transparent);
+  transform: translate3d(15px, -8px, var(--layer-height));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-timeline-layer {
+    transition: none;
+  }
+}

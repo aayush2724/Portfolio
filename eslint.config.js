@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks"
 import jsxA11y from "eslint-plugin-jsx-a11y"
 
 export default [
-  { ignores: ["dist/**", "node_modules/**", "scripts/og/**", ".kiro/**", "coverage/**"] },
+  { ignores: ["dist/**", "node_modules/**", "scripts/og/**", ".kiro/**", "coverage/**", "backend/**"] },
   js.configs.recommended,
   react.configs.flat.recommended,
   react.configs.flat["jsx-runtime"],
@@ -14,7 +14,8 @@ export default [
     files: ["**/*.{js,jsx,mjs}"],
     plugins: { "react-hooks": reactHooks },
     languageOptions: {
-      ecmaVersion: 2023,
+      // "latest" so the parser accepts import attributes (`with { type: "json" }`).
+      ecmaVersion: "latest",
       sourceType: "module",
       globals: { ...globals.browser, ...globals.node, ...globals.es2021 },
       parserOptions: { ecmaFeatures: { jsx: true } },
@@ -32,7 +33,7 @@ export default [
   {
     // react-three-fiber elements take three.js constructor props that are not
     // DOM attributes; the unknown-property rule has no way to know that.
-    files: ["src/components/LazyDevPage.jsx", "src/components/ShaderScene.jsx", "src/components/sentira/ParticleWave.jsx"],
+    files: ["src/components/LazyDevPage.jsx", "src/components/CinemaStage.jsx", "src/three/**/*.jsx", "src/components/sentira/ParticleWave.jsx"],
     rules: { "react/no-unknown-property": "off" },
   },
 ]

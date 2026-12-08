@@ -41,56 +41,51 @@ const STACK = [
     demo: "ui",
     skills: [
       "React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion",
-      "Three.js", "Vite", "Zustand", "GSAP", "Responsive Design",
+      "Three.js", "GSAP", "Vite", "Pyodide / WebAssembly", "Responsive Design",
     ],
     rot: -2.5,
-    lift: "",
   },
   {
     label: "backend",
     headline: "Systems",
     demo: "api",
     skills: [
-      "Node.js", "Express", "FastAPI", "GraphQL", "MongoDB", "PostgreSQL",
-      "Redis", "Prisma", "Supabase", "WebSockets", "Socket.io", "Nginx",
+      "FastAPI", "Node.js", "Express", "REST APIs", "WebSockets", "Server-Sent Events",
+      "PostgreSQL", "Redis", "MongoDB", "RQ", "Drizzle", "Prisma", "JWT", "OAuth 2.0", "Nginx",
     ],
     rot: 1.8,
-    lift: "lg:translate-y-10",
   },
   {
     label: "languages",
     headline: "Foundations",
     demo: "sort",
     skills: [
-      "Python", "C++", "JavaScript", "SQL", "Bash", "DSA",
-      "System Design", "OOP", "Linux",
+      "Python", "C++", "Java", "JavaScript", "TypeScript", "SQL", "Bash",
+      "DSA", "System Design", "OOP", "Linux",
     ],
     rot: -1.6,
-    lift: "lg:translate-y-3",
   },
   {
     label: "ai / ml",
     headline: "Intelligence",
     demo: "agent",
     skills: [
-      "LLMs", "RAG", "GenAI", "LangChain", "LangGraph", "Agentic AI",
-      "Embeddings", "Vector DBs", "Prompt Engineering", "Fine-tuning",
-      "Quantization", "PyTorch", "Hugging Face", "Transformers",
-      "LLM Evals", "OpenCV",
+      "LLMs", "RAG", "LangChain", "LangGraph", "Agentic AI",
+      "Embeddings", "FAISS", "Vector Search", "Hugging Face Transformers",
+      "Zero-shot NLI", "Prompt Engineering", "LLM Evals", "Groq / Gemini APIs",
+      "PyTorch", "OpenCV",
     ],
     rot: 2.2,
-    lift: "lg:translate-y-6 lg:translate-x-6",
   },
   {
     label: "tooling",
     headline: "Shipping",
     demo: "deploy",
     skills: [
-      "Docker", "Git", "GitHub Actions", "CI/CD", "Vercel", "Firebase",
-      "Cloudflare", "Bun", "Postman", "REST APIs", "JWT", "OAuth",
+      "Docker", "Linux", "Git", "GitHub Actions", "CI/CD", "Playwright",
+      "Railway", "Render", "Vercel", "Firebase", "Sanity CMS", "Postman",
     ],
     rot: -2,
-    lift: "lg:-translate-y-4",
   },
 ]
 
@@ -106,12 +101,12 @@ function DemoUI({ active }) {
         className="relative w-10 h-6 rounded-full border shrink-0 transition-colors duration-300"
         style={{
           borderColor: "rgba(255,255,255,0.15)",
-          background: active ? "rgba(212,255,63,0.15)" : "rgba(255,255,255,0.04)",
+          background: active ? "rgb(var(--accent-rgb) / 0.15)" : "rgba(255,255,255,0.04)",
         }}
       >
         <motion.div
           className="absolute top-1 left-1 w-4 h-4 rounded-full transition-colors duration-300"
-          style={{ background: active ? "var(--accent)" : "#6b6b73" }}
+          style={{ background: active ? "var(--accent)" : "var(--muted)" }}
           animate={{ x: active ? 16 : 0 }}
           transition={{ type: "spring", stiffness: 500, damping: 26 }}
         />
@@ -356,7 +351,6 @@ function StackCard({ cat, i, lowPower, reduced, isOpen, onOpen, cardRef }) {
 
   return (
     <motion.div
-      className={cat.lift}
       initial={{ opacity: 0, y: 48 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
@@ -619,6 +613,16 @@ function ExpandedPanel({ cat, onClose, reduced }) {
   )
 }
 
+/** Grid placement that centres a short last row (2 columns on tablets, 3 on desktop). */
+function placeCard(i, n) {
+  const cls = ["lg:col-span-2"]
+  const lastRow = n % 3
+  if (lastRow === 2 && i === n - 2) cls.push("lg:col-start-2")
+  if (lastRow === 1 && i === n - 1) cls.push("lg:col-start-3")
+  if (n % 2 === 1 && i === n - 1) cls.push("md:col-span-2 md:mx-auto md:w-[calc(50%-1rem)] lg:mx-0 lg:w-auto")
+  return cls.join(" ")
+}
+
 export default function SkillsMarquee() {
   const lowPower = useLowPower()
   const reduced = usePrefersReducedMotion()
@@ -642,8 +646,8 @@ export default function SkillsMarquee() {
   return (
     <section id="skills" className="relative py-32 px-6 md:px-16 overflow-hidden">
       <LayoutGroup>
-        <div className="mx-auto max-w-6xl 2xl:max-w-[88vw]">
-          <div className="mb-16">
+        <div className="mx-auto max-w-[84rem]">
+          <div className="mb-12 text-center">
             <p className="text-xs tracking-[0.3em] uppercase mb-3" style={{ color: "var(--accent)" }}>
               Tech Stack
             </p>
@@ -651,31 +655,32 @@ export default function SkillsMarquee() {
               text="The *stack*"
               as="h2"
               cinematic
-              className="font-display text-5xl md:text-7xl uppercase leading-none"
+              className="chapter-title"
             />
             <p className="mt-4 font-mono text-sm" style={{ color: "var(--muted)" }}>
               <span style={{ color: "var(--accent)" }}>{"//"}</span> open a discipline to see every tool and what it built
             </p>
           </div>
 
-          {/* Full-bleed: the wave should run edge to edge, but the section pads
-              its content, so it cancels that padding with negative margins. */}
-          <div className="-mx-6 mb-16 md:-mx-16">
+          <div className="mb-12 overflow-hidden">
             <TechWave />
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 items-start">
+          {/* Six tracks, two per card: a short last row centres itself
+              instead of leaving a hole (5 cards = 3 + 2, centred). */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 md:gap-8 items-start">
             {STACK.map((cat, i) => (
-              <StackCard
-                key={cat.label}
-                cat={cat}
-                i={i}
-                lowPower={lowPower}
-                reduced={reduced}
-                isOpen={open?.label === cat.label}
-                onOpen={setOpen}
-                cardRef={(node) => { cardNodes.current[cat.label] = node }}
-              />
+              <div key={cat.label} className={placeCard(i, STACK.length)}>
+                <StackCard
+                  cat={cat}
+                  i={i}
+                  lowPower={lowPower}
+                  reduced={reduced}
+                  isOpen={open?.label === cat.label}
+                  onOpen={setOpen}
+                  cardRef={(node) => { cardNodes.current[cat.label] = node }}
+                />
+              </div>
             ))}
           </div>
         </div>

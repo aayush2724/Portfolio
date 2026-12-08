@@ -6,33 +6,36 @@
  * projects the assembled stack matches. Two copies of the tag list would
  * drift the moment a project is added.
  */
-export const FEATURED_PROJECTS = [
+import { applyOverlay } from "./published.js"
+import { slugForFeaturedId } from "./projectSlugs.js"
+
+const FEATURED_SOURCE = [
   {
     id: 1,
     title: "Auralis",
-    description: "AI-powered audio intelligence project focused on extracting meaning and structure from complex sound inputs.",
-    tags: ["Python", "AI/ML", "Audio"],
-    link: "https://github.com/aayush2724/auralisAI",
+    description: "A sales chat assistant that uses prospect context to answer objections. Built with LangGraph, retrieval augmented generation, and WebSockets.",
+    tags: ["Python", "FastAPI", "LangGraph", "RAG", "Redis"],
+    link: "https://github.com/aayush2724/Auralis",
     demo: "https://auralis-client-five.vercel.app",
     image: "/auralis-800.jpg",
-    badge: "Sound Intelligence",
+    badge: "Sales Intelligence",
     earthy: "from-[#1a2a3f] to-[#0b1017]"
   },
   {
     id: 2,
     title: "DeskGuard",
-    description: "Workspace security and monitor system that detects unauthorized access using real-time surveillance.",
-    tags: ["JavaScript", "Node.js", "OpenCV"],
+    description: "A library desk booking system with a live seat map, QR check-in, and automatic release of no-show reservations.",
+    tags: ["Node.js", "PostgreSQL", "Redis", "SSE"],
     link: "https://github.com/aayush2724/DeskGuard",
     demo: "https://deskguard-jade.vercel.app",
     image: "/deskguard-800.jpg",
-    badge: "Computer Vision",
+    badge: "Real-Time Booking",
     earthy: "from-[#2d3436] to-[#000000]"
   },
   {
     id: 5,
     title: "Beatzy",
-    description: "Music intelligence engine that fingerprints any track and returns BPM, key, mood, chords and genre vectors as API-ready data in seconds.",
+    description: "Identify a track and inspect its tempo, key, chords, mood, and genre through one music analysis interface.",
     tags: ["React", "Web Audio", "ACRCloud"],
     link: "https://github.com/aayush2724/Beatzy",
     demo: "https://beatzy-zeta.vercel.app",
@@ -43,7 +46,7 @@ export const FEATURED_PROJECTS = [
   {
     id: 6,
     title: "Citizen Resolver",
-    description: "Public complaint resolution platform connecting citizens with government authorities.",
+    description: "A public service portal for submitting complaints and following their progress with local authorities.",
     tags: ["React", "Node.js", "MongoDB"],
     link: "https://github.com/aayush2724/Citizen-Resolver-System",
     demo: "https://civicresolve-jet.vercel.app",
@@ -54,29 +57,29 @@ export const FEATURED_PROJECTS = [
   {
     id: 3,
     title: "AlgoVision",
-    description: "Interactive algorithm visualizer for understanding complex data structures and sorting algorithms.",
-    tags: ["React", "Framer Motion", "Algorithms"],
+    description: "Explore algorithms step by step with animated traces, operation counts, side by side comparisons, and an in-browser Python runner.",
+    tags: ["Python", "FastAPI", "Three.js", "Pyodide"],
     link: "https://github.com/aayush2724/AlgoVision",
     demo: "https://algo-vision-vert.vercel.app/",
     image: "/algovision-800.jpg",
-    badge: "DSA Visualizer",
+    badge: "474 Tracers",
     earthy: "from-[#2c3e50] to-[#000000]"
   },
   {
     id: 4,
     title: "LeadForge",
-    description: "AI-powered lead generation and management tool for sales teams.",
+    description: "A lead research and tracking tool built during the NIT Trichy hackathon, where the team placed third.",
     tags: ["Python", "AI", "FastAPI"],
     link: "https://github.com/aayush2724/LeadForge",
     demo: "https://leadforge-876cf6-11q5x.thinkroot.app/",
     image: "/leadforge-hackathon-proof.svg",
-    badge: "🏆 3rd Place NIT",
+    badge: "3rd Place NIT",
     earthy: "from-[#3a3530] to-[#1f1c18]"
   },
   {
     id: 14,
     title: "MindFlow",
-    description: "AI-powered student burnout detection platform with real-time wellness telemetry, counselor dashboards, and intervention alerts for educational institutions.",
+    description: "A student wellness dashboard that tracks burnout signals and helps counselors review cases and follow up.",
     tags: ["React", "Node.js", "Firebase"],
     link: "https://github.com/aayush2724/MindFlow",
     demo: "https://mind-flow-psi.vercel.app",
@@ -87,7 +90,7 @@ export const FEATURED_PROJECTS = [
   {
     id: 9,
     title: "Job Portal",
-    description: "Full-stack job board with application tracking and employer-candidate matching.",
+    description: "A job board for browsing roles, managing applications, and connecting candidates with employers.",
     tags: ["TypeScript", "Next.js", "Prisma"],
     link: "https://github.com/aayush2724/Job-Portal",
     image: "/job-portal-cover.svg",
@@ -97,7 +100,7 @@ export const FEATURED_PROJECTS = [
   {
     id: 10,
     title: "Chord Detector",
-    description: "ML-powered music analysis tool that identifies guitar chords from audio input.",
+    description: "Analyze an audio clip and identify the guitar chords with a machine learning model.",
     tags: ["Python", "ML", "Audio"],
     link: "https://github.com/aayush2724/Chord-Detector",
     image: "/chord-detector-cover.svg",
@@ -107,7 +110,7 @@ export const FEATURED_PROJECTS = [
   {
     id: 11,
     title: "Visitor Management",
-    description: "Biometric-secured check-in system for tracking and managing building visitors with QR codes and real-time dashboards.",
+    description: "A visitor check-in system with QR passes, biometric verification, and a live dashboard.",
     tags: ["HTML", "PHP", "MySQL"],
     link: "https://github.com/aayush2724/CheckMate",
     image: "/vms-800.jpg",
@@ -115,6 +118,13 @@ export const FEATURED_PROJECTS = [
     earthy: "from-[#0a1a12] to-[#001a0d]"
   },
 ]
+
+/**
+ * Published overrides are applied by slug (src/data/published.js). The deck is
+ * never extended automatically — a new card needs artwork — so only field
+ * overrides apply here. Tag overrides also move the Tech Stack tray counts.
+ */
+export const FEATURED_PROJECTS = applyOverlay(FEATURED_SOURCE, "featured", (p) => slugForFeaturedId(p.id))
 
 /**
  * A stack tool matches a project tag when either side contains the other,

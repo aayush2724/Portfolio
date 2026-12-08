@@ -1,8 +1,11 @@
+import { useState } from "react"
 import { motion } from "framer-motion"
-import Reveal, { Stagger, StaggerItem } from "./Reveal"
-import TiltCard from "./TiltCard"
-import AnimatedHeading from "./AnimatedHeading"
+import { Stagger, StaggerItem } from "./Reveal"
+import SectionHead from "./SectionHead"
 import { useLowPower } from "../context/motion"
+import { useNowPlaying } from "../context/useNowPlaying"
+import { formatRelative } from "../data/nowPlaying"
+import { safeHref, safeImageSrc } from "../lib/safeUrl"
 
 const CARD_STYLE = {
   borderColor: "rgba(255,255,255,0.08)",
@@ -11,17 +14,142 @@ const CARD_STYLE = {
   WebkitBackdropFilter: "blur(16px)",
 }
 
-/** Bento cell: tilt + glare via TiltCard, shared border/glass styling. */
+/** Bento cell: shared border/glass styling. No tilt or glare — the room behind is the depth. */
 function BentoCard({ children, className = "" }) {
   return (
-    <TiltCard max={8} className="h-full">
-      <div
-        className={`h-full rounded-3xl border p-8 transition-colors duration-300 hover:border-[var(--accent)] ${className}`}
-        style={CARD_STYLE}
-      >
-        {children}
-      </div>
-    </TiltCard>
+    <div
+      className={`h-full rounded-3xl border p-8 transition-colors duration-300 hover:border-[rgb(var(--fg-rgb)/0.22)] ${className}`}
+      style={CARD_STYLE}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** A record, drawn — what the art slot shows until a scrobble brings a cover. */
+function Vinyl() {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative block h-[70%] w-[70%] rounded-full"
+      style={{
+        background: "repeating-radial-gradient(circle at center, #0d0d10 0 1.5px, #18181c 1.5px 3px)",
+        boxShadow: "inset 0 0 0 1px var(--line)",
+      }}
+    >
+      <span className="absolute inset-[34%] rounded-full" style={{ background: "var(--accent)" }} />
+      <span className="absolute inset-[46%] rounded-full" style={{ background: "var(--bg)" }} />
+    </span>
+  )
+}
+
+/** What the card shows until Last.fm is configured or has a first scrobble. */
+const FALLBACK_TRACK = {
+  title: "Stairway to Heaven",
+  artist: "Led Zeppelin",
+  album: "Led Zeppelin IV (1971)",
+  art: null,
+  url: null,
+  nowPlaying: false,
+  playedAt: null,
+}
+
+/** Three equaliser bars; they bounce only while a track is live on a device that can afford it. */
+function Equaliser({ live, lowPower }) {
+  return (
+    <div className="flex h-6 items-end gap-[3px]" aria-hidden="true">
+      {[0.55, 1, 0.7].map((peak, i) => (
+        <motion.span
+          key={i}
+          className="w-[3px] origin-bottom rounded-full"
+          style={{ height: "100%", background: live ? "var(--accent)" : "var(--muted)" }}
+          animate={live && !lowPower ? { scaleY: [0.3, peak, 0.45, peak * 0.8, 0.3] } : { scaleY: live ? peak : 0.3 }}
+          transition={live && !lowPower ? { duration: 1.1 + i * 0.2, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}
+        />
+      ))}
+    </div>
+  )
+}
+
+function NowPlayingCard({ lowPower }) {
+  const { track, configured } = useNowPlaying()
+  const [artBroken, setArtBroken] = useState(false)
+
+  const shown = track || FALLBACK_TRACK
+  const live = Boolean(track?.nowPlaying)
+  const art = !artBroken && shown.art ? safeImageSrc(shown.art) : null
+  const href = shown.url ? safeHref(shown.url) : null
+  const label = !track
+    ? "Listening pick"
+    : live
+      ? "Currently Vibing To"
+      : shown.playedAt
+        ? `Last Played · ${formatRelative(shown.playedAt)}`
+        : "Last Played"
+
+  return (
+    <div className="h-full">
+      {/* Phones: 80px art and the bars share the label row, so the title keeps ~180px.
+          Desktop: 96px art, bars as their own column on the right. */}
+      <BentoCard className="flex items-center gap-4 md:gap-6">
+        <div
+          className="w-20 h-20 md:w-24 md:h-24 rounded-2xl flex items-center justify-center flex-shrink-0 text-4xl overflow-hidden"
+          style={{ background: "rgb(var(--accent-rgb) / 0.1)" }}
+        >
+          {art ? (
+            <img
+              key={art}
+              src={art}
+              alt=""
+              width={96}
+              height={96}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+              onError={() => setArtBroken(true)}
+            />
+          ) : (
+            <Vinyl />
+          )}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <p className="text-xs uppercase tracking-wider" style={{ color: live ? "var(--accent)" : "var(--muted)" }}>
+              {live && <span className="sr-only">Now playing: </span>}
+              {label}
+            </p>
+            <div className="md:hidden flex-shrink-0">
+              <Equaliser live={live} lowPower={lowPower} />
+            </div>
+          </div>
+          <h3 className="font-display text-xl md:text-2xl mb-1 line-clamp-2 leading-tight" style={{ color: "var(--fg)" }}>
+            {href ? (
+              <a href={href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[var(--accent)]">
+                {shown.title}
+              </a>
+            ) : (
+              shown.title
+            )}
+          </h3>
+          <p className="text-sm line-clamp-2" style={{ color: "var(--muted)" }}>
+            {shown.artist}
+            {shown.album ? ` • ${shown.album}` : ""}
+          </p>
+          {/* Attribution only once something really came from Last.fm, not for the fallback */}
+          {configured && track && (
+            <p className="mt-2 font-mono text-[10px] uppercase tracking-widest" style={{ color: "var(--muted)" }}>
+              via{" "}
+              <a href="https://www.last.fm" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[var(--accent)]">
+                Last.fm
+              </a>
+            </p>
+          )}
+        </div>
+        <div className="hidden md:block flex-shrink-0">
+          <Equaliser live={live} lowPower={lowPower} />
+        </div>
+      </BentoCard>
+    </div>
   )
 }
 
@@ -32,19 +160,7 @@ export default function BeyondCodeBento() {
     <section id="life" className="relative py-32 px-6 md:px-16">
       <div className="mx-auto max-w-6xl 2xl:max-w-[88vw]">
 
-        {/* Header */}
-        <Reveal>
-          <div className="mb-16">
-            <p className="text-xs tracking-[0.3em] uppercase mb-3" style={{ color: "var(--accent)" }}>
-              More Than Code
-            </p>
-            <AnimatedHeading
-              text="Beyond Code"
-              as="h2"
-              className="font-display text-5xl md:text-7xl uppercase leading-none"
-            />
-          </div>
-        </Reveal>
+        <SectionHead id="life" path="~/life" meta="off the clock" title="Beyond *code*" />
 
         {/* Bento Grid */}
         <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-4 auto-rows-[240px]">
@@ -61,87 +177,33 @@ export default function BeyondCodeBento() {
             </BentoCard>
           </StaggerItem>
 
-          {/* Guitar Card */}
+          {/* Fun Fact Card */}
           <StaggerItem>
             <BentoCard className="flex flex-col justify-between">
-              <div className="text-5xl mb-4">🎸</div>
-              <div>
-                <h3 className="font-display text-xl mb-2" style={{ color: "var(--fg)" }}>
-                  Guitarist
-                </h3>
-                <p className="text-sm" style={{ color: "var(--muted)" }}>
-                  Stairway to Heaven on repeat
-                </p>
-              </div>
-            </BentoCard>
-          </StaggerItem>
-
-          {/* Interests Card */}
-          <StaggerItem>
-            <BentoCard className="flex flex-col justify-between">
-              <div className="text-5xl mb-4">📚</div>
-              <div>
-                <h3 className="font-display text-xl mb-2" style={{ color: "var(--fg)" }}>
-                  Currently Learning
-                </h3>
-                <p className="text-sm" style={{ color: "var(--muted)" }}>
-                  LLMs, RAG pipelines &amp; GenAI — plus system design and music theory
-                </p>
-              </div>
-            </BentoCard>
-          </StaggerItem>
-
-          {/* Now Playing Card */}
-          <StaggerItem className="md:col-span-2">
-            <BentoCard className="flex items-center gap-6">
-              <div className="w-24 h-24 rounded-2xl flex items-center justify-center flex-shrink-0 text-4xl" style={{ background: "rgba(212, 255, 63, 0.1)" }}>
-                🎵
-              </div>
-              <div className="flex-1">
-                <p className="text-xs uppercase tracking-wider mb-2" style={{ color: "var(--muted)" }}>
-                  Currently Vibing To
-                </p>
-                <h3 className="font-display text-2xl mb-1" style={{ color: "var(--fg)" }}>
-                  Stairway to Heaven
-                </h3>
-                <p className="text-sm" style={{ color: "var(--muted)" }}>
-                  Led Zeppelin • Led Zeppelin IV (1971)
-                </p>
-              </div>
-              <motion.div
-                animate={lowPower ? undefined : { scale: [1, 1.1, 1] }}
-                transition={lowPower ? undefined : { duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                className="w-2 h-2 rounded-full flex-shrink-0"
-                style={{ background: "var(--accent)" }}
-              />
-            </BentoCard>
-          </StaggerItem>
-
-          {/* Philosophy Card - Spans 2 cols */}
-          <StaggerItem className="md:col-span-2">
-            <BentoCard className="flex flex-col justify-center">
-              <div className="text-4xl mb-4">💭</div>
-              <p className="text-lg leading-relaxed" style={{ color: "var(--fg)" }}>
-                Code is poetry. Every function a verse, every algorithm a rhythm.{" "}
-                <span style={{ color: "var(--accent)" }}>
-                  I write software the way I play guitar — with passion, precision, and a bit of improvisation.
-                </span>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em]" style={{ color: "var(--muted)" }}>
+                Fun fact
+              </p>
+              <p className="font-display text-xl md:text-2xl leading-snug" style={{ color: "var(--fg)" }}>
+                Built a chord detector that understands my guitar better than I do
               </p>
             </BentoCard>
           </StaggerItem>
 
-          {/* Fun Fact Card */}
+          {/* Now Playing Card — live from Last.fm when configured */}
+          <StaggerItem className="md:col-span-2">
+            <NowPlayingCard lowPower={lowPower} />
+          </StaggerItem>
+
+          {/* How I work */}
           <StaggerItem>
             <BentoCard className="flex flex-col justify-between">
-              <div className="text-5xl mb-4">⚡</div>
-              <div>
-                <h3 className="font-display text-xl mb-2" style={{ color: "var(--fg)" }}>
-                  Fun Fact
-                </h3>
-                <p className="text-sm" style={{ color: "var(--muted)" }}>
-                  Built a chord detector that understands my guitar better than I do
-                </p>
-              </div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em]" style={{ color: "var(--muted)" }}>
+                How I work
+              </p>
+              <p className="text-lg leading-relaxed" style={{ color: "var(--fg)" }}>
+                I write software the way I play guitar —{" "}
+                <span style={{ color: "var(--accent)" }}>with passion, precision, and a bit of improvisation.</span>
+              </p>
             </BentoCard>
           </StaggerItem>
         </Stagger>

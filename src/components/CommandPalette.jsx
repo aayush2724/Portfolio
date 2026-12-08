@@ -37,6 +37,31 @@ const cmds = [
         ?.scrollIntoView({ behavior: "smooth" }),
   },
   {
+    id: "now",
+    label: "What I'm Doing Now",
+    icon: "🧭",
+    cat: "Navigate",
+    fn: () =>
+      document.querySelector("#now")?.scrollIntoView({ behavior: "smooth" }),
+  },
+  {
+    id: "blog",
+    label: "Read the Blog",
+    icon: "✍️",
+    cat: "Navigate",
+    fn: () => {
+      window.location.hash = "#/blog";
+    },
+  },
+  {
+    id: "play",
+    label: "Play: Pluck It",
+    icon: "🎵",
+    cat: "Navigate",
+    fn: () =>
+      document.querySelector("#play")?.scrollIntoView({ behavior: "smooth" }),
+  },
+  {
     id: "life",
     label: "Beyond Code",
     icon: "🎸",
@@ -106,11 +131,18 @@ const cmds = [
     },
   },
   {
-    id: "resume",
-    label: "Open Resume PDF",
-    icon: "📄",
-    cat: "Action",
-    fn: () => window.open("/resume.pdf", "_blank"),
+    id: "owasp",
+    label: "Open OWASP NIE Chapter Website",
+    icon: "🛡️",
+    cat: "Social",
+    fn: () => window.open("https://owasp-website.onrender.com", "_blank"),
+  },
+  {
+    id: "auralis",
+    label: "Open Auralis Live",
+    icon: "🧭",
+    cat: "Project",
+    fn: () => window.open("https://auralis-client-five.vercel.app", "_blank"),
   },
   {
     id: "beatzy",
@@ -268,7 +300,7 @@ export default function CommandPalette({ isOpen, onClose }) {
                           onMouseEnter={() => setSel(gi)}
                           className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors"
                           style={{
-                            background: isS ? "rgba(212, 255, 63, 0.08)" : "transparent",
+                            background: isS ? "rgb(var(--accent-rgb) / 0.08)" : "transparent",
                           }}
                         >
                           <span className="text-lg w-7 text-center flex-shrink-0">

@@ -1,13 +1,10 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { ContainerScroll } from "./ui/container-scroll-animation"
 import ProjectStage from "./ProjectStage"
-import Parallax from "./Parallax"
-import CommandLabel from "./CommandLabel"
+import { sceneNumber } from "./SectionHead"
 import CaseStudyModal from "./CaseStudyModal"
 import { getCaseStudyByName } from "../data/caseStudies"
 import { filterProjectsBySkills } from "../data/featuredProjects"
-import AnimatedHeading from "./AnimatedHeading"
 
 /**
  * The "lazy dev" easter-egg modal pulls in three.js + drei (~260KB gzip).
@@ -18,6 +15,53 @@ const LazyDevPage = lazy(() => import("./LazyDevPage"))
 
 
 
+
+const DECK_RETURN = "deck:return"
+
+/** The project id to reopen the deck on, read once per return. */
+function readDeckReturn() {
+  try {
+    return sessionStorage.getItem(DECK_RETURN)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Into a case study with a shared-element morph: the screenshot on the deck
+ * and the cover on the page carry the same view-transition-name, so the
+ * browser grows one into the other while the rest crossfades. Where the View
+ * Transitions API is missing (or motion is reduced) it is a plain route change.
+ * The new state is captured once the page's cover exists (capped, so a slow
+ * chunk can't freeze the screen).
+ */
+function openCaseStudy(id) {
+  const go = () => {
+    window.location.hash = `#/work/${id}`
+  }
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  if (!document.startViewTransition || reduced) return go()
+  document.startViewTransition(() => {
+    go()
+    if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true })
+    else window.scrollTo(0, 0)
+    // Event-driven, not frame-polled: resolves the moment the cover mounts,
+    // or after 1.2 s — well inside the browser's own DOM-update timeout.
+    return new Promise((resolve) => {
+      const ready = () => document.querySelector("[data-vt='case-cover']")
+      if (ready()) return resolve()
+      let cap = 0
+      const obs = new MutationObserver(() => ready() && done())
+      const done = () => {
+        obs.disconnect()
+        clearTimeout(cap)
+        resolve()
+      }
+      obs.observe(document.body, { childList: true, subtree: true })
+      cap = setTimeout(done, 1200)
+    })
+  })
+}
 
 export default function ProjectsBold() {
   const [selectedProject, setSelectedProject] = useState(null)
@@ -32,7 +76,13 @@ export default function ProjectsBold() {
   const [filterSkills, setFilterSkills] = useState([])
   // The deck is paged rather than scrolled now, so position is an index and a
   // direction (which way the next card should enter from) instead of a scrollLeft.
-  const [[index, direction], setDeck] = useState([0, 1])
+  // Coming back from a case study (its "cd ~/projects" or the browser's Back):
+  // reopen the deck on the project the visitor left from.
+  const [[index, direction], setDeck] = useState(() => {
+    const id = readDeckReturn()
+    const at = id == null ? -1 : filterProjectsBySkills([]).findIndex((p) => String(p.id) === id)
+    return [Math.max(0, at), 1]
+  })
 
   useEffect(() => {
     const handleFilter = (e) => {
@@ -52,12 +102,48 @@ export default function ProjectsBold() {
     }
   }, [])
 
+  // ...and put the stage back in view once this section has mounted.
+  // The key is cleared inside the timer, not before it: StrictMode runs this
+  // effect twice in development, and clearing early left the second run with
+  // nothing to restore.
+  useEffect(() => {
+    if (readDeckReturn() == null) return undefined
+    const t = setTimeout(() => {
+      try {
+        sessionStorage.removeItem(DECK_RETURN)
+      } catch {
+        // nothing to clear
+      }
+      const stage = document.querySelector("#projects [data-cursor='Drag']")
+      if (!stage) return
+      const r = stage.getBoundingClientRect()
+      const y = window.scrollY + r.top - Math.max(0, (window.innerHeight - r.height) / 2)
+      if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true })
+      else window.scrollTo(0, y)
+    }, 150)
+    return () => clearTimeout(t)
+  }, [])
+
+  // Warm the case-study chunk while idle, so the first morph isn't waiting on a download.
+  useEffect(() => {
+    const ric = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500))
+    const id = ric(() => import("./CaseStudyPage"))
+    return () => (window.cancelIdleCallback || clearTimeout)(id)
+  }, [])
+
   const handleViewDescription = (project) => {
     setModalLayoutId(`project-card-${project.id}`)
     const caseStudy = getCaseStudyByName(project.title)
     if (caseStudy) {
-      setSelectedProject(caseStudy)
-      setModalOpen(true)
+      // A project with a case study has its own page (#/work/:id): the full
+      // README in a reading layout, linkable and shareable. The modal stays
+      // for projects without one.
+      try {
+        sessionStorage.setItem(DECK_RETURN, String(project.id))
+      } catch {
+        // no storage — the deck simply starts at the front on return
+      }
+      openCaseStudy(caseStudy.id)
     } else {
       // Fallback if no specific case study
       setSelectedProject(project)
@@ -80,8 +166,7 @@ export default function ProjectsBold() {
   const filteredProjects = filterProjectsBySkills(filterSkills)
   const total = filteredProjects.length
 
-  /* Wraps at both ends so the deck never dead-ends on an inert arrow.
-     useCallback because ProjectStage binds it to a window keydown listener. */
+  // Swipe and arrow navigation wrap at both ends.
   const step = useCallback(
     (delta) => {
       setDeck(([i]) => {
@@ -97,28 +182,15 @@ export default function ProjectsBold() {
   const safeIndex = total ? Math.min(index, total - 1) : 0
 
   return (
-    <section id="projects" className="relative bg-[#080808] py-24 overflow-hidden">
-      <ContainerScroll
-        titleComponent={
-          <div className="flex flex-col items-center mb-20 relative">
-             <Parallax speed={0.15} className="absolute -top-16 pointer-events-none">
-               {/* Watermark drawn from a pseudo-element: at 1% opacity it is
-                   decoration, not text, and must not be read or contrast-checked. */}
-               <div
-                 aria-hidden="true"
-                 data-text="STUDIO"
-                 className="font-display text-[12rem] md:text-[20rem] text-white/[0.01] select-none uppercase tracking-tighter before:content-[attr(data-text)]"
-               />
-             </Parallax>
-
-             <CommandLabel className="mb-6 opacity-70">ls ~/projects</CommandLabel>
-             <AnimatedHeading
-               text="Projects"
-               letters
-               as="h2"
-               className="font-display text-8xl md:text-[12rem] uppercase leading-none text-center mb-12 tracking-tighter text-white/90"
-             />
-             
+    <section id="projects" className="relative min-h-screen bg-[#060608]/80 py-24 overflow-hidden">
+      <div className="mx-auto max-w-[96rem] px-5 sm:px-8 lg:px-12">
+        <header className="projects-heading">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
+            {sceneNumber("projects")} <span aria-hidden="true">/</span> ~/projects
+          </p>
+          <h2 className="projects-title">Projects</h2>
+          <p className="projects-intro">A selection of things I’ve built, from real-time systems to AI tools.</p>
+        </header>
              <AnimatePresence>
                 {filterSkills.length > 0 && (
                   <motion.div 
@@ -153,45 +225,10 @@ export default function ProjectsBold() {
                 )}
              </AnimatePresence>
 
-             <div className="flex items-center gap-10">
-                <button
-                  onClick={() => step(-1)}
-                  aria-label="Previous project"
-                  className="group h-12 w-12 rounded-full border border-white/5 flex items-center justify-center hover:border-white/20 transition-all bg-white/[0.02]"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/60 group-hover:text-white transition-colors"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-
-                {/* Discrete segments rather than a continuous bar: the deck now
-                    pages, so a smooth fill would imply a precision it no longer has. */}
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                   {filteredProjects.map((p, i) => (
-                     <span
-                       key={p.id}
-                       className="h-[2px] rounded-full transition-all duration-500"
-                       style={{
-                         width: i === safeIndex ? 26 : 12,
-                         background: i === safeIndex ? "var(--accent)" : "rgba(255,255,255,0.18)",
-                       }}
-                     />
-                   ))}
-                </div>
-
-                <button
-                  onClick={() => step(1)}
-                  aria-label="Next project"
-                  className="group h-12 w-12 rounded-full border border-white/5 flex items-center justify-center hover:border-white/20 transition-all bg-white/[0.02]"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/60 group-hover:text-white transition-colors"><path d="m9 18 6-6-6-6"/></svg>
-                </button>
-             </div>
-          </div>
-        }
-      >
         {total > 0 ? (
           <ProjectStage
+            projectIndex={safeIndex}
             project={filteredProjects[safeIndex]}
-            index={safeIndex}
             total={total}
             direction={direction}
             onStep={step}
@@ -204,7 +241,7 @@ export default function ProjectsBold() {
             animate={{ opacity: 1 }}
             className="w-full h-full flex flex-col items-center justify-center text-center text-white/50 space-y-4"
           >
-            <div className="text-4xl">🔍</div>
+            <div className="font-mono text-sm" style={{ color: "var(--muted)" }}>$ grep -l &quot;{filterSkills.join("|")}&quot; ~/projects → 0 results</div>
             <p>No projects found matching {filterSkills.map((s) => `"${s}"`).join(" or ")}</p>
             <button
               onClick={() => {
@@ -217,7 +254,18 @@ export default function ProjectsBold() {
             </button>
           </motion.div>
         )}
-      </ContainerScroll>
+
+        {total > 1 && (
+          <nav className="projects-pagination" aria-label="Project navigation">
+            <button type="button" onClick={() => step(-1)} aria-label="Previous project" className="project-step">←</button>
+            <span aria-live="polite" aria-atomic="true">
+              {String(safeIndex + 1).padStart(2, "0")} <i aria-hidden="true" /> {String(total).padStart(2, "0")}
+              <span className="sr-only"> — {filteredProjects[safeIndex].title}</span>
+            </span>
+            <button type="button" onClick={() => step(1)} aria-label="Next project" className="project-step">→</button>
+          </nav>
+        )}
+      </div>
       
       <CaseStudyModal
         caseStudy={selectedProject}

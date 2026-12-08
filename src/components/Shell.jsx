@@ -5,6 +5,7 @@ import { caseStudies } from "../data/caseStudies"
 import portfolioData from "../data/portfolioData.json"
 import { EASE, DUR } from "../context/ease"
 import useFocusTrap from "../context/useFocusTrap"
+import { openAssistant } from "../lib/assistantEvents"
 
 /**
  * The shell — the site's signature interface.
@@ -25,14 +26,14 @@ const SECTIONS = [
   { id: "skills", file: "skills.txt" },
   { id: "stats", file: "stats" },
   { id: "journey", file: "journey.log" },
-  { id: "testimonials", file: "testimonials" },
+  { id: "now", file: "now.md" },
+  { id: "play", file: "play" },
   { id: "contact", file: "contact" },
 ]
 
 const SOCIALS = {
   github: "https://github.com/aayush2724",
   linkedin: "https://linkedin.com/in/aayush2724",
-  resume: "/resume.pdf",
 }
 
 function scrollToSection(id) {
@@ -88,7 +89,9 @@ function makeCommands({ close }) {
       "  open <project>     open a case study (try: open " + caseStudies[0].id + ")",
       "  whoami             who is this guy",
       "  stats              live LeetCode / GitHub numbers",
-      "  socials            github · linkedin · resume",
+      "  socials            github · linkedin",
+      "  blog               open the blog (cat now.md for what I'm up to)",
+      "  ask <question>     ask the portfolio assistant (try: ask how does auralis work)",
       "  sudo hire-me       the important one",
       "  history            your commands this session",
       "  clear              clear the screen",
@@ -124,10 +127,21 @@ function makeCommands({ close }) {
     stats: () => {
       const lc = portfolioData.leetcode?.stats
       return [
-        `leetcode   ${lc?.totalSolved ?? "—"} solved  (E:${lc?.easySolved ?? "—"} M:${lc?.mediumSolved ?? "—"} H:${lc?.hardSolved ?? "—"})`,
+        `leetcode   ${lc?.totalSolved ?? "—"} solved  (E:${lc?.easy ?? "—"} M:${lc?.medium ?? "—"} H:${lc?.hard ?? "—"})`,
         `github     ${portfolioData.github?.length ?? "—"} public repos`,
         "→ cd stats for the full dashboard",
       ]
+    },
+    blog: () => {
+      close()
+      window.location.hash = "#/blog"
+      return null
+    },
+    ask: (arg) => {
+      if (!arg) return ["ask: usage: ask <question>", "→ e.g. ask how does auralis work"]
+      close()
+      openAssistant({ prompt: arg })
+      return null
     },
     socials: () => [
       Object.keys(SOCIALS).join("  ·  "),
