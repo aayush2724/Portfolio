@@ -1,0 +1,19 @@
+# Keep private source, local tooling and generated evidence out of uploads.
+.git/
+.github/
+.agents/
+.codex/
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+dist/
+coverage/
+.vite/
+backend/
+drafts/
+recovery-reports/
+verification-evidence/
+**/*.test.js
+**/*.test.jsx
