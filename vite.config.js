@@ -64,7 +64,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
     },
     test: {
       environment: 'node',
-      include: ['src/**/*.test.{js,jsx}'],
+      include: ['src/**/*.test.{js,jsx}', 'api/**/*.test.js'],
     },
   }
 })

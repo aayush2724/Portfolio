@@ -4,8 +4,8 @@
  * YouTube Music has no listening API, so plays reach the site the way every
  * now-playing widget on the web does: a scrobbler (Web Scrobbler in the
  * browser, Pano Scrobbler on Android) pushes each play to Last.fm, and the
- * card polls Last.fm's public recent-tracks endpoint. The key is read-only —
- * it can see a public profile, nothing more — so it is safe in the bundle.
+ * card polls a same-origin serverless proxy. Last.fm credentials stay on
+ * the server and must never be included in the browser bundle.
  *
  * Pure functions only; the polling hook lives in context/useNowPlaying.js so
  * these can be unit-tested against recorded API responses.
