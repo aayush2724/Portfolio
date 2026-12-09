@@ -1,6 +1,6 @@
 ---
 title: "A Fresh Start: Rebuilding My Development Environment on CachyOS"
-date: 2026-12-10
+date: 2026-12-09
 summary: Rebuilding a Linux workstation selectively after a repository security investigation.
 tags: [Linux, Developer Experience, Security, CachyOS]
 series: Incident & recovery

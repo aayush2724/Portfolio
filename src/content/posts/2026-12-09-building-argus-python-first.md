@@ -1,6 +1,6 @@
 ---
 title: "Building Argus: Evidence-Driven Auditing on a Python-First Stack"
-date: 2026-12-11
+date: 2026-12-09
 summary: How Argus verifies scanner findings against code evidence and why I moved the application scaffold to Python.
 tags: [AI Engineering, AppSec, Backend Development, Python, FastAPI, PostgreSQL, HTMX]
 series: Argus

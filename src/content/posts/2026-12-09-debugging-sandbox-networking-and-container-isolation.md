@@ -1,6 +1,6 @@
 ---
 title: Debugging a Network Failure Before DNS
-date: 2026-12-14
+date: 2026-12-09
 summary: Tracing a PyPI failure to socket permissions and defining what Argus needs from container isolation.
 tags: [Computer Networks, Linux, Sandboxing, Docker, Podman, DevOps, SastBench]
 series: Argus

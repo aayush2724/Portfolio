@@ -1,6 +1,6 @@
 ---
 title: Reducing Software Supply-Chain Exposure
-date: 2026-12-13
+date: 2026-12-09
 summary: Defining which dependencies may enter Argus, how their artifacts are verified, and what still needs testing.
 tags: [Application Security, Supply-Chain Security, uv, Dependency Management, Software Integrity]
 series: Argus

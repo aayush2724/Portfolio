@@ -1,6 +1,6 @@
 ---
 title: Designing a Durable Background Job System Without Redis
-date: 2026-12-12
+date: 2026-12-09
 summary: Designing cancellable Argus scans around PostgreSQL, worker leases, and atomic report publication.
 tags: [Backend Engineering, PostgreSQL, Concurrency, Transactions, Workers, System Design]
 series: Argus
