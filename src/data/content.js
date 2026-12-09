@@ -49,7 +49,7 @@ export function formatDate(iso) {
 }
 
 /** { "../content/posts/x.md": rawMarkdown } → posts, newest first, drafts dropped. */
-export function buildPosts(modules) {
+export function buildPosts(modules, { includeDrafts = false } = {}) {
   return Object.entries(modules)
     .map(([path, raw]) => {
       const { data, body } = parseFrontmatter(raw)
@@ -68,7 +68,7 @@ export function buildPosts(modules) {
         minutes: readingTime(body),
       }
     })
-    .filter((p) => !p.draft)
+    .filter((p) => includeDrafts || !p.draft)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)))
 }
 

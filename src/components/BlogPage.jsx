@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { readmeHeadings, renderMarkdown } from "./GithubReadme"
 import { MD_CTX, RouteLink } from "./NowSection"
-import { POSTS, getPost } from "../data/posts"
+import { BLOG_REVIEW, POSTS, getPost } from "../data/posts"
 import { formatDate } from "../data/content"
 import SoundToggle from "./SoundToggle"
 import BlogTimeline from "./BlogTimeline"
@@ -79,7 +79,7 @@ export default function BlogPage({ slug, onBack, actions }) {
       <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-3xl px-6 pb-24 pt-28 outline-none">
         <BlogBar onBack={onBack} actions={actions}>
           <span className="normal-case tracking-[0.08em]" style={{ color: "var(--muted)" }}>
-            ~/blog · {POSTS.length} {POSTS.length === 1 ? "post" : "posts"}
+            ~/blog · {POSTS.length} {POSTS.length === 1 ? "post" : "posts"}{BLOG_REVIEW ? " · local review" : ""}
           </span>
         </BlogBar>
         <h1 className="font-display text-5xl uppercase leading-none md:text-7xl">Blog</h1>
@@ -100,7 +100,7 @@ export default function BlogPage({ slug, onBack, actions }) {
       </BlogBar>
       <article>
         <p className="font-mono text-xs uppercase tracking-widest" style={{ color: "var(--muted)" }}>
-          <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min read
+          <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min read{post.draft ? " · Draft" : ""}
         </p>
         <h1 className="mt-3 font-display text-4xl uppercase leading-tight md:text-6xl">{post.title}</h1>
         {post.summary && (
