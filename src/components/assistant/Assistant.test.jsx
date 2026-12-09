@@ -2,6 +2,21 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { render, screen, cleanup, act } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import Assistant from "./Assistant"
+
+// Full user interactions also run in a software-emulated, NIC-less guest.
+vi.setConfig({ testTimeout: 30_000 })
+
+vi.mock("../../lib/assistantClient", async (importOriginal) => {
+  const actual = await importOriginal()
+  const fixture = actual.createAssistantClient({ apiUrl: "http://api.test" })
+  return {
+    ...actual,
+    isConfigured: () => Boolean(import.meta.env.VITE_API_URL),
+    probeStatus: (...args) => fixture.probeStatus(...args),
+    streamChat: (...args) => fixture.streamChat(...args),
+  }
+})
 
 function sseResponse(events, { status = 200 } = {}) {
   const body = events.map(([e, d]) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`).join("")
@@ -17,9 +32,7 @@ function sseResponse(events, { status = 200 } = {}) {
 const json = (obj, init = {}) => new Response(JSON.stringify(obj), { status: 200, headers: { "Content-Type": "application/json" }, ...init })
 
 async function loadAssistant() {
-  vi.resetModules()
-  const mod = await import("./Assistant")
-  return mod.default
+  return Assistant
 }
 
 async function openPanel() {
@@ -166,13 +179,15 @@ describe("cold start and offline context", () => {
   it("keeps probing while the API wakes up, then goes live", async () => {
     vi.stubEnv("VITE_API_URL", "http://api.test")
     let calls = 0
+    let finishBoot
+    const booted = new Promise((resolve) => { finishBoot = resolve })
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => {
         calls += 1
         if (calls === 1) throw new TypeError("connection refused")
         if (calls === 2) return json({ error: "booting" }, { status: 503, headers: { "Content-Type": "application/json" } })
-        return json({ live: true })
+        return booted
       })
     )
     const Assistant = await loadAssistant()
@@ -180,6 +195,7 @@ describe("cold start and offline context", () => {
     await openPanel()
     expect(await screen.findByText(/waking the assistant up/)).toBeTruthy()
     expect(screen.getByRole("button", { name: "How does Auralis work?" }).disabled).toBe(true)
+    finishBoot(json({ live: true }))
     expect(await screen.findByText(/live · grounded/)).toBeTruthy()
     expect(calls).toBe(3)
   })

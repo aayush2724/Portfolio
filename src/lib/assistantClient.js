@@ -1,7 +1,5 @@
 // The recovery site uses the scripted guide. Keep the SSE parser and client
 // source available for separate integration review.
-export const API_URL = ""
-export const isConfigured = () => false
 
 export class AssistantApiError extends Error {
   constructor(status, code, message, retryAfter = null) {
@@ -45,7 +43,13 @@ export function parseSse(buffer) {
   return { events, rest }
 }
 
-export async function probeStatus({ signal, timeoutMs = 8000 } = {}) {
+// The default client has no URL and cannot make network requests. Tests may
+// explicitly construct a fixture client without changing production settings.
+export function createAssistantClient({ apiUrl = "" } = {}) {
+  const API_URL = apiUrl
+  const isConfigured = () => Boolean(API_URL)
+
+async function probeStatus({ signal, timeoutMs = 8000 } = {}) {
   if (!isConfigured()) return { live: false, reason: "recovery_offline" }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -68,7 +72,7 @@ export async function probeStatus({ signal, timeoutMs = 8000 } = {}) {
  * POST a chat turn and yield SSE events {event, data} as they arrive.
  * Throws AssistantApiError for non-2xx responses (before any event).
  */
-export async function* streamChat({ sessionId, message, projectSlug = null, history = [], signal, onFirstByte }) {
+async function* streamChat({ sessionId, message, projectSlug = null, history = [], signal, onFirstByte }) {
   if (!isConfigured()) throw new AssistantApiError(503, "assistant_offline", "The scripted guide is available offline.")
   const res = await fetch(`${API_URL}/api/v1/assistant/chat`, {
     method: "POST",
@@ -109,3 +113,8 @@ export async function* streamChat({ sessionId, message, projectSlug = null, hist
     for (const ev of events) yield ev
   }
 }
+
+  return { API_URL, isConfigured, probeStatus, streamChat }
+}
+
+export const { API_URL, isConfigured, probeStatus, streamChat } = createAssistantClient()

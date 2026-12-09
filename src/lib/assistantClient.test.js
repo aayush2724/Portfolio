@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest"
-import { parseSse, isConfigured } from "./assistantClient"
+import { describe, it, expect, vi } from "vitest"
+import { parseSse, isConfigured, probeStatus, streamChat } from "./assistantClient"
 
 describe("assistant client", () => {
   it("is offline when VITE_API_URL is unset", () => {
@@ -21,4 +21,19 @@ describe("assistant client", () => {
     const { events } = parseSse("data: plain\n\n")
     expect(events[0]).toEqual({ event: "message", data: "plain" })
   })
+})
+
+it("keeps the production client offline even when an API environment variable is set", async () => {
+  vi.stubEnv("VITE_API_URL", "http://api.test")
+  const fetch = vi.fn()
+  vi.stubGlobal("fetch", fetch)
+  try {
+    expect(isConfigured()).toBe(false)
+    expect(await probeStatus()).toEqual({ live: false, reason: "recovery_offline" })
+    await expect(streamChat({ message: "hello" }).next()).rejects.toMatchObject({ code: "assistant_offline" })
+    expect(fetch).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  }
 })
