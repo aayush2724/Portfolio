@@ -252,14 +252,18 @@ export default function App() {
         <Suspense fallback={<div className="min-h-screen" />}>
           <BlogPage
             slug={route.id}
+            actions={
+              <>
+                <Dock inline onShell={() => setCmdOpen(true)} />
+                <PortfolioBot inlineLauncher />
+              </>
+            }
             onBack={() => {
               window.location.hash = "#now";
             }}
           />
-          <PortfolioBot />
         </Suspense>
         <Shell isOpen={cmdOpen} onClose={() => setCmdOpen(false)} />
-        <Dock onShell={() => setCmdOpen(true)} />
       </>
     );
   }

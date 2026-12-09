@@ -73,7 +73,7 @@ const initialState = () => ({ messages: [], mode: isConfigured() ? "unknown" : "
  * header says which mode they are in. Other components open it by dispatching
  * the `assistant:open` event with an optional project slug and prompt.
  */
-export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutMs = PROBE_TIMEOUT_MS }) {
+export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutMs = PROBE_TIMEOUT_MS, inlineLauncher = false }) {
   const [open, setOpen] = useState(false)
   const [projectSlug, setProjectSlug] = useState(null)
   const [state, dispatch] = useReducer(reducer, undefined, initialState)
@@ -262,7 +262,7 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
 
   return (
     <div>
-      <Launcher ref={toggleRef} open={open} onToggle={() => setOpen((o) => !o)} />
+      <Launcher ref={toggleRef} open={open} inline={inlineLauncher} onToggle={() => setOpen((o) => !o)} />
       <Panel
         open={open}
         onClose={() => setOpen(false)}

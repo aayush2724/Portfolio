@@ -9,12 +9,27 @@ import "./blog-timeline.css"
 
 const HOME_TITLE = "Aayush Kumar — Full-Stack Developer & CS Student"
 
+function BlogBar({ children, onBack, actions }) {
+  return (
+    <div className="mb-10 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-widest">
+      {children}
+      <span className="flex items-center gap-4">
+        <SoundToggle className="md:hidden" />
+        {actions}
+        <button onClick={onBack} className="transition-colors hover:text-[var(--accent)]" style={{ color: "var(--muted)" }}>
+          ← back to portfolio
+        </button>
+      </span>
+    </div>
+  )
+}
+
 /**
  * The blog, served at #/blog (index) and #/blog/:slug (post). Hash routes
  * share one document, so the title and description are swapped per page
  * and restored on the way out, the same as the case-study pages.
  */
-export default function BlogPage({ slug, onBack }) {
+export default function BlogPage({ slug, onBack, actions }) {
   const post = slug ? getPost(slug) : null
 
   useEffect(() => {
@@ -39,26 +54,15 @@ export default function BlogPage({ slug, onBack }) {
     window.scrollTo(0, 0)
   }, [slug])
 
-  const Bar = ({ children }) => (
-    <div className="mb-10 flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-widest">
-      {children}
-      <span className="flex items-center gap-4">
-        <SoundToggle className="md:hidden" />
-        <button onClick={onBack} className="transition-colors hover:text-[var(--accent)]" style={{ color: "var(--muted)" }}>
-          ← back to portfolio
-        </button>
-      </span>
-    </div>
-  )
 
   if (slug && !post) {
     return (
       <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-3xl px-6 pb-24 pt-28 outline-none">
-        <Bar>
+        <BlogBar onBack={onBack} actions={actions}>
           <RouteLink to="#/blog" className="transition-colors hover:text-[var(--accent)]">
             <span style={{ color: "var(--muted)" }}>← all posts</span>
           </RouteLink>
-        </Bar>
+        </BlogBar>
         <p className="font-mono text-sm" style={{ color: "var(--muted)" }}>
           $ cat blog/{slug}.md
           <br />
@@ -73,11 +77,11 @@ export default function BlogPage({ slug, onBack }) {
   if (!post) {
     return (
       <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-3xl px-6 pb-24 pt-28 outline-none">
-        <Bar>
+        <BlogBar onBack={onBack} actions={actions}>
           <span className="normal-case tracking-[0.08em]" style={{ color: "var(--muted)" }}>
             ~/blog · {POSTS.length} {POSTS.length === 1 ? "post" : "posts"}
           </span>
-        </Bar>
+        </BlogBar>
         <h1 className="font-display text-5xl uppercase leading-none md:text-7xl">Blog</h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed" style={{ color: "var(--muted)" }}>
           Engineering notes on production systems, application security, and what I’m building.
@@ -89,11 +93,11 @@ export default function BlogPage({ slug, onBack }) {
 
   return (
     <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-3xl px-6 pb-24 pt-28 outline-none">
-      <Bar>
+      <BlogBar onBack={onBack} actions={actions}>
         <RouteLink to="#/blog" className="transition-colors hover:text-[var(--accent)]">
           <span style={{ color: "var(--muted)" }}>← all posts</span>
         </RouteLink>
-      </Bar>
+      </BlogBar>
       <article>
         <p className="font-mono text-xs uppercase tracking-widest" style={{ color: "var(--muted)" }}>
           <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min read

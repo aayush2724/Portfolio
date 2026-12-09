@@ -51,7 +51,7 @@ export function useScene(enabled) {
   return id
 }
 
-export default function Dock({ onShell, scenes = false }) {
+export default function Dock({ onShell, scenes = false, inline = false }) {
   const scene = useScene(scenes)
   const [assistantOpen, setAssistantOpen] = useState(false)
 
@@ -70,7 +70,9 @@ export default function Dock({ onShell, scenes = false }) {
   return (
     // Hidden over the hero: out of the tab order and the accessibility tree too.
     <div
-      className="pointer-events-none fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 md:block"
+      className={inline
+        ? "hidden md:block"
+        : "pointer-events-none fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 md:block"}
       aria-hidden={shown ? undefined : true}
       {...(shown ? {} : { inert: "" })}
     >

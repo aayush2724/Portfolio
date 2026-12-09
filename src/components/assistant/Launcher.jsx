@@ -6,10 +6,10 @@ import { forwardRef, useEffect, useState } from "react"
  * (#hq) fills the screen so it never sits on the room or its door rail; it
  * stays put while the panel is open.
  */
-const Launcher = forwardRef(function Launcher({ open, onToggle }, ref) {
+const Launcher = forwardRef(function Launcher({ open, onToggle, inline = false }, ref) {
   const [overMap, setOverMap] = useState(false)
   useEffect(() => {
-    if (typeof window.matchMedia !== "function") return undefined
+    if (inline || typeof window.matchMedia !== "function") return undefined
     const mq = window.matchMedia("(max-width: 767px)")
     let io = null
     const bind = () => {
@@ -30,8 +30,8 @@ const Launcher = forwardRef(function Launcher({ open, onToggle }, ref) {
       mq.removeEventListener?.("change", bind)
       io?.disconnect()
     }
-  }, [])
-  const tucked = overMap && !open
+  }, [inline])
+  const tucked = !inline && overMap && !open
 
   return (
     <button
@@ -41,12 +41,12 @@ const Launcher = forwardRef(function Launcher({ open, onToggle }, ref) {
       aria-controls="portfolio-assistant"
       aria-label={open ? "Close the portfolio assistant" : "Ask the portfolio assistant"}
       tabIndex={tucked ? -1 : 0}
-      className="fixed right-5 z-50 inline-flex items-center gap-2 md:hidden rounded-full border border-black/10 p-3.5 md:px-4 md:py-3 text-sm font-display font-semibold transition-all duration-300 hover:-translate-y-1 shadow-2xl"
+      className={(inline ? "relative" : "fixed right-5 z-50") + " inline-flex items-center gap-2 md:hidden rounded-full border border-black/10 p-3.5 md:px-4 md:py-3 text-sm font-display font-semibold transition-all duration-300 hover:-translate-y-1 shadow-2xl"}
       style={{
         background: "var(--accent)",
         color: "var(--accent-ink)",
         boxShadow: "0 0 20px rgb(var(--accent-rgb) / 0.2)",
-        bottom: "calc(1.25rem + env(safe-area-inset-bottom))",
+        bottom: inline ? undefined : "calc(1.25rem + env(safe-area-inset-bottom))",
         transform: tucked ? "translateY(calc(100% + 2rem))" : undefined,
         pointerEvents: tucked ? "none" : undefined,
       }}

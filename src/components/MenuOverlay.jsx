@@ -101,7 +101,7 @@ export default function MenuOverlay({ open, onClose, links, activeSection }) {
                   animate={reduced ? { opacity: 1 } : { y: 0 }}
                   exit={reduced ? { opacity: 0 } : { y: "110%", transition: { duration: DUR.exit, ease: EASE.EXIT } }}
                   transition={{ duration: 0.7, delay: 0.15 + i * 0.06, ease: EASE.ENTER }}
-                  className="group flex items-baseline gap-4 md:gap-6 font-display uppercase leading-[1.08] text-[clamp(1.75rem,5.2vh,3rem)] md:text-[clamp(2.25rem,8vh,4.5rem)] transition-colors duration-300"
+                  className="group flex items-baseline gap-4 md:gap-6 font-display uppercase leading-[1.08] text-[clamp(1.375rem,min(8.5vw,5.2vh),3rem)] md:text-[clamp(2.25rem,8vh,4.5rem)] transition-colors duration-300"
                   style={{
                     color: activeSection === l.href ? "var(--accent)" : "var(--fg)",
                   }}

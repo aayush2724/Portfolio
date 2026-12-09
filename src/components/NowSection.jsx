@@ -22,6 +22,9 @@ export function RouteLink({ to, className, children }) {
       href={to}
       className={className}
       onClick={(e) => {
+        // Lenis only handles section IDs; hash routes are not CSS selectors.
+        e.stopPropagation()
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
         e.preventDefault()
         window.location.hash = to
       }}
