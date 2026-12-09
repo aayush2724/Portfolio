@@ -56,18 +56,6 @@ export default function CodingStatsBold() {
   const days = normalizeCalendar(CONTRIBUTION_CALENDAR)?.days ?? {}
   const githubActiveDays = Object.values(days).filter(Boolean).length
 
-  return () => {
-      cancelled = true
-    }
-  }, [])
-
-  // Days with at least one contribution in the calendar on screen — a number
-  // the data actually backs, unlike the hand-typed figure it replaces.
-  const githubActiveDays = useMemo(() => {
-    const days = normalizeCalendar(CONTRIBUTION_CALENDAR)?.days ?? {}
-    return Object.values(days).filter(Boolean).length
-  }, [CONTRIBUTION_CALENDAR])
-
   return (
     <section id="stats" className="relative py-32 px-6 md:px-16 overflow-hidden">
       <div className="mx-auto max-w-6xl 2xl:max-w-[88vw]">
