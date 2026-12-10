@@ -14,6 +14,20 @@ export const MAX_UPSTREAM_BYTES = 256 * 1024
 
 const CACHE_CONTROL = "public, s-maxage=25, stale-while-revalidate=30"
 
+class UpstreamSizeError extends Error {}
+
+function reportFailure(category, httpStatus, errorCode = null) {
+  // Only fixed categories and validated numbers may enter logs; never upstream text.
+  try {
+    console.warn(JSON.stringify({
+      event: "lastfm_lookup_failed",
+      category,
+      http_status: Number.isInteger(httpStatus) && httpStatus >= 100 && httpStatus <= 599 ? httpStatus : null,
+      lastfm_error_code: Number.isSafeInteger(errorCode) && errorCode > 0 ? errorCode : null,
+    }))
+  } catch { /* Diagnostics must not affect the public response or fallback. */ }
+}
+
 function httpsUrl(value, hostPattern) {
   if (typeof value !== "string") return null
   try {
@@ -35,7 +49,7 @@ export async function readBoundedBody(response) {
       const { done, value } = await reader.read()
       if (done) break
       size += value.byteLength
-      if (size > MAX_UPSTREAM_BYTES) throw new Error("Upstream body too large")
+      if (size > MAX_UPSTREAM_BYTES) throw new UpstreamSizeError("Upstream body too large")
       chunks.push(value)
     }
     const bytes = new Uint8Array(size)
@@ -70,18 +84,34 @@ export function createHandler({ env = process.env, fetchImpl = globalThis.fetch,
   async function lookup(user, apiKey) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS)
+    let category = "network_error"
+    let httpStatus = null
     try {
       const res = await fetchImpl(buildRecentTracksUrl({ user, apiKey }), {
         signal: controller.signal,
         headers: { accept: "application/json" },
         redirect: "error",
       })
-      if (!res.ok) return undefined
+      httpStatus = res.status
+      category = res.ok ? "invalid_response_body" : "http_error"
       const text = await readBoundedBody(res)
+      category = res.ok ? "invalid_json" : "http_error"
       const json = JSON.parse(text)
-      if (!json?.recenttracks || typeof json.recenttracks !== "object" || json.error) return undefined
-      return sanitizeTrack(parseRecentTracks(json))
-    } catch {
+      if (!res.ok || json?.error) {
+        reportFailure(res.ok ? "lastfm_error" : "http_error", httpStatus, json?.error)
+        return undefined
+      }
+      if (!json?.recenttracks || typeof json.recenttracks !== "object") {
+        reportFailure("invalid_response_shape", httpStatus)
+        return undefined
+      }
+      category = "parser_rejection"
+      const track = parseRecentTracks(json)
+      const raw = json.recenttracks.track
+      if (!track && !(Array.isArray(raw) && raw.length === 0)) reportFailure(category, httpStatus)
+      return sanitizeTrack(track)
+    } catch (error) {
+      reportFailure(controller.signal.aborted ? "timeout" : error instanceof UpstreamSizeError ? "response_too_large" : category, httpStatus)
       return undefined // network error, timeout, bad JSON: caller keeps the last good answer
     } finally {
       clearTimeout(timer)
