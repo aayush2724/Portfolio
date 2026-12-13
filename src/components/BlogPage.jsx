@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { readmeHeadings, renderMarkdown } from "./GithubReadme"
 import { MD_CTX, RouteLink } from "./NowSection"
 import { BLOG_REVIEW, POSTS, getPost } from "../data/posts"
 import { formatDate } from "../data/content"
 import SoundToggle from "./SoundToggle"
 import BlogTimeline from "./BlogTimeline"
+import BlogScenario from "./BlogScenario"
+import BlogReadingGuide from "./BlogReadingGuide"
+import { BLOG_SCENARIOS } from "../data/blogScenarios"
 import "./blog-timeline.css"
+import "./blog-article.css"
 
 const HOME_TITLE = "Aayush Kumar — Full-Stack Developer & CS Student"
 
@@ -31,6 +35,7 @@ function BlogBar({ children, onBack, actions }) {
  */
 export default function BlogPage({ slug, onBack, actions }) {
   const post = slug ? getPost(slug) : null
+  const articleRef = useRef(null)
 
   useEffect(() => {
     const desc = document.querySelector('meta[name="description"]')
@@ -51,7 +56,7 @@ export default function BlogPage({ slug, onBack, actions }) {
   }, [post, slug])
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: "instant" })
   }, [slug])
 
 
@@ -91,35 +96,51 @@ export default function BlogPage({ slug, onBack, actions }) {
     )
   }
 
+  const scenario = BLOG_SCENARIOS[post.slug]
+
   return (
-    <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-3xl px-6 pb-24 pt-28 outline-none">
+    <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-5xl px-4 pb-24 pt-28 outline-none sm:px-8">
       <BlogBar onBack={onBack} actions={actions}>
         <RouteLink to="#/blog" className="transition-colors hover:text-[var(--accent)]">
           <span style={{ color: "var(--muted)" }}>← all posts</span>
         </RouteLink>
       </BlogBar>
-      <article>
-        <p className="font-mono text-xs uppercase tracking-widest" style={{ color: "var(--muted)" }}>
-          <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min read{post.draft ? " · Draft" : ""}
-        </p>
-        <h1 className="mt-3 font-display text-4xl uppercase leading-tight md:text-6xl">{post.title}</h1>
-        {post.summary && (
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed" style={{ color: "var(--muted)" }}>
-            {post.summary}
+      <article className="blog-article" ref={articleRef}>
+        <BlogReadingGuide key={post.slug} articleRef={articleRef} />
+        <header className="blog-article-header">
+          <p className="font-mono text-xs uppercase tracking-widest" style={{ color: "var(--muted)" }}>
+            <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min read{post.draft ? " · Draft" : ""}
           </p>
+          <h1 className="mt-3 font-display text-4xl uppercase leading-tight md:text-6xl">{post.title}</h1>
+          {post.summary && (
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed" style={{ color: "var(--muted)" }}>
+              {post.summary}
+            </p>
+          )}
+          {post.tags.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">
+              {post.tags.map((t) => (
+                <li key={t} className="rounded-full border border-[var(--line)] px-3 py-1 font-mono text-xs" style={{ color: "var(--muted)" }}>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
+        </header>
+        {scenario && (
+          <>
+            <picture className="blog-cover">
+              <source media="(max-width: 600px)" srcSet={`/blog/${scenario.cover}-small.webp`} />
+              <img src={`/blog/${scenario.cover}.webp`} alt={scenario.alt} width="1440" height="810" />
+            </picture>
+            <BlogScenario key={post.slug} scenario={scenario} />
+          </>
         )}
-        {post.tags.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tags">
-            {post.tags.map((t) => (
-              <li key={t} className="rounded-full border border-[var(--line)] px-3 py-1 font-mono text-xs" style={{ color: "var(--muted)" }}>
-                {t}
-              </li>
-            ))}
-          </ul>
-        )}
-        <ArticleContents body={post.body} />
-        <div className="blog-body mt-10 border-t border-[var(--line)] pt-8">
-          {renderMarkdown(post.body, { ...MD_CTX, anchors: true })}
+        <div className="blog-article-text">
+          <ArticleContents key={post.slug} body={post.body} />
+          <div className="blog-body mt-10 border-t border-[var(--line)] pt-8">
+            {renderMarkdown(post.body, { ...MD_CTX, anchors: true })}
+          </div>
         </div>
       </article>
       {post.series ? (

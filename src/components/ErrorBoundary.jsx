@@ -16,6 +16,7 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback) return this.props.fallback;
       return (
         <div
           className="min-h-screen flex flex-col items-center justify-center px-6"
