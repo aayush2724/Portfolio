@@ -100,8 +100,8 @@ function DemoUI({ active }) {
       <div
         className="relative w-10 h-6 rounded-full border shrink-0 transition-colors duration-300"
         style={{
-          borderColor: "rgba(255,255,255,0.15)",
-          background: active ? "rgb(var(--accent-rgb) / 0.15)" : "rgba(255,255,255,0.04)",
+          borderColor: "rgba(40,23,54,0.15)",
+          background: active ? "rgb(var(--accent-rgb) / 0.15)" : "rgba(40,23,54,0.04)",
         }}
       >
         <motion.div
@@ -111,7 +111,7 @@ function DemoUI({ active }) {
           transition={{ type: "spring", stiffness: 500, damping: 26 }}
         />
       </div>
-      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.08)" }}>
+      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "rgba(40,23,54,0.08)" }}>
         <motion.div
           className="h-full rounded-full"
           style={{ background: "var(--accent)" }}
@@ -166,7 +166,7 @@ function DemoSort({ active }) {
         <motion.div
           key={i}
           className="w-2 rounded-sm transition-colors duration-300"
-          style={{ background: active ? "var(--accent)" : "rgba(255,255,255,0.25)" }}
+          style={{ background: active ? "var(--accent)" : "rgba(40,23,54,0.25)" }}
           animate={{ height: `${v * 9 + 16}%` }}
           transition={{ type: "spring", stiffness: 300, damping: 24, delay: i * 0.045 }}
         />
@@ -193,7 +193,7 @@ function DemoAgent({ active }) {
           transition={{ delay: active ? i * 0.32 : 0, duration: 0.25 }}
         >
           {s}
-          {i < AGENT_STEPS.length - 1 && <span style={{ color: "rgba(255,255,255,0.25)" }}>→</span>}
+          {i < AGENT_STEPS.length - 1 && <span style={{ color: "rgba(40,23,54,0.25)" }}>→</span>}
         </motion.span>
       ))}
       <motion.span
@@ -223,7 +223,7 @@ function DemoDeploy({ active }) {
         >
           <span
             className="w-1.5 h-1.5 rounded-full inline-block transition-colors duration-300"
-            style={{ background: active ? "var(--accent)" : "rgba(255,255,255,0.2)", transitionDelay: active ? `${i * 0.38}s` : "0s" }}
+            style={{ background: active ? "var(--accent)" : "rgba(40,23,54,0.2)", transitionDelay: active ? `${i * 0.38}s` : "0s" }}
           />
           {s}
         </motion.span>
@@ -386,8 +386,9 @@ function StackCard({ cat, i, lowPower, reduced, isOpen, onOpen, cardRef }) {
             aria-haspopup="dialog"
             data-cursor="Open"
             style={{
-              border: "1px solid rgba(255,255,255,0.10)",
-              background: "linear-gradient(165deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))",
+              border: "var(--edge)",
+              background: "var(--surface)",
+              boxShadow: "var(--stamp)",
             }}
             className={`group ${CARD_SHELL} cursor-pointer`}
           >
@@ -482,8 +483,8 @@ function ExpandedPanel({ cat, onClose, reduced }) {
           aria-modal="true"
           aria-label={`${cat.headline} — ${cat.label}`}
           style={{
-            border: "1px solid rgba(255,255,255,0.14)",
-            background: "linear-gradient(165deg, rgba(28,28,31,0.98), rgba(14,14,16,0.98))",
+            border: "1px solid rgba(40,23,54,0.14)",
+            background: "var(--surface)",
           }}
           className="pointer-events-auto w-full max-w-3xl max-h-[86vh] overflow-y-auto rounded-3xl p-7 md:p-10 outline-none"
         >
@@ -498,7 +499,7 @@ function ExpandedPanel({ cat, onClose, reduced }) {
               aria-label="Close"
               data-cursor="Close"
               className="shrink-0 h-9 w-9 rounded-full border grid place-items-center transition-colors"
-              style={{ borderColor: "rgba(255,255,255,0.15)", color: "var(--muted)" }}
+              style={{ borderColor: "rgba(40,23,54,0.15)", color: "var(--muted)" }}
               onMouseEnter={(e) => { e.currentTarget.style.color = "var(--fg)" }}
               onMouseLeave={(e) => { e.currentTarget.style.color = "var(--muted)" }}
             >
@@ -530,7 +531,7 @@ function ExpandedPanel({ cat, onClose, reduced }) {
                     key={skill}
                     variants={reduced ? undefined : TOOL_IN}
                     className="rounded-full border border-dashed px-3.5 py-1.5 font-mono text-xs"
-                    style={{ borderColor: "rgba(255,255,255,0.10)", color: "rgba(255,255,255,0.35)" }}
+                    style={{ borderColor: "rgba(40,23,54,0.10)", color: "var(--muted)" }}
                   >
                     {skill}
                   </motion.span>
@@ -545,7 +546,7 @@ function ExpandedPanel({ cat, onClose, reduced }) {
                   data-cursor="Filter"
                   title={`${n} project${n === 1 ? "" : "s"} built with ${skill}`}
                   className="rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors"
-                  style={{ borderColor: "rgba(255,255,255,0.14)", color: "var(--muted)" }}
+                  style={{ borderColor: "rgba(40,23,54,0.14)", color: "var(--muted)" }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.color = "var(--accent-ink)"
                     e.currentTarget.style.background = "var(--accent)"
@@ -554,11 +555,11 @@ function ExpandedPanel({ cat, onClose, reduced }) {
                   onMouseLeave={(e) => {
                     e.currentTarget.style.color = "var(--muted)"
                     e.currentTarget.style.background = "transparent"
-                    e.currentTarget.style.borderColor = "rgba(255,255,255,0.14)"
+                    e.currentTarget.style.borderColor = "rgba(40,23,54,0.14)"
                   }}
                 >
                   {skill}
-                  <span className="ml-2" style={{ color: "var(--accent)" }}>{n}</span>
+                  <span className="ml-2">{n}</span>
                 </motion.button>
               )
             })}
@@ -570,12 +571,12 @@ function ExpandedPanel({ cat, onClose, reduced }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.24, duration: 0.4, ease: EASE.ENTER }}
               className="mt-9 pt-7"
-              style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+              style={{ borderTop: "1px solid rgba(40,23,54,0.08)" }}
             >
               <p className="font-mono text-xs tracking-widest mb-4" style={{ color: "var(--muted)" }}>
                 <span style={{ color: "var(--accent)" }}>{"//"}</span> built with this
               </p>
-              <div className="flex flex-col divide-y" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+              <div className="flex flex-col divide-y" style={{ borderColor: "rgba(40,23,54,0.06)" }}>
                 {matches.slice(0, 4).map((p) => (
                   <button
                     key={p.id}
@@ -583,7 +584,7 @@ function ExpandedPanel({ cat, onClose, reduced }) {
                     onClick={() => filterBy(p.tags)}
                     data-cursor="View"
                     className="group flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4 py-3 text-left"
-                    style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
+                    style={{ borderTop: "1px solid rgba(40,23,54,0.06)" }}
                   >
                     <span className="text-lg transition-colors" style={{ color: "var(--fg)" }}>
                       {p.title}

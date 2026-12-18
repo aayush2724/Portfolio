@@ -80,12 +80,7 @@ const Sub = ({ children }) => (
   </p>
 )
 
-export default function CodingStatsBold() {
-  // LeetCode numbers come straight from the synced JSON. They are NOT fetched
-  // from the browser: leetcode.com/graphql sends no CORS headers, so that
-  // request failed on every visit and only ever fell back to the same JSON —
-  // while still sending each visitor's IP to LeetCode for nothing.
-  const [map, setMap] = useState("github")
+export function useCodingStats() {
   const [stats, setStats] = useState({
     github: {
       contributions: CONTRIBUTIONS,
@@ -111,6 +106,17 @@ export default function CodingStatsBold() {
       cancelled = true
     }
   }, [])
+
+  return stats
+}
+
+export default function CodingStatsBold() {
+  // LeetCode numbers come straight from the synced JSON. They are NOT fetched
+  // from the browser: leetcode.com/graphql sends no CORS headers, so that
+  // request failed on every visit and only ever fell back to the same JSON —
+  // while still sending each visitor's IP to LeetCode for nothing.
+  const [map, setMap] = useState("github")
+  const stats = useCodingStats()
 
   // Days with at least one contribution in the calendar on screen — a number
   // the data actually backs, unlike the hand-typed figure it replaces.

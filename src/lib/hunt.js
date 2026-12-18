@@ -53,7 +53,7 @@ this-page = /var/www/lost+found
         "riffs.txt": `andalusian.tab
 four-chords.tab
 pentatonic.tab
-# play them: home page → Pluck It`,
+# music: home page → Beyond code`,
       },
       hq: {
         "map.txt": `desk  → projects

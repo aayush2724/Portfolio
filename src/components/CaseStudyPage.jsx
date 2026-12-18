@@ -10,7 +10,7 @@ import { openAssistant } from "../lib/assistantEvents"
 import { EASE, DUR } from "../context/ease"
 import SoundToggle from "./SoundToggle"
 
-const HOME_TITLE = "Aayush Kumar — Full-Stack Developer & CS Student"
+const HOME_TITLE = "Aayush Kumar — Backend & AI Engineer & CS Student"
 
 /**
  * Standalone case-study page, served at #/work/:id.
@@ -71,7 +71,7 @@ function Cover({ src, alt, name, className = "" }) {
             "linear-gradient(135deg, rgb(var(--fg-rgb) / 0.05), transparent 60%), repeating-linear-gradient(0deg, transparent 0 23px, rgb(var(--fg-rgb) / 0.04) 23px 24px), var(--surface)",
         }}
       >
-        <span className="px-4 text-center font-display text-[clamp(1.25rem,4vw,3.5rem)] uppercase leading-none tracking-tight" style={{ color: "rgb(var(--fg-rgb) / 0.16)" }}>
+        <span className="px-4 text-center font-display text-[clamp(1.25rem,4vw,3.5rem)] uppercase leading-none tracking-tight" style={{ color: "var(--muted)" }}>
           {name}
         </span>
       </div>
@@ -97,7 +97,7 @@ export default function CaseStudyPage({ id, onBack }) {
       document.title = `${caseStudy.name} — Aayush Kumar`
       desc?.setAttribute(
         "content",
-        `${caseStudy.name}: ${caseStudy.tagline}. A project by Aayush Kumar — stack, source and the repository's own README.`
+        `${caseStudy.name} — ${caseStudy.tagline}. A project by Aayush Kumar.`
       )
     } else {
       document.title = "Case study not found — Aayush Kumar"
@@ -292,6 +292,17 @@ export default function CaseStudyPage({ id, onBack }) {
       </motion.dl>
 
       {/* README with its own contents list */}
+      {!links.github || caseStudy.writeup ? (
+        <section className="mt-16 max-w-[74ch] space-y-4">
+          <h2 className="font-display text-3xl">How it works</h2>
+          <p>{caseStudy.approach?.description || caseStudy.tagline}</p>
+          {caseStudy.writeup && (
+            <a href={caseStudy.writeup} className="inline-block text-[var(--accent)] underline underline-offset-4">
+              Read the development post →
+            </a>
+          )}
+        </section>
+      ) : (
       <div className="mt-16 grid gap-12 lg:grid-cols-12">
         <aside className="hidden lg:col-span-3 lg:block">
           <div className="sticky top-28">
@@ -330,6 +341,7 @@ export default function CaseStudyPage({ id, onBack }) {
         </section>
       </div>
 
+      )}
       <NextUp idx={idx} />
     </main>
   )

@@ -13,10 +13,7 @@ import { useLowPower, usePrefersReducedMotion } from "../context/motion"
  * out of WAVES being a whole number rather than needing a per-frame position
  * read — see the constant below.
  *
- * Marks are monochrome until pointed at, then they take their brand colour and
- * say their name. That is load-bearing, not decoration: two of these brands
- * (Three.js, Vercel) are #000000 and would be invisible on this page, so a
- * muted resting state is what lets one treatment cover every mark.
+ * Hover a mark to reveal its brand colour and name.
  */
 
 /** Item box width in px — fixes the spacing the wave is sampled across. */
@@ -37,8 +34,7 @@ const TECH = [
 ].map((i) => ({
   title: i.title,
   path: i.path,
-  // Pure-black brands are unreadable on #0a0a0b; fall back to the foreground.
-  hex: /^0{6}$/i.test(i.hex) ? "FFFFFF" : i.hex,
+  hex: i.hex,
 }))
 
 const N = TECH.length
@@ -71,7 +67,7 @@ function Mark({ tech, index, active, onActivate, onClear }) {
       <div
         className="cursor-pointer"
         style={{
-          color: active ? `#${tech.hex}` : "rgba(255,255,255,0.38)",
+          color: active ? `#${tech.hex}` : "var(--muted)",
           transform: active ? "translateY(-8px) scale(1.45)" : "none",
           transition: "color 220ms ease, transform 260ms cubic-bezier(0.34,1.56,0.64,1)",
         }}
@@ -88,7 +84,7 @@ function Mark({ tech, index, active, onActivate, onClear }) {
           className="pointer-events-none absolute top-full mt-4 whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[11px]"
           style={{
             borderColor: "var(--line)",
-            background: "rgba(10,10,11,0.92)",
+            background: "var(--surface)",
             color: "var(--fg)",
             animation: "tech-plate-in 160ms ease both",
           }}
@@ -149,9 +145,9 @@ export default function TechWave() {
 
       {/* Marks dissolve into the page rather than being sliced by the overflow box. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-24"
-           style={{ background: "linear-gradient(to right, var(--bg), transparent)" }} />
+           style={{ background: "linear-gradient(to right, var(--page), transparent)" }} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-24"
-           style={{ background: "linear-gradient(to left, var(--bg), transparent)" }} />
+           style={{ background: "linear-gradient(to left, var(--page), transparent)" }} />
     </div>
   )
 }

@@ -122,13 +122,20 @@ export default function ProjectStage({
                 {/* One primary action, two quiet ones; the row wraps rather
                     than spilling out of a narrow column. */}
                 <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-7">
-                  <button
-                    onClick={() => onViewDemo(project)}
-                    aria-label={`Open the live demo of ${project.title}`}
-                    className="project-action project-action-primary"
-                  >
-                    Live demo ↗
-                  </button>
+                  {!project.demo && project.link ? (
+                    <a href={project.link} target="_blank" rel="noopener noreferrer"
+                      aria-label={`View ${project.title} on GitHub`} className="project-action project-action-primary">
+                      GitHub ↗
+                    </a>
+                  ) : (
+                    <button
+                      onClick={() => onViewDemo(project)}
+                      aria-label={`Open the live demo of ${project.title}`}
+                      className="project-action project-action-primary"
+                    >
+                      Live demo ↗
+                    </button>
+                  )}
                   <button
                     onClick={() => onViewDescription(project)}
                     aria-label={`Read the description of ${project.title}`}

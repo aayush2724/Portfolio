@@ -156,7 +156,8 @@ export default function Rig({ tracker, mouse, orbit, fly, dimEl, film, onReady, 
     const k = flying ? 5 : 7
 
     const squeeze = Math.max(1, 1.6 / aspect)
-    const lens = a.lens || 50
+    // Keep the side walls in frame without adding extra floor on ultrawide displays.
+    const lens = a === STATIONS.hq ? a.lens * THREE.MathUtils.clamp(1.7 / aspect, 0.8, 1) : a.lens || 50
     const fov = a.fov ? a.fov : Math.min(80, lens * squeeze)
     const pull = a.fov || portrait ? 1 : squeeze / (fov / lens)
     if (Math.abs(camera.fov - fov) > 0.01) {
@@ -187,6 +188,7 @@ export default function Rig({ tracker, mouse, orbit, fly, dimEl, film, onReady, 
         if (y !== null) o.yaw = y
       }
     }
+    if (!a.turn) o.yaw = THREE.MathUtils.clamp(o.yaw, -0.45, 0.45)
     const wantYaw = o.active ? o.yaw : 0
     const wantPitch = o.active ? o.pitch : 0
     spin.current.yaw = THREE.MathUtils.damp(spin.current.yaw, wantYaw, 6, d)

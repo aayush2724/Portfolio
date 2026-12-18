@@ -4,7 +4,7 @@ import MenuOverlay from "./MenuOverlay";
 
 /**
  * The full-screen menu is the table of contents: every scene, numbered the
- * way its header rail and the HUD number it, so 01–13 run without gaps and
+ * way its header rail and the HUD number it, so 01–12 run without gaps and
  * the sections the top bar has no room for are one click away.
  */
 const menuLinks = [
@@ -17,7 +17,6 @@ const menuLinks = [
   { label: "Stats", href: "#stats" },
   { label: "Journey", href: "#journey" },
   { label: "Now", href: "#now" },
-  { label: "Play", href: "#play" },
   { label: "Beyond code", href: "#life" },
   { label: "Achievements", href: "#achievements" },
   { label: "Contact", href: "#contact" },

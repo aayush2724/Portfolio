@@ -25,6 +25,24 @@ export const PROJECT_SLUGS = {
     attribution: "co-built",
     status: "active",
   },
+  translog: {
+    name: "Translog",
+    caseStudyId: "translog",
+    projectName: "Translog",
+    featuredId: 15,
+    repo: "aayush2724/Translog",
+    attribution: null,
+    status: "active",
+  },
+  argus: {
+    name: "Argus",
+    caseStudyId: "argus",
+    projectName: "Argus",
+    featuredId: 16,
+    repo: "aayush2724/Argus",
+    attribution: null,
+    status: "active",
+  },
   deskguard: {
     name: "DeskGuard",
     caseStudyId: "deskguard",
@@ -70,6 +88,7 @@ export const PROJECT_SLUGS = {
     attribution: null,
     status: "active",
   },
+  // Archived from the portfolio after checking the public GitHub profile.
   "chord-detector": {
     name: "Chord Detector",
     caseStudyId: "chord-detector",
@@ -77,7 +96,7 @@ export const PROJECT_SLUGS = {
     featuredId: 10,
     repo: "aayush2724/Chord-Detector",
     attribution: null,
-    status: "active",
+    status: "archived",
   },
   "job-portal": {
     name: "Job Portal",
@@ -86,7 +105,7 @@ export const PROJECT_SLUGS = {
     featuredId: 9,
     repo: "aayush2724/Job-Portal",
     attribution: null,
-    status: "active",
+    status: "archived",
   },
   "visitor-management": {
     name: "Visitor Management",
@@ -95,7 +114,7 @@ export const PROJECT_SLUGS = {
     featuredId: 11,
     repo: "aayush2724/CheckMate",
     attribution: null,
-    status: "active",
+    status: "archived",
   },
   // The chess project. No repository has been found for it: the `CheckMate`
   // repository is the visitor-management system above.
@@ -106,7 +125,7 @@ export const PROJECT_SLUGS = {
     featuredId: null,
     repo: null,
     attribution: null,
-    status: "active",
+    status: "archived",
   },
   "disaster-relief": {
     name: "Disaster Relief System",
@@ -115,7 +134,7 @@ export const PROJECT_SLUGS = {
     featuredId: null,
     repo: "aayush2724/Disaster-relief-system",
     attribution: null,
-    status: "active",
+    status: "archived",
   },
   skillnest: {
     name: "SkillNest",
@@ -124,7 +143,7 @@ export const PROJECT_SLUGS = {
     featuredId: null,
     repo: "aayush2724/Skillnest",
     attribution: null,
-    status: "active",
+    status: "archived",
   },
   chatroom: {
     name: "ChatRoom",
@@ -133,7 +152,7 @@ export const PROJECT_SLUGS = {
     featuredId: null,
     repo: "aayush2724/chatRoom",
     attribution: null,
-    status: "active",
+    status: "archived",
   },
   mindflow: {
     name: "MindFlow",
@@ -155,7 +174,6 @@ export const PROJECT_SLUGS = {
   },
   // Not in any data file yet: public repositories known from GitHub. The
   // knowledge base holds them as candidates until the owner publishes them.
-  // Private repositories (Translog) are deliberately absent (owner, 2026-11-09).
   vetra: {
     name: "Vetra",
     caseStudyId: null,

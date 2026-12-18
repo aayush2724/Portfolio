@@ -542,7 +542,6 @@ const DOOR_HITS = {
   stats:        { at: [4.9, 2.35, -0.6],  size: [0.3, 1.4, 2.3] },
   journey:      { at: [-4.95, 2.2, 1.3],  size: [0.3, 1.3, 1.7] },
   achievements: { at: [-1.8, 3.15, -3.3], size: [2.1, 0.7, 0.5] },
-  play:         { at: [4.5, 1.1, 2.3],    size: [1.0, 2.3, 1.0] },
   life:         { at: [4.9, 2.6, 1.1],    size: [0.4, 2.0, 0.9] },
   contact:      { at: [-2.5, 1.2, 3.42],  size: [1.3, 2.5, 0.3] },
 }
@@ -560,7 +559,7 @@ function Strip({ position, size, accent, rotation = [0, 0, 0] }) {
 /** Door glow opacity [idle, hovered]; the film look passes its own (FilmLights). */
 const DOOR_GLOW = [0.07, 0.4]
 
-export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_GLOW }) {
+export default function Cabin({ pastel = false, hoverRef, accent, onHover, onOpen, glow = DOOR_GLOW }) {
   const tex = useMemo(() => makeTextures(accent), [accent])
   const glowMap = useMemo(makeGlow, [])
   const posters = useMemo(makePosters, [])
@@ -600,7 +599,7 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
     })
   })
 
-  const wall = <meshPhongMaterial color="#15151a" shininess={4} specular="#0c0c0e" />
+  const wall = <meshPhongMaterial color={pastel ? "#f4c7dc" : "#15151a"} shininess={4} specular="#0c0c0e" />
   const screenRef = (i) => (el) => (screens.current[i] = el)
 
   // Six-screen status wall on the right wall, 3 × 2, facing into the room.
@@ -618,11 +617,11 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       {/* ── shell ─────────────────────────────────────────────────────── */}
       <mesh rotation={[-PI / 2, 0, 0]}>
         <planeGeometry args={[W, D]} />
-        <meshPhongMaterial color="#17171b" shininess={12} specular="#1e1e22" />
+        <meshPhongMaterial color={pastel ? "#e7b78d" : "#17171b"} shininess={12} specular="#1e1e22" />
       </mesh>
       <mesh rotation={[PI / 2, 0, 0]} position={[0, H, 0]}>
         <planeGeometry args={[W, D]} />
-        <meshPhongMaterial color="#07070a" shininess={4} specular="#0c0c0e" />
+        <meshPhongMaterial color={pastel ? "#fff1d0" : "#07070a"} shininess={4} specular="#0c0c0e" />
       </mesh>
       <mesh position={[0, H / 2, -D / 2]}>
         <planeGeometry args={[W, H]} />
@@ -642,13 +641,31 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       </mesh>
       <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.01, -0.4]}>
         <planeGeometry args={[3.6, 2.4]} />
-        <meshPhongMaterial color="#121710" shininess={4} specular="#0c0c0e" />
+        <meshPhongMaterial color={pastel ? "#86cdbb" : "#121710"} shininess={4} specular="#0c0c0e" />
       </mesh>
+      {pastel && (
+        <>
+          <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0.005, -0.4]}>
+            <planeGeometry args={[3.8, 2.6]} />
+            <meshPhongMaterial color="#ffedbe" />
+          </mesh>
+          {/* Soft contact shadows under the desk, chair, shelves, racks and arcade. */}
+          {[
+            [-1.8, -2.6, 6, 3], [-1.8, -1.7, 1.6, 1.2], [-4.5, -1.2, 2, 4],
+            [4.2, -2.45, 3.8, 3], [4.4, 2.3, 2.6, 2.4],
+          ].map(([x, z, width, depth]) => (
+            <mesh key={z} position={[x, 0.015, z]} rotation={[-PI / 2, 0, 0]}>
+              <planeGeometry args={[width, depth]} />
+              <meshBasicMaterial map={glowMap} color="#542948" transparent opacity={0.52} depthWrite={false} />
+            </mesh>
+          ))}
+        </>
+      )}
       {/* ceiling light panels + cable tray along the back edge */}
       {[-2.4, 0, 2.4].map((x) => (
         <mesh key={x} rotation={[PI / 2, 0, 0]} position={[x, H - 0.01, -0.5]}>
           <planeGeometry args={[1.2, 0.3]} />
-          <meshBasicMaterial color="#aab4c8" toneMapped={false} transparent opacity={0.28} />
+          <meshBasicMaterial color={pastel ? "#fffbea" : "#aab4c8"} toneMapped={false} transparent opacity={pastel ? 1 : 0.28} />
         </mesh>
       ))}
       <mesh position={[0, H - 0.18, -D / 2 + 0.2]}>
@@ -662,11 +679,11 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       {/* ── vestibule: floor, ceiling and side walls past the front wall ── */}
       <mesh rotation={[-PI / 2, 0, 0]} position={[0, 0, D / 2 + VESTIBULE / 2]}>
         <planeGeometry args={[W, VESTIBULE]} />
-        <meshPhongMaterial color="#17171b" shininess={12} specular="#1e1e22" />
+        <meshPhongMaterial color={pastel ? "#e7b78d" : "#17171b"} shininess={12} specular="#1e1e22" />
       </mesh>
       <mesh rotation={[PI / 2, 0, 0]} position={[0, H, D / 2 + VESTIBULE / 2]}>
         <planeGeometry args={[W, VESTIBULE]} />
-        <meshPhongMaterial color="#07070a" shininess={4} specular="#0c0c0e" />
+        <meshPhongMaterial color={pastel ? "#fff1d0" : "#07070a"} shininess={4} specular="#0c0c0e" />
       </mesh>
       <mesh position={[-W / 2, H / 2, D / 2 + VESTIBULE / 2]} rotation={[0, PI / 2, 0]}>
         <planeGeometry args={[VESTIBULE, H]} />
@@ -702,7 +719,7 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       {/* ── desk + five-monitor array (projects) ──────────────────────── */}
       <mesh position={[-1.8, 0.95, -2.7]}>
         <boxGeometry args={[3.6, 0.08, 1.2]} />
-        <meshPhongMaterial color={WOOD} shininess={12} specular="#1e1e22" />
+        <meshPhongMaterial color={pastel ? "#d9a173" : WOOD} shininess={12} specular="#1e1e22" />
       </mesh>
       {[[-3.5, -3.2], [-0.1, -3.2], [-3.5, -2.2], [-0.1, -2.2]].map(([x, z], i) => (
         <mesh key={i} position={[x, 0.47, z]}>
@@ -712,6 +729,26 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       ))}
       <Strip position={[-1.8, 0.9, -2.12]} size={[3.4, 0.015, 0.02]} accent={accent} />
       <pointLight position={[-1.8, 0.7, -2.0]} color={accent} intensity={1.2} distance={3} decay={2} />
+      {pastel && (
+        <group position={[-0.75, 1.13, -2.24]}>
+          <mesh scale={[1.15, 0.85, 0.8]}>
+            <sphereGeometry args={[0.18, 16, 12]} />
+            <meshStandardMaterial color="#ffa64c" />
+          </mesh>
+          {[-0.1, 0.1].map((x) => (
+            <group key={x} position={[x, 0, 0]}>
+              <mesh position={[0, 0.15, 0]}>
+                <coneGeometry args={[0.08, 0.15, 3]} />
+                <meshStandardMaterial color="#ffa64c" />
+              </mesh>
+              <mesh position={[0, 0.018, 0.122]}>
+                <sphereGeometry args={[0.018, 8, 6]} />
+                <meshBasicMaterial color="#38233d" />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
       {/* lower row */}
       <Monitor position={[-1.8, 1.45, -3.0]} map={tex.code} screenRef={screenRef(0)} />
       <Monitor position={[-2.9, 1.42, -2.86]} rotation={[0, 0.4, 0]} map={tex.term} screenRef={screenRef(1)} />
@@ -771,11 +808,11 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
         </mesh>
         <mesh position={[0, 0.78, 0]}>
           <cylinderGeometry args={[0.32, 0.32, 0.08, 16]} />
-          <meshPhongMaterial color="#17171b" shininess={4} specular="#0c0c0e" />
+          <meshPhongMaterial color={pastel ? "#e7b78d" : "#17171b"} shininess={4} specular="#0c0c0e" />
         </mesh>
         <mesh position={[0, 1.12, -0.26]}>
           <boxGeometry args={[0.56, 0.62, 0.06]} />
-          <meshPhongMaterial color="#17171b" shininess={4} specular="#0c0c0e" />
+          <meshPhongMaterial color={pastel ? "#e7b78d" : "#17171b"} shininess={4} specular="#0c0c0e" />
         </mesh>
       </group>
 
@@ -801,7 +838,7 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       {/* ── trophy shelf (achievements), above the monitor array ──────── */}
       <mesh position={[-1.8, 3.0, -3.3]}>
         <boxGeometry args={[1.9, 0.05, 0.3]} />
-        <meshPhongMaterial color={WOOD} shininess={12} specular="#1e1e22" />
+        <meshPhongMaterial color={pastel ? "#d9a173" : WOOD} shininess={12} specular="#1e1e22" />
       </mesh>
       {[[-2.35, 0.3], [-1.8, 0.42], [-1.25, 0.3]].map(([x, h], i) => (
         <group key={i} position={[x, 3.025, -3.3]}>
@@ -823,19 +860,19 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       {/* ── bookshelf (about), left wall back ─────────────────────────── */}
       <mesh position={[-4.95, 1.3, -1.2]}>
         <boxGeometry args={[0.04, 2.6, 1.6]} />
-        <meshPhongMaterial color={WOOD} shininess={12} specular="#1e1e22" />
+        <meshPhongMaterial color={pastel ? "#d9a173" : WOOD} shininess={12} specular="#1e1e22" />
       </mesh>
       {[-2.0, -0.4].map((z, i) => (
         <mesh key={i} position={[-4.78, 1.3, z]}>
           <boxGeometry args={[0.35, 2.6, 0.04]} />
-          <meshPhongMaterial color={WOOD} shininess={12} specular="#1e1e22" />
+          <meshPhongMaterial color={pastel ? "#d9a173" : WOOD} shininess={12} specular="#1e1e22" />
         </mesh>
       ))}
       {[0.3, 0.95, 1.6, 2.25].map((y, i) => (
         <group key={i}>
           <mesh position={[-4.78, y, -1.2]}>
             <boxGeometry args={[0.35, 0.04, 1.6]} />
-            <meshPhongMaterial color={WOOD} shininess={12} specular="#1e1e22" />
+            <meshPhongMaterial color={pastel ? "#d9a173" : WOOD} shininess={12} specular="#1e1e22" />
           </mesh>
           <Books y={y + 0.02} accent={accent} />
         </group>
@@ -897,7 +934,7 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       </group>
       <mesh position={[4.9, 3.0, 1.1]}>
         <boxGeometry args={[0.05, 0.95, 0.09]} />
-        <meshPhongMaterial color={WOOD} shininess={12} specular="#1e1e22" />
+        <meshPhongMaterial color={pastel ? "#d9a173" : WOOD} shininess={12} specular="#1e1e22" />
       </mesh>
       <mesh position={[4.9, 3.52, 1.1]}>
         <boxGeometry args={[0.06, 0.2, 0.13]} />
@@ -907,7 +944,7 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       {/* ── arcade cabinet (play), right wall front ───────────────────── */}
       <mesh position={[4.5, 0.95, 2.3]}>
         <boxGeometry args={[0.75, 1.9, 0.8]} />
-        <meshPhongMaterial color="#121215" shininess={12} specular="#1e1e22" />
+        <meshPhongMaterial color={pastel ? "#795699" : "#121215"} shininess={12} specular="#1e1e22" />
       </mesh>
       <mesh position={[4.11, 1.55, 2.3]} rotation={[0, -PI / 2, 0]}>
         <planeGeometry args={[0.55, 0.45]} />
@@ -931,14 +968,14 @@ export default function Cabin({ hoverRef, accent, onHover, onOpen, glow = DOOR_G
       </mesh>
       <mesh position={[-2.5, 1.1, 3.43]} rotation={[0, PI, 0]}>
         <planeGeometry args={[1.0, 2.2]} />
-        <meshPhongMaterial color={WOOD} shininess={12} specular="#1e1e22" />
+        <meshPhongMaterial color={pastel ? "#d9a173" : WOOD} shininess={12} specular="#1e1e22" />
       </mesh>
-      <mesh position={[-2.5, 2.55, 3.41]}>
+      <mesh position={[-2.5, 2.55, 3.41]} rotation={[0, PI, 0]}>
         <planeGeometry args={[0.5, 0.14]} />
         <meshBasicMaterial color={accent} toneMapped={false} />
       </mesh>
-      {/* small terminal screen beside the door */}
-      <Monitor position={[-1.5, 1.7, 3.42]} rotation={[0, PI, 0]} size={[0.5, 0.36]} map={tex.term} mount="arm" screenRef={screenRef(11)} />
+      {/* The back of this terminal blocks the desk in the wide HQ view. */}
+      {!pastel && <Monitor position={[-1.5, 1.7, 3.42]} rotation={[0, PI, 0]} size={[0.5, 0.36]} map={tex.term} mount="arm" screenRef={screenRef(11)} />}
 
       {/* ── floor lamp ────────────────────────────────────────────────── */}
       <mesh position={[1.2, 0.95, -1.6]}>

@@ -38,14 +38,15 @@ function patchFor(slug, target, source = PUBLISHED) {
 }
 
 /**
- * Returns a new array with each entry's allowed fields overridden by the
+ * Excludes archived projects, then applies allowed fields from the
  * overlay for its slug. Entries without a slug or without a patch pass
  * through untouched (same object), so the common case costs nothing.
  */
 export function applyOverlay(entries, target, slugOf, source = PUBLISHED) {
   const allowed = TARGET_FIELDS[target]
   if (!allowed) throw new Error(`applyOverlay: unknown target "${target}"`)
-  return entries.map((entry) => {
+  const visible = entries.filter((entry) => PROJECT_SLUGS[slugOf(entry)]?.status !== "archived")
+  return visible.map((entry) => {
     const slug = slugOf(entry)
     const patch = slug ? patchFor(slug, target, source) : null
     if (!patch) return entry

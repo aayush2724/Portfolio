@@ -8,10 +8,8 @@ import { formatRelative } from "../data/nowPlaying"
 import { safeHref, safeImageSrc } from "../lib/safeUrl"
 
 const CARD_STYLE = {
-  borderColor: "rgba(255,255,255,0.08)",
-  background: "rgba(255,255,255,0.03)",
-  backdropFilter: "blur(16px)",
-  WebkitBackdropFilter: "blur(16px)",
+  borderColor: "var(--line)",
+  background: "var(--surface)",
 }
 
 /** Bento cell: shared border/glass styling. No tilt or glare — the room behind is the depth. */

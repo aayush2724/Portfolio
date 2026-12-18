@@ -30,7 +30,7 @@ function SignatureOutro() {
       >
         <span
           style={{
-            background: "linear-gradient(180deg, rgba(244,244,245,0.14), rgba(244,244,245,0.015))",
+            background: "linear-gradient(180deg, rgb(var(--fg-rgb) / 0.24), rgb(var(--fg-rgb) / 0.06))",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             color: "transparent",
@@ -69,7 +69,7 @@ export default function Footer() {
   return (
     // Bottom padding clears the fixed controls (shell pill, scene HUD, Ask me),
     // which otherwise sit on top of the footer row at the end of the page.
-    <div className="relative z-10 px-6 pb-28 md:px-16 md:pb-24">
+    <div className="relative z-10 bg-[var(--surface)] px-6 pb-28 md:px-16 md:pb-24">
       <div className="mx-auto max-w-6xl 2xl:max-w-[88vw]">
         <SignatureOutro />
         <Reveal delay={0.1}>

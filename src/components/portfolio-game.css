@@ -1,0 +1,696 @@
+@font-face {
+  font-family: "Game Display";
+  src: url("/archivo-black-400.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Include dialogs rendered in portals, but leave the city and standalone pages alone. */
+:root:has(.quest-dock) {
+  color-scheme: light;
+  --bg: #fff2cf;
+  --bg-rgb: 255 242 207;
+  --surface: #fffaf0;
+  --fg: #281736;
+  --fg-rgb: 40 23 54;
+  --muted: #4b3653;
+  --line: #28173655;
+  --accent: #802176;
+  --accent-rgb: 128 33 118;
+  --accent-ink: #fffaf0;
+  --ok: #08764a;
+  --journal-paper: var(--surface);
+  --yellow: #ffda39;
+  --pink: #ff87ac;
+  --blue: #8be3fa;
+  --edge: 3px solid var(--fg);
+  --stamp: 4px 5px 0 var(--fg);
+  --dots: radial-gradient(#42164112 1px, transparent 1.4px) 0 0 / 6px 6px;
+}
+nav[aria-label="Primary"] > div,
+.quest-dock,
+.quest-dock dialog,
+nav[aria-label="Quick actions"] {
+  color: var(--fg);
+  background: var(--surface) !important;
+  border: var(--edge) !important;
+  box-shadow: var(--stamp);
+}
+nav[aria-label="Primary"] > div {
+  border-radius: 18px;
+}
+nav[aria-label="Primary"] .primary-nav-links {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.primary-nav-link {
+  font-weight: 700;
+}
+.primary-nav-link:is(:hover, [aria-current]),
+nav[aria-label="Primary"] a[href="/resume.pdf"] {
+  background: var(--yellow);
+  box-shadow: 0 0 0 2px var(--fg);
+  color: var(--fg);
+}
+.quest-dock {
+  background: var(--yellow) !important;
+}
+.quest-dock > a {
+  background: var(--blue);
+  border-radius: 0 30px 30px 0;
+  border-left-width: 2px;
+  padding-block: 12px;
+}
+.quest-dock dialog a:hover {
+  background: #ffeb97;
+}
+.quest-dock dialog a span {
+  white-space: nowrap;
+}
+.quest-dock dialog p {
+  background: var(--yellow);
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--fg);
+}
+
+.hover-glow {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  margin: -210px;
+  background:
+    radial-gradient(circle, #ba4679 1.5px, transparent 2px) 0 0 / 18px 18px,
+    linear-gradient(135deg, var(--yellow) 30%, var(--pink) 70%);
+  mask-image: radial-gradient(closest-side, black 30%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hover-glow {
+    display: none;
+  }
+}
+#main > section {
+  border-bottom: 4px solid var(--fg);
+  background: var(--dots), color-mix(in srgb, var(--page, var(--bg)) 82%, transparent);
+}
+#projects .projects-title {
+  color: #fffdf0;
+  font-family: "Game Display", sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.93;
+  -webkit-text-stroke: 0.045em var(--fg);
+  paint-order: stroke fill;
+  filter: drop-shadow(0.038em 0.055em 0 var(--fg));
+  transform: rotate(-3deg) skewX(-6deg);
+  width: fit-content;
+}
+#projects .projects-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: clamp(32px, 4vw, 60px);
+  max-width: 52rem;
+  text-wrap: balance;
+}
+.projects-intro strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 2px solid var(--fg);
+  border-radius: 8px;
+  padding: 5px 10px;
+  background: var(--yellow);
+  box-shadow: 2px 2px var(--fg);
+  font: 700 12px "JetBrains Mono", monospace;
+  text-transform: uppercase;
+}
+#projects .project-action-primary {
+  border: var(--edge);
+  color: var(--fg);
+  box-shadow: var(--stamp);
+  background: #b4fa70;
+  font-weight: 800;
+}
+#main #projects,
+#main #journey,
+#main #life {
+  --page: #ffd7e7;
+}
+#main #about,
+#main #approach,
+#main #now {
+  --page: #fff0be;
+}
+#main #skills,
+#main #stats,
+#main #achievements {
+  --page: #c2f1ff;
+}
+#main #stats {
+  --accent: #683399;
+  --accent-rgb: 104 51 153;
+  --ember: #924400;
+  --ember-rgb: 146 68 0;
+}
+#main #contact {
+  --page: #dcf7b0;
+}
+#main .chapter-title {
+  text-shadow: 2px 3px #fff;
+}
+#main :is(#now, #journey, #life, #stats, #contact) .rounded-2xl.border,
+#main #contact .mb-20.border,
+#projects .project-shell {
+  background: var(--surface) !important;
+  border: var(--edge) !important;
+  box-shadow: var(--stamp);
+}
+#projects
+  :is(
+    .projects-heading p,
+    .projects-pagination,
+    .project-copy p,
+    .project-edition,
+    .project-title,
+    .project-action-secondary,
+    .project-tags li
+  ) {
+  color: var(--fg);
+}
+#projects .project-step,
+#projects .project-tags li {
+  border: 2px solid var(--fg);
+  background: var(--yellow);
+  color: var(--fg);
+}
+#projects .project-step {
+  box-shadow: 2px 3px var(--fg);
+}
+#projects .project-step:hover {
+  background: var(--blue);
+}
+#projects .project-action-secondary {
+  background: var(--blue);
+  border: 2px solid var(--fg);
+  box-shadow: 2px 3px var(--fg);
+}
+#projects .project-action-secondary:hover {
+  background: var(--pink);
+}
+#projects .project-copy {
+  background: var(--surface);
+}
+#projects .project-device {
+  background: var(--dots), var(--blue);
+}
+#projects .project-shell::after,
+#projects .project-copy::before {
+  display: none;
+}
+#main #hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--dots), linear-gradient(112deg, #fffaf0cc 60%, #caece3cc 60%);
+  padding: clamp(144px, 16svh, 172px) 6% 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.hero-scene {
+  margin: auto;
+  padding-block: 30px 56px;
+  width: min(100%, 1180px);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(28px, 5vw, 76px);
+  align-items: center;
+  transition:
+    opacity 0.5s,
+    transform 0.5s;
+}
+.skyline-hero[data-ready="false"] .hero-scene {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.hero-copy {
+  padding-block: 0;
+  position: relative;
+  z-index: 1;
+}
+.hero-location,
+.hero-actions,
+.hero-actions :is(a, button),
+.hero-character span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-location,
+.hero-character span {
+  font:
+    700 12px "JetBrains Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+#hero h1 {
+  font:
+    400 clamp(58px, 7.8vw, 112px)/0.95 "Game Display", sans-serif;
+  letter-spacing: -0.075em;
+  color: var(--fg);
+  margin: 18px 0 24px;
+}
+#hero h1 span {
+  display: block;
+  color: var(--accent);
+}
+#hero h2 {
+  font: 800 clamp(23px, 2.45vw, 40px)/1.1 var(--poster-face);
+  letter-spacing: -0.035em;
+}
+.hero-copy p {
+  margin: 14px 0 24px;
+  max-width: 48ch;
+  font-size: clamp(16px, 1.24vw, 19px);
+  line-height: 1.55;
+  font-weight: 500;
+}
+.hero-actions {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.hero-actions :is(a, button),
+.journey-tools button,
+.journey-detail button {
+  border-radius: 99px;
+  border: var(--edge);
+  background: var(--surface);
+  box-shadow: 2px 4px var(--fg);
+  padding: 12px 20px;
+  font-weight: 800;
+  transition: transform 0.16s;
+}
+.hero-actions a {
+  background: #ffbd35;
+}
+.hero-actions :is(a, button):hover,
+.journey-tools button:hover,
+.journey-detail button:hover {
+  transform: translateY(-3px);
+  background: #ffe67f;
+}
+.hero-character {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 41svh, 390px);
+  padding: 8px;
+  border: var(--edge);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--stamp);
+}
+.hero-character img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center 30%;
+  border-radius: 8px;
+}
+.hero-character span {
+  position: absolute;
+  left: -5%;
+  bottom: 5%;
+  padding: 9px 14px;
+  background: #c4f7a4;
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  box-shadow: 2px 3px var(--fg);
+  transform: rotate(-5deg);
+}
+.hero-character span:before {
+  content: "";
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  background: #118457;
+}
+#hero nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface);
+  margin-inline: -7%;
+  padding: 20px 6%;
+  border-top: 4px solid var(--fg);
+  position: relative;
+}
+#hero nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  font:
+    700 12px "JetBrains Mono",
+    monospace;
+  text-transform: uppercase;
+}
+#hero nav a + a {
+  border-left: 2px solid var(--fg);
+}
+#hero nav strong {
+  font: 800 clamp(32px, 3vw, 48px) var(--poster-face);
+}
+#hero nav a:hover {
+  color: var(--accent);
+}
+.quest-dock[data-intro] {
+  position: absolute;
+  left: auto;
+  right: 6%;
+  top: 100px;
+  bottom: auto;
+}
+.journey-tools,
+.journey-years,
+.journey-pager,
+.journey-card small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.journey-tools,
+.journey-card small {
+  justify-content: space-between;
+}
+.journey-tools button,
+.journey-detail button {
+  padding: 9px 14px;
+  font:
+    700 14px "JetBrains Mono",
+    monospace;
+}
+.journey-years button[aria-pressed="true"] {
+  background: var(--yellow);
+}
+.journey-pager {
+  font:
+    700 14px "JetBrains Mono",
+    monospace;
+}
+.journey-cards {
+  --card: calc((100% - 60px) / 3);
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  position: relative;
+  padding: 30px 0 24px;
+  scrollbar-color: var(--accent) transparent;
+}
+.journey-cards:after {
+  content: "";
+  flex: 0 0 calc(100% - var(--card) - 24px);
+}
+.journey-card,
+.journey-detail {
+  background: var(--surface);
+  color: var(--fg);
+  border: var(--edge);
+  border-radius: 22px;
+  box-shadow: var(--stamp);
+}
+.journey-card {
+  flex: 0 0 var(--card);
+  overflow: hidden;
+  text-align: left;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s;
+}
+.journey-card:hover {
+  transform: translateY(-6px) rotate(-1deg);
+}
+.journey-card img,
+.journey-detail img {
+  width: 100%;
+  aspect-ratio: 1.85;
+  object-fit: cover;
+  border-bottom: var(--edge);
+}
+.journey-card small,
+.journey-detail small {
+  text-transform: uppercase;
+  font:
+    700 13px "JetBrains Mono",
+    monospace;
+}
+.journey-card small {
+  background: var(--yellow);
+  width: 100%;
+  padding: 10px 16px;
+  border-bottom: 2px solid var(--fg);
+}
+.journey-card:nth-child(3n + 2) small {
+  background: var(--blue);
+}
+.journey-card:nth-child(3n) small {
+  background: #b5ef88;
+}
+.journey-card strong,
+.journey-detail h3 {
+  font: 800 clamp(24px, 2.2vw, 36px)/1.1 var(--poster-face);
+}
+.journey-card strong {
+  padding: 22px 18px 30px;
+}
+.journey-detail {
+  margin: auto;
+  width: min(92vw, 560px);
+  max-height: 90dvh;
+}
+.journey-detail::backdrop {
+  background: #200b36ad;
+}
+.journey-detail > div {
+  padding: 22px;
+}
+.journey-detail h3 {
+  margin: 10px 0;
+}
+.journey-detail p {
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.journey-detail .journey-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px;
+}
+@media (max-width: 1000px) {
+  .journey-cards {
+    --card: calc((100% - 36px) / 2);
+  }
+  .hero-actions :is(a, button) {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+  .hero-character span {
+    font-size: 10px;
+  }
+  #hero nav a {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+@media (max-width: 767px) {
+  nav[aria-label="Primary"] > div {
+    padding-inline: 10px;
+  }
+  #main #hero {
+    padding: 148px 6% 0;
+    background: var(--dots), linear-gradient(162deg, #fffaf0cc 58%, #caece3cc 58%);
+  }
+  .quest-dock[data-intro] {
+    top: 88px;
+    right: 50%;
+    transform: translateX(50%);
+    width: max-content;
+  }
+  .hero-scene {
+    display: block;
+    padding-block: 12px 0;
+    text-align: center;
+  }
+  .hero-copy {
+    padding: 10px 0 24px;
+  }
+  .hero-location,
+  .hero-actions {
+    justify-content: center;
+  }
+  .hero-location {
+    font-size: 10px;
+  }
+  #hero h1 {
+    font-size: clamp(54px, 16vw, 96px);
+    margin: 18px auto 22px;
+  }
+  .hero-copy p {
+    font-size: 15px;
+    margin: 10px auto 18px;
+  }
+  .hero-actions {
+    gap: 10px;
+  }
+  .hero-actions :is(a, button) {
+    font-size: 13px;
+    padding: 10px;
+    gap: 5px;
+  }
+  .hero-character {
+    width: min(56vw, 240px);
+    margin: 10px auto 44px;
+  }
+  .hero-character span {
+    padding: 7px 10px;
+  }
+  #hero nav {
+    padding: 14px 2%;
+  }
+  #hero nav a {
+    font-size: 10px;
+    padding: 0 5px;
+  }
+  #hero nav strong {
+    font-size: 25px;
+  }
+  #projects .projects-title {
+    font-size: 14vw;
+  }
+  .journey-cards {
+    --card: 85%;
+    gap: 16px;
+  }
+  .journey-tools {
+    gap: 20px;
+  }
+  .journey-years {
+    gap: 7px;
+  }
+  .journey-years button {
+    padding: 9px;
+    font-size: 12px;
+  }
+}
+.scroll-road {
+  position: fixed;
+  z-index: 35;
+  right: 21px;
+  top: 119px;
+  bottom: 108px;
+  pointer-events: none;
+  width: 2px;
+  border-left: 2px dashed #42224948;
+}
+.scroll-traveller {
+  position: absolute;
+  left: -1px;
+  transform: translate(-50%, -50%);
+}
+.scroll-traveller svg {
+  filter: drop-shadow(1px 2px 0 white) drop-shadow(-1px -1px 0 white);
+}
+.scroll-traveller span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: var(--edge);
+}
+@media (max-width: 767px) {
+  .scroll-road {
+    right: 9px;
+  }
+  .scroll-traveller svg {
+    width: 24px;
+    height: auto;
+  }
+}
+
+
+#main .approach-note {
+  border: var(--edge);
+  box-shadow: var(--stamp);
+  background: var(--surface);
+  border-top: 9px solid var(--pink);
+}
+
+.hq-scroll {
+  position: relative;
+  min-height: 165svh;
+}
+.hq-popup {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100svh;
+}
+.hq-hint,
+.hq-doors {
+  position: absolute;
+  align-self: center;
+  z-index: 12;
+}
+.hq-hint {
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 7px 14px;
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.hq-doors {
+  max-width: 96%;
+  bottom: 84px;
+}
+@media (orientation: portrait) {
+  .hq-hint {
+    top: 4%;
+  }
+}
+.hq-doors a,
+.hq-room .hq-marker {
+  box-shadow: 1px 2px var(--fg);
+  border: 2px solid var(--fg) !important;
+}
+.hq-room .hq-marker {
+  background: var(--surface) !important;
+}
+
+@media (min-width: 1100px) and (min-aspect-ratio: 8/5) {
+  .hq-doors:not(:focus-within) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+}

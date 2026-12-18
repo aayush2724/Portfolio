@@ -57,7 +57,15 @@ describe("project slug map", () => {
     // The deck used to link Auralis at a fork; keep the three files honest.
     const featured = FEATURED_PROJECTS.find((p) => p.title === "Auralis")
     expect(featured.link).toBe(repoUrl("auralis"))
-    const visitor = projects.find((p) => p.name === "Visitor Management System")
-    expect(visitor.gh).toBe(repoUrl("visitor-management"))
+    for (const p of projects) expect(p.gh).toBe(repoUrl(slugForProjectName(p.name)))
+  })
+
+  it("keeps archived projects out of all portfolio lists", () => {
+    const visible = [
+      ...projects.map((p) => slugForProjectName(p.name)),
+      ...caseStudies.map((cs) => slugForCaseStudyId(cs.id)),
+      ...FEATURED_PROJECTS.map((p) => slugForFeaturedId(p.id)),
+    ]
+    for (const slug of visible) expect(PROJECT_SLUGS[slug].status).toBe("active")
   })
 })

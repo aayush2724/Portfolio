@@ -1,5 +1,5 @@
 /**
- * The cabin: one room, ten camera positions, nine doors to pages.
+ * The cabin: one room, twelve camera positions, eight doors to pages.
  *
  * Room is 10 wide (x), 7 deep (z), 4 high (y), floor at y=0, back wall at
  * z=-3.5, front wall (with the door) at z=3.5. Every section of the page is a
@@ -14,16 +14,13 @@
  */
 export const STATIONS = {
   hero:         { pos: [1.1, 1.9, 3.0],   look: [2.8, 1.2, -2.6],   dim: 0.12 },  // at the door, looking toward the window; desk side stays out of frame behind the headline. Bright enough to read as the landing page's set, still under the film look's hand-over (0.2)
-  // The map: just outside the (single-sided) front wall, close enough that
-  // the room fills the frame top to bottom on a 16:9 screen with every door
-  // in view; a slightly wider lens keeps the near corners (corkboard, arcade)
-  // in frame. Whatever the screen shape leaves over, the vestibule covers.
-  hq:           { pos: [0.1, 2.2, 7.6],   look: [-0.1, 1.4, -0.8],  dim: 1, lens: 56 },
+  // Frame both walls and orbit the desk from the vestibule.
+  hq:           { pos: [0, 2.15, 7.85], look: [0, 1.55, -0.8], dim: 1, lens: 56 },
   // Portrait screens can't fit a wide room: stand in the middle of it, close
   // enough that the desk and the shelf above it fill the frame, and let a
   // sideways drag turn the head to either wall (the door rail under the
   // room lists what is out of frame).
-  hq_portrait:  { pos: [0.2, 1.75, 2.1],  look: [-0.9, 1.7, -2.4],  dim: 1, fov: 60, turn: true },
+  hq_portrait:  { pos: [-0.4, 1.75, 1.5],  look: [-1.55, 1.68, -2.75], dim: 1, fov: 56, turn: true },
   projects:     { pos: [-0.9, 1.7, 1.2],   look: [-1.8, 1.3, -2.9],  dim: 0.12 },
   about:        { pos: [-1.2, 1.7, 0.2],   look: [-4.8, 1.5, -1.2],  dim: 0.12 },
   skills:       { pos: [1.0, 1.6, 0.4],    look: [4.5, 1.3, -2.5],   dim: 0.12 },
@@ -31,7 +28,6 @@ export const STATIONS = {
   stats:        { pos: [0.6, 1.8, 0.6],    look: [4.9, 2.2, -0.6],   dim: 0.07 },  // the neon sign and posters sit on the heading row here; kept faint
   journey:      { pos: [-0.8, 1.8, 1.0],   look: [-4.9, 2.1, 1.3],   dim: 0.07 },  // posters and corkboard sit behind the cards; kept faint
   achievements: { pos: [-0.6, 1.9, 0.4],   look: [-1.8, 3.1, -3.3],  dim: 0.12 },
-  play:         { pos: [0.6, 1.5, 0.4],    look: [4.3, 1.3, 2.3],    dim: 0.07 },  // band posters sit on the heading row; kept faint
   life:         { pos: [0.8, 1.9, -0.6],   look: [4.9, 2.5, 1.0],    dim: 0.12 },
   contact:      { pos: [0.6, 1.7, -0.4],   look: [-2.5, 1.4, 3.4],   dim: 0.12 },
 }
@@ -50,7 +46,6 @@ export const SCENE_LABELS = {
   journey: "Journey",
   achievements: "Achievements",
   now: "Now",
-  play: "Play",
   life: "Beyond code",
   contact: "Contact",
 }
@@ -66,7 +61,6 @@ export const HOTSPOTS = [
   { id: "stats",        label: "Stats",        hint: "the status wall",   at: [4.7, 2.4, -0.6] },
   { id: "journey",      label: "Journey",      hint: "the corkboard",     at: [-4.7, 2.3, 1.3] },
   { id: "achievements", label: "Achievements", hint: "the trophy shelf",  at: [-1.8, 3.3, -3.1] },
-  { id: "play",         label: "Play",         hint: "the arcade",        at: [4.1, 2.0, 2.3] },
   { id: "life",         label: "Beyond code",  hint: "the guitar",        at: [4.7, 2.9, 1.0] },
   { id: "contact",      label: "Contact",      hint: "the door",          at: [-2.5, 1.8, 3.2] },
 ]

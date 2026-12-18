@@ -14,6 +14,23 @@ const PROJECTS_SOURCE = [
     updated: "Oct 3, 2026"
   },
   {
+    name: "Translog",
+    desc: "An AI-assisted air freight quotation desk built at HSH Technologies.",
+    tags: ["Python", "Redis", "Gmail API", "Playwright", "Docker"],
+    gh: "https://github.com/aayush2724/Translog",
+    highlight: "Combines shipment details across email replies and checks live rates before human approval.",
+    updatedAt: "2026-11-25T13:10:51Z",
+  },
+  {
+    name: "Argus",
+    desc: "An application security auditor that checks scanner alerts against source code.",
+    tags: ["Python", "FastAPI", "PostgreSQL", "HTMX"],
+    gh: "https://github.com/aayush2724/Argus",
+    badge: "In progress",
+    highlight: "Pairs read-only code review with a separate evidence check.",
+    updatedAt: "2026-11-25T20:46:31Z",
+  },
+  {
     name: "DeskGuard",
     desc: "Library seat-booking app that kills 'ghost seats': a live desk map, QR check-ins and automatic release of no-show seats.",
     tags: ["Node.js", "Express", "PostgreSQL", "Redis", "Server-Sent Events", "Docker"],
@@ -39,7 +56,7 @@ const PROJECTS_SOURCE = [
     name: "CheckMate",
     desc: "Multiplayer chess platform featuring real-time move validation, timed matches, and integrated chat for competitive play.",
     tags: ["HTML", "JavaScript", "WebSockets", "CSS"],
-    gh: "https://github.com/aayush2724/CheckMate",
+    gh: null,
     demo: null,
     badge: null,
     highlight: "Low-latency multiplayer experience using WebSockets with complete FEN-based move validation logic.",

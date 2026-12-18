@@ -22,6 +22,24 @@ const FEATURED_SOURCE = [
     earthy: "from-[#1a2a3f] to-[#0b1017]"
   },
   {
+    id: 15,
+    title: "Translog",
+    description: "An air freight quotation desk that reads shipment requests from email, asks for missing details and compares live WebCargo rates. A person approves each quote before it goes out.",
+    tags: ["Python", "Redis", "Gmail API", "Playwright", "Docker"],
+    link: "https://github.com/aayush2724/Translog",
+    image: "/blog/freight-pricing.webp",
+    badge: "Freight automation",
+  },
+  {
+    id: 16,
+    title: "Argus",
+    description: "I’m building a security review tool that checks scanner alerts against the source code and shows reviewers the evidence behind each finding.",
+    tags: ["Python", "FastAPI", "PostgreSQL", "HTMX"],
+    link: "https://github.com/aayush2724/Argus",
+    image: "/blog/argus-auditing.webp",
+    badge: "In progress",
+  },
+  {
     id: 2,
     title: "DeskGuard",
     description: "A library desk booking system with a live seat map, QR check-in, and automatic release of no-show reservations.",

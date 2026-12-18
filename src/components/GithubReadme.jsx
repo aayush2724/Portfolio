@@ -184,7 +184,7 @@ function renderInline(text, ctx, keyBase) {
     const key = `${keyBase}-${k++}`
     if (m[1]) {
       nodes.push(
-        <code key={key} className="rounded bg-white/[0.06] border border-[var(--line)] px-1.5 py-0.5 text-[0.85em] text-[var(--accent)]">
+        <code key={key} className="rounded bg-[var(--surface)] border border-[var(--line)] px-1.5 py-0.5 text-[0.85em] text-[var(--accent)]">
           {tok.slice(1, -1)}
         </code>
       )
@@ -347,13 +347,13 @@ export function renderMarkdown(md, ctx) {
         continue
       }
       out.push(
-        <div key={k++} className="my-4 overflow-hidden rounded-lg border border-[var(--line)] bg-black/40">
+        <div key={k++} className="my-4 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--surface)]">
           {lang && lang !== "pre" && (
-            <div className="border-b border-[var(--line)] bg-white/[0.02] px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+            <div className="border-b border-[var(--line)] bg-[rgb(var(--fg-rgb)/0.06)] px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
               {lang}
             </div>
           )}
-          <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[var(--muted)]">
+          <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[var(--fg)]">
             {buf.join("\n")}
           </pre>
         </div>
@@ -424,10 +424,10 @@ export function renderMarkdown(md, ctx) {
       while (i < lines.length && /^\s*\|.*\|/.test(lines[i])) bodyRows.push(rowCells(lines[i++]))
 
       out.push(
-        <div key={k++} className="my-5 overflow-x-auto rounded-lg border border-[var(--line)]">
+        <div key={k++} className="my-5 overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[var(--line)] bg-white/[0.03]">
+              <tr className="border-b border-[var(--line)] bg-[rgb(var(--fg-rgb)/0.06)]">
                 {headCells.map((c, ci) => (
                   <th
                     key={ci}
@@ -443,7 +443,7 @@ export function renderMarkdown(md, ctx) {
               {bodyRows.map((row, ri) => (
                 <tr
                   key={ri}
-                  className="border-b border-[var(--line)]/50 last:border-0 transition-colors hover:bg-white/[0.02]"
+                  className="border-b border-[var(--line)]/50 last:border-0 transition-colors hover:bg-[rgb(var(--fg-rgb)/0.04)]"
                 >
                   {headCells.map((_, ci) => (
                     <td

@@ -13,7 +13,7 @@ const SOCIALS = [
 ]
 
 /**
- * Full-screen menu: a dark panel wipes down over the page, then the links rise
+ * Full-screen menu: a panel wipes down over the page, then the links rise
  * out of overflow-hidden clips one by one — the theatre-curtain register.
  * Numbered like an index, socials and email pinned to the bottom edge.
  *
@@ -88,10 +88,10 @@ export default function MenuOverlay({ open, onClose, links, activeSection }) {
           </div>
 
           {/* Links */}
-          {/* Thirteen scenes: one column on phones, a two-column spread from
+          {/* Twelve scenes: one column on phones, a two-column spread from
               md (filled top-to-bottom), type sized off the viewport height so
               the whole contents fits a 768px-tall laptop without scrolling. */}
-          <nav className="flex-1 shrink-0 flex flex-col justify-center px-6 md:px-16 md:grid md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(7,auto)] md:content-center md:gap-x-16">
+          <nav className="flex-1 shrink-0 flex flex-col justify-center px-6 md:px-16 md:grid md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(6,auto)] md:content-center md:gap-x-16">
             {links.map((l, i) => (
               <div key={l.label} className="overflow-hidden">
                 <motion.a
@@ -101,7 +101,7 @@ export default function MenuOverlay({ open, onClose, links, activeSection }) {
                   animate={reduced ? { opacity: 1 } : { y: 0 }}
                   exit={reduced ? { opacity: 0 } : { y: "110%", transition: { duration: DUR.exit, ease: EASE.EXIT } }}
                   transition={{ duration: 0.7, delay: 0.15 + i * 0.06, ease: EASE.ENTER }}
-                  className="group flex items-baseline gap-4 md:gap-6 font-display uppercase leading-[1.08] text-[clamp(1.75rem,5.2vh,3rem)] md:text-[clamp(2.25rem,8vh,4.5rem)] transition-colors duration-300"
+                  className="group flex items-baseline gap-4 md:gap-6 font-display uppercase leading-[1.08] text-[min(8.8vw,5.2vh,3rem)] md:text-[min(4vw,8vh,4.5rem)] transition-colors duration-300"
                   style={{
                     color: activeSection === l.href ? "var(--accent)" : "var(--fg)",
                   }}

@@ -16,7 +16,6 @@ What I'm actually doing at the moment, in the spirit of nownownow.com. A bio say
 
 ## Playing
 - Guitar, still chasing a clean Stairway to Heaven
-- The riffs in Pluck It, badly, to test them
 
 ## Listening
 - Led Zeppelin IV, when nothing is scrobbling

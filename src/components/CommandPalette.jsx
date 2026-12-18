@@ -54,14 +54,6 @@ const cmds = [
     },
   },
   {
-    id: "play",
-    label: "Play: Pluck It",
-    icon: "🎵",
-    cat: "Navigate",
-    fn: () =>
-      document.querySelector("#play")?.scrollIntoView({ behavior: "smooth" }),
-  },
-  {
     id: "life",
     label: "Beyond Code",
     icon: "🎸",

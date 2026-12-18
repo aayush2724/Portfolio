@@ -226,11 +226,11 @@ const CinemaStage = forwardRef(function CinemaStage({ mode = "walk", onFacing },
     o.lastX = e.clientX
     o.lastY = e.clientY
     o.moved += Math.abs(dx) + Math.abs(dy)
-    // Room mode: a head turn with a wide range (the door is behind you);
-    // vertical pans belong to the page there, so pitch is walk-mode only.
-    const span = room ? 2.6 : 0.45
+    // Portrait uses a head turn. Landscape orbits the desk from farther back.
+    const turn = room && e.currentTarget.clientWidth < e.currentTarget.clientHeight
+    const span = turn ? 2.6 : 0.45
     o.span = span
-    o.yaw = Math.max(-span, Math.min(span, o.yaw - dx * (room ? 0.006 : 0.0022)))
+    o.yaw = Math.max(-span, Math.min(span, o.yaw - dx * (turn ? 0.006 : 0.0022)))
     o.pitch = room ? 0 : Math.max(-0.12, Math.min(0.22, o.pitch + dy * 0.0012))
     wake(500)
   }
@@ -282,19 +282,20 @@ const CinemaStage = forwardRef(function CinemaStage({ mode = "walk", onFacing },
           dpr={room ? [1, 1.25] : [1, 1.5]}
           camera={{ fov: 50, near: 0.1, far: 40, position: [0, 1.75, 3] }}
           frameloop={covered ? "never" : loop}
-          resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
+          // Measure the layout before the entrance animation scales the room.
+          resize={{ offsetSize: room, scroll: false, debounce: { scroll: 0, resize: 0 } }}
           // Walk mode renders untone-mapped on both of the film look's paths
           // (direct and composited), so their opaque surfaces match at the
           // hand-over (see Film.jsx). Room mode keeps the default.
           flat={!room}
           style={{ width: "100%", height: "100%" }}
         >
-          <fogExp2 attach="fog" args={["#09090b", 0.045]} />
+          <fogExp2 attach="fog" args={[room ? "#ffdfcb" : "#09090b", room ? 0.023 : 0.045]} />
           <ambientLight intensity={0.85} />
-          <hemisphereLight args={["#2a3040", "#0a0a0b", 1.1]} />
+          <hemisphereLight args={room ? ["#fff3db", "#ffbabc", 1.65] : ["#2a3040", "#0a0a0b", 1.1]} />
           <Pulse wakeUntil={wakeUntil} invalidateRef={invalidate} />
           <Rig tracker={store} mouse={mouse} orbit={orbit} fly={fly} dimEl={stage} film={room ? null : film} onReady={onReady} mode={mode} />
-          <Cabin hoverRef={hover} accent={accent} onHover={onHover} onOpen={onOpen} glow={room ? undefined : DOOR_GLOW} />
+          <Cabin pastel={room} hoverRef={hover} accent={accent} onHover={onHover} onOpen={onOpen} glow={room ? undefined : DOOR_GLOW} />
           <Dust tracker={store} accent={accent} />
           <Hotspots portal={portal} active={mapActive} hoverRef={hover} hoverId={hoverId} onGo={onGo} />
           {room && <Facing onFacing={onFacing} />}

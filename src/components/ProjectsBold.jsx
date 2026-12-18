@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import { Wrench } from "lucide-react"
 import ProjectStage from "./ProjectStage"
 import { sceneNumber } from "./SectionHead"
 import CaseStudyModal from "./CaseStudyModal"
@@ -182,14 +183,17 @@ export default function ProjectsBold() {
   const safeIndex = total ? Math.min(index, total - 1) : 0
 
   return (
-    <section id="projects" className="relative min-h-screen bg-[#060608]/80 py-24 overflow-hidden">
+    <section id="projects" className="relative min-h-screen py-24 overflow-hidden">
       <div className="mx-auto max-w-[96rem] px-5 sm:px-8 lg:px-12">
         <header className="projects-heading">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
             {sceneNumber("projects")} <span aria-hidden="true">/</span> ~/projects
           </p>
           <h2 className="projects-title">Projects</h2>
-          <p className="projects-intro">A selection of things I’ve built, from real-time systems to AI tools.</p>
+          <p className="projects-intro">
+            <strong><Wrench size={16} aria-hidden="true" /> Repair quest</strong>
+            Some demos may be offline while I clean up malware injected into my repos.
+          </p>
         </header>
              <AnimatePresence>
                 {filterSkills.length > 0 && (
@@ -199,7 +203,7 @@ export default function ProjectsBold() {
                     exit={{ opacity: 0, y: -10 }}
                     className="mb-8 flex flex-wrap items-center justify-center gap-3"
                   >
-                    <span className="text-white/60">Filtered by:</span>
+                    <span className="text-[var(--muted)]">Filtered by:</span>
                     {filterSkills.map((skill) => (
                       <motion.span
                         key={skill}
@@ -217,7 +221,7 @@ export default function ProjectsBold() {
                         setFilterSkills([])
                         window.dispatchEvent(new CustomEvent('clear-filter'))
                       }}
-                      className="ml-2 text-white/70 hover:text-white transition-colors underline text-xs"
+                      className="ml-2 text-[var(--accent)] transition-colors underline text-xs"
                     >
                       Clear Filter
                     </button>
@@ -239,7 +243,7 @@ export default function ProjectsBold() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="w-full h-full flex flex-col items-center justify-center text-center text-white/50 space-y-4"
+            className="w-full h-full flex flex-col items-center justify-center text-center text-[var(--muted)] space-y-4"
           >
             <div className="font-mono text-sm" style={{ color: "var(--muted)" }}>$ grep -l &quot;{filterSkills.join("|")}&quot; ~/projects → 0 results</div>
             <p>No projects found matching {filterSkills.map((s) => `"${s}"`).join(" or ")}</p>
@@ -248,7 +252,7 @@ export default function ProjectsBold() {
                 setFilterSkills([])
                 window.dispatchEvent(new CustomEvent('clear-filter'))
               }}
-              className="px-4 py-2 mt-4 border border-white/10 rounded-full hover:bg-white/5 hover:text-white transition-all"
+              className="px-4 py-2 mt-4 border border-current rounded-full hover:bg-white transition-all"
             >
               View All Projects
             </button>

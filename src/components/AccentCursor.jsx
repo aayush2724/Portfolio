@@ -149,7 +149,7 @@ export default function AccentCursor() {
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[10000] mix-blend-difference rounded-full bg-[var(--accent)] transition-opacity duration-150"
+        className="cursor-layer pointer-events-none fixed top-0 left-0 z-[10000] mix-blend-difference rounded-full bg-[var(--accent)] transition-opacity duration-150"
         style={{ width: "8px", height: "8px", marginLeft: "-4px", marginTop: "-4px", opacity: 0 }}
       />
 
@@ -158,7 +158,7 @@ export default function AccentCursor() {
       <div
         ref={blobRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed top-0 left-0 z-[9999] rounded-full transition-[opacity,background-color] duration-200 ${
+        className={`cursor-layer pointer-events-none fixed top-0 left-0 z-[9999] rounded-full transition-[opacity,background-color] duration-200 ${
           text ? "bg-[var(--accent)]" : "bg-white mix-blend-difference"
         }`}
         style={{ width: 0, height: 0, opacity: 0 }}
@@ -168,7 +168,7 @@ export default function AccentCursor() {
       <div
         ref={textRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[10000] flex items-center justify-center transition-opacity duration-200"
+        className="cursor-layer pointer-events-none fixed top-0 left-0 z-[10000] flex items-center justify-center transition-opacity duration-200"
         style={{ width: `${LABEL}px`, height: `${LABEL}px`, marginLeft: `${-LABEL / 2}px`, marginTop: `${-LABEL / 2}px`, opacity: 0 }}
       >
         <span className="text-[9px] font-bold text-[var(--accent-ink)] tracking-wider uppercase text-center leading-tight px-1">

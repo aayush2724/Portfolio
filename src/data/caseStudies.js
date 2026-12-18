@@ -89,6 +89,31 @@ const CASE_STUDIES_SOURCE = [
   },
 
   {
+    id: "translog",
+    name: "Translog",
+    tagline: "AI-assisted air freight quotations",
+    badge: "Freight automation",
+    cover: "/blog/freight-pricing.webp",
+    tags: ["Python", "Redis", "Gmail API", "Playwright", "Docker"],
+    links: { github: "https://github.com/aayush2724/Translog" },
+    approach: {
+      description: "Translog combines shipment details across email replies, checks live WebCargo rates and sends a recommendation to a human for approval.",
+    },
+  },
+  {
+    id: "argus",
+    name: "Argus",
+    tagline: "Evidence-based application security reviews",
+    badge: "In progress",
+    cover: "/blog/argus-auditing.webp",
+    tags: ["Python", "FastAPI", "PostgreSQL", "HTMX"],
+    links: { github: "https://github.com/aayush2724/Argus" },
+    writeup: "#/blog/building-argus-python-first",
+    approach: {
+      description: "Argus pairs static scanners with a read-only verifier that examines the surrounding code. A separate validation step checks whether the evidence supports the verdict.",
+    },
+  },
+  {
     id: "deskguard",
     name: "DeskGuard",
     tagline: "Real-Time Library Seat Booking",
@@ -268,7 +293,7 @@ const CASE_STUDIES_SOURCE = [
     name: "CheckMate",
     tagline: "Real-Time Multiplayer Chess Platform",
     badge: "Strategy",
-    cover: "/portrait-temp.svg",
+    cover: "/checkmate-cover.svg",
 
     problem: {
       title: "Chess Enthusiasts Need Low-Latency Platforms",
@@ -340,7 +365,7 @@ const CASE_STUDIES_SOURCE = [
     ],
 
     links: {
-      github: "https://github.com/aayush2724/CheckMate",
+      github: null,
       demo: null,
       demo_note: "Requires Socket.io server"
     },

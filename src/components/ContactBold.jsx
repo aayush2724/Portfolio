@@ -38,7 +38,7 @@ export default function ContactBold() {
         <Reveal>
           <div
             className="relative overflow-hidden rounded-[2rem] border px-8 py-14 md:px-16 md:py-20 mb-20"
-            style={{ borderColor: "var(--line)", background: "#141d16" }}
+            style={{ borderColor: "var(--line)", background: "var(--surface)" }}
           >
             {/* Light streaks — blur baked into the gradients */}
             <div

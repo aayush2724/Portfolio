@@ -120,7 +120,7 @@ export default function CaseStudyBody({ caseStudy, headingTag: Heading = "h2" })
       </div>
 
       {/* The repo's own README — the description the code actually backs up */}
-      <section>
+      {p.github && <section>
         <div className="mb-4 flex items-center gap-3">
           <Sub className="font-display text-2xl uppercase text-[var(--accent)]">
             README.md
@@ -130,7 +130,7 @@ export default function CaseStudyBody({ caseStudy, headingTag: Heading = "h2" })
           </span>
         </div>
         <GithubReadme repoUrl={p.github} fallback={p.tagline} article />
-      </section>
+      </section>}
     </>
   )
 }

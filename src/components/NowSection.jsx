@@ -74,7 +74,7 @@ export default function NowSection() {
             <div className="mt-6 rounded-3xl border p-6 md:p-8" style={CARD_STYLE}>
               <div className="mb-2 flex items-center justify-between gap-4">
                 <h3 className="font-display text-2xl uppercase" style={{ color: "var(--fg)" }}>
-                  Short posts
+                  Recent writing
                 </h3>
                 <RouteLink
                   to="#/blog"

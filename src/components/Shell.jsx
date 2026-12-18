@@ -27,7 +27,6 @@ const SECTIONS = [
   { id: "stats", file: "stats" },
   { id: "journey", file: "journey.log" },
   { id: "now", file: "now.md" },
-  { id: "play", file: "play" },
   { id: "contact", file: "contact" },
 ]
 
@@ -121,7 +120,7 @@ function makeCommands({ close }) {
     },
     whoami: () => [
       "Aayush Kumar",
-      "CS student · full-stack developer · OWASP chapter president, NIE Mysore",
+      "CS student · Backend & AI Engineer · OWASP chapter president, NIE Mysore",
       `${LEETCODE_SOLVED}+ DSA problems · ${REPO_COUNT} projects shipped · ${HACKATHONS}× hackathon finalist`,
     ],
     stats: () => {

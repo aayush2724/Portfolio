@@ -51,7 +51,7 @@ export function searchPortfolio(query, rng = Math.random) {
         `${p.desc}\n\n` +
         `**Stack:** ${p.tags.join(", ")}\n` +
         `**Highlights:** ${p.highlight}\n\n` +
-        `👉 [GitHub](${p.gh}) ${p.demo ? `| [Live Demo](${p.demo})` : ""}`;
+        [p.gh && `[GitHub](${p.gh})`, p.demo && `[Live Demo](${p.demo})`].filter(Boolean).join(" | ");
     }
   }
 
@@ -166,7 +166,7 @@ export function searchPortfolio(query, rng = Math.random) {
       `• **${REPO_COUNT} public repositories** across JavaScript, Python, TypeScript, HTML, CSS, C++\n` +
       `• **${CONTRIBUTIONS}+ contributions** this year\n` +
       "• **GitHub Pro** with YOLO 🪂 and Pull Shark 🦈 achievements\n\n" +
-      "**Popular repos:** Portfolio, Beatzy, Citizen-Resolver-System, LeadForge, Chord-Detector, CheckMate\n\n" +
+      "**Popular repos:** Portfolio, Beatzy, Citizen-Resolver-System, LeadForge\n\n" +
       "Check it out: [github.com/aayush2724](https://github.com/aayush2724)";
   }
 
