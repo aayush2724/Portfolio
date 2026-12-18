@@ -1,8 +1,3 @@
-import { createRequire } from 'module';
-
-var require = createRequire(import.meta.url);
-var module = { exports: {} };
-
 /** @type {import('tailwindcss').Config} */
 export default {
   // The static 404 and privacy pages use Tailwind classes too, so every root

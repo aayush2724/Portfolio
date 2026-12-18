@@ -1,26 +1,52 @@
-import { useRef, useState } from "react"
-import { ArrowLeft, ArrowRight, Maximize2, X } from "lucide-react"
+import { useLayoutEffect, useRef, useState } from "react"
+import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion"
+import { ArrowLeft, ArrowRight, Bus, Maximize2, X } from "lucide-react"
 import SectionHead from "./SectionHead"
 import { MILESTONES } from "../data/milestones"
 
 const years = [...new Set(MILESTONES.map((m) => m.year))]
 const stage = (i) => "Stage " + String(i + 1).padStart(2, "0")
 
+/**
+ * A bus route: the section pins while the page scrolls, and that vertical
+ * scroll drives the stops sideways past a bus parked on the lane.
+ */
 export default function JourneyTimeline() {
+  const route = useRef(null)
   const track = useRef(null)
   const dialog = useRef(null)
   const [index, setIndex] = useState(0)
+  const [travel, setTravel] = useState(0)
+  const [ends, setEnds] = useState([0, 0])
   const current = MILESTONES[index]
-  function go(i) {
+  const { scrollYProgress } = useScroll({ target: route, offset: ["start start", "end end"] })
+  const x = useTransform(scrollYProgress, [0, 1], [0, -travel])
+  // The bus pulls up just before the current stop: first stop at the start, last at the end.
+  const busX = useTransform(scrollYProgress, [0, 1], [ends[0], ends[1] - travel])
+  const last = MILESTONES.length - 1
+  useMotionValueEvent(scrollYProgress, "change", (p) => setIndex(Math.round(p * last)))
+
+  // How far the row must slide: its full width minus what the lane shows.
+  useLayoutEffect(() => {
     const row = track.current
+    const measure = () => {
+      setTravel(Math.max(0, row.scrollWidth - row.parentElement.clientWidth))
+      const centre = (el) => el.offsetLeft + el.offsetWidth / 2 - 92
+      setEnds([centre(row.firstElementChild), centre(row.lastElementChild)])
+    }
+    measure()
+    if (!window.ResizeObserver) return
+    const observer = new ResizeObserver(measure)
+    observer.observe(row.parentElement)
+    return () => observer.disconnect()
+  }, [])
+
+  function go(i) {
     const target = (i + MILESTONES.length) % MILESTONES.length
     setIndex(target)
-    row.scrollTo({ left: row.children[target].offsetLeft - row.children[0].offsetLeft })
-  }
-  function sync() {
-    const row = track.current
-    const step = row.children[1].offsetLeft - row.children[0].offsetLeft
-    if (step) setIndex(Math.max(0, Math.min(MILESTONES.length - 1, Math.round(row.scrollLeft / step))))
+    const top = route.current.getBoundingClientRect().top + window.scrollY + (target / last) * travel
+    if (window.__lenis) window.__lenis.scrollTo(top)
+    else window.scrollTo?.({ top, behavior: "smooth" })
   }
   const controls = (
     <div className="journey-pager">
@@ -35,43 +61,62 @@ export default function JourneyTimeline() {
       </button>
     </div>
   )
+  const tools = (
+    <div className="journey-tools">
+      <div className="journey-years">
+        {years.map((y) => (
+          <button
+            key={y}
+            aria-pressed={current.year === y}
+            onClick={() => go(MILESTONES.findIndex((m) => m.year === y))}
+          >
+            {y}
+          </button>
+        ))}
+      </div>
+      {controls}
+    </div>
+  )
   return (
-    <section id="journey" className="relative px-5 py-24 md:px-16">
-      <div className="mx-auto max-w-6xl">
+    <section id="journey" className="relative py-24">
+      <div className="mx-auto max-w-6xl px-5 md:px-16">
         <SectionHead id="journey" path="~/journey.log" meta="2023 — 2026" title="The *journey*" />
-        <div className="journey-tools">
-          <div className="journey-years">
-            {years.map((y) => (
-              <button
-                key={y}
-                aria-pressed={current.year === y}
-                onClick={() => go(MILESTONES.findIndex((m) => m.year === y))}
-              >
-                {y}
-              </button>
-            ))}
+      </div>
+      <div ref={route} className="journey-route" style={{ height: `calc(100svh + ${travel}px)` }}>
+        <div className="journey-pin">
+          <div className="mx-auto w-full max-w-6xl px-5 md:px-16">{tools}</div>
+          <div className="journey-lane">
+            <motion.ol ref={track} className="journey-cards" style={{ x }}>
+              {MILESTONES.map((m, i) => (
+                <li key={m.title} className="journey-stop" data-here={i === index || undefined}>
+                  <button
+                    className="journey-card"
+                    aria-haspopup="dialog"
+                    onFocus={() => go(i)}
+                    onClick={() => {
+                      go(i)
+                      dialog.current.showModal()
+                    }}
+                  >
+                    <img src={m.image} loading="lazy" alt="" />
+                    <small>
+                      {stage(i)} · {m.year} <Maximize2 size={15} />
+                    </small>
+                    <strong>{m.title}</strong>
+                  </button>
+                  <span className="journey-sign" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                </li>
+              ))}
+            </motion.ol>
+            <motion.span className="journey-bus" aria-hidden="true" style={{ x: busX }}>
+              <Bus size={30} />
+            </motion.span>
           </div>
-          {controls}
         </div>
-        <div ref={track} className="journey-cards" onScroll={sync}>
-          {MILESTONES.map((m, i) => (
-            <button
-              key={m.title}
-              className="journey-card"
-              aria-haspopup="dialog"
-              onClick={() => {
-                go(i)
-                dialog.current.showModal()
-              }}
-            >
-              <img src={m.image} loading="lazy" alt="" />
-              <small>
-                {stage(i)} · {m.year} <Maximize2 size={15} />
-              </small>
-              <strong>{m.title}</strong>
-            </button>
-          ))}
-        </div>
+      </div>
+      <div className="mx-auto max-w-6xl">
         <dialog ref={dialog} className="journey-detail" aria-labelledby="stage-title" data-lenis-prevent="">
           <button className="journey-close" aria-label="Close stage" onClick={() => dialog.current.close()}>
             <X />

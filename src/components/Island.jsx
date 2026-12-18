@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Canvas } from "@react-three/fiber"
 import {
   ArrowDown,
@@ -7,6 +7,7 @@ import {
   ArrowUp,
   BookOpen,
   Map,
+  Megaphone,
   Menu,
   Play,
   Star,
@@ -15,6 +16,7 @@ import {
   X,
 } from "lucide-react"
 import DriveWorld from "../three/DriveWorld"
+import { cleanName, ding, engine, horn, jingle, noise, tone } from "../three/sfx"
 import {
   stops,
   stars,
@@ -42,6 +44,15 @@ import "./island.css"
 
 const controls = { ArrowLeft: "a", ArrowUp: "w", ArrowRight: "d", ArrowDown: "s" }
 const start = () => ({ x: 17.7, z: 3, speed: 0, angle: 0 })
+const NAME_IDEAS = ["Turbo", "Pixel", "Byte", "Comet", "Nitro", "Glitch"]
+const nameKey = "aayush-island-name"
+function loadName() {
+  try {
+    return cleanName(localStorage.getItem(nameKey) || "")
+  } catch {
+    return ""
+  }
+}
 function Discovery({ stop, found, award }) {
   const project = stop.project ? caseStudies[stop.index] : null
   const post = POSTS[stop.index]
@@ -233,6 +244,16 @@ export default function Island({ visit, saveVisit }) {
 
   const [playing, setPlaying] = useState(visit?.playing ?? false)
   const [sound, setSound] = useState(visit?.sound ?? true)
+  const [playerName, setPlayerName] = useState(loadName)
+  // The chosen look, wearing the visitor's own name when they typed one.
+  const you = useMemo(() => ({ ...driver, name: playerName.trim() || driver.name }), [driver, playerName])
+  useEffect(() => {
+    try {
+      localStorage.setItem(nameKey, playerName)
+    } catch {
+      /* Name lasts for this session only. */
+    }
+  }, [playerName])
   const [panel, setPanel] = useState("")
   const [found, setFound] = useState(loadProgress)
   const xp = score(found)
@@ -247,7 +268,7 @@ export default function Island({ visit, saveVisit }) {
     }
   }, [found])
   function award(id) {
-    beep(660)
+    play(jingle)
     setFound((list) => (list.includes(id) ? list : [...list, id]))
   }
   const pointer = useRef()
@@ -267,18 +288,52 @@ export default function Island({ visit, saveVisit }) {
     </a>
   )
 
-  function beep(hz) {
+  function play(sfx) {
     if (!sound || !window.AudioContext) return
     const ctx = (audio.current ??= new AudioContext())
-    const tone = ctx.createOscillator(),
-      gain = ctx.createGain()
-    tone.frequency.value = hz
-    gain.gain.value = 0.09
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32)
-    tone.connect(gain).connect(ctx.destination)
-    tone.start()
-    tone.stop(ctx.currentTime + 0.33)
+    if (ctx.state === "suspended") ctx.resume()
+    sfx(ctx)
   }
+  const beep = (hz) => play((ctx) => tone(ctx, hz))
+  const playRef = useRef(play)
+  playRef.current = play
+
+  // Arrival chime whenever a new stop comes into range.
+  useEffect(() => {
+    if (playing && near) playRef.current(ding)
+  }, [playing, near])
+
+  // Engine while driving, footsteps while walking, a screech when braking hard.
+  const live = playing && sound && !garage && !panel
+  useEffect(() => {
+    if (!live || !window.AudioContext) return
+    const ctx = (audio.current ??= new AudioContext())
+    if (ctx.state === "suspended") ctx.resume()
+    const motor = parked ? null : engine(ctx)
+    let frame, last = performance.now(), step = 0, skid = 0
+    const loop = (now) => {
+      const dt = (now - last) / 1000
+      last = now
+      const speed = car.current.speed
+      if (motor) {
+        motor.set(speed / 18, keys.current.has("w") || keys.current.has("s"))
+        skid -= dt
+        if (keys.current.has("s") && speed > 9 && skid <= 0) {
+          noise(ctx, { dur: 0.35, vol: 0.06, hz: 2600, q: 6 })
+          skid = 0.5
+        }
+      } else if (Math.abs(speed) > 0.5 && (step -= dt) <= 0) {
+        noise(ctx, { dur: 0.06, vol: 0.18, hz: 500 })
+        step = 0.34
+      }
+      frame = requestAnimationFrame(loop)
+    }
+    frame = requestAnimationFrame(loop)
+    return () => {
+      cancelAnimationFrame(frame)
+      motor?.stop()
+    }
+  }, [live, parked])
   function travel(stop) {
     car.current = arrival(stop)
     setParked(null)
@@ -339,6 +394,7 @@ export default function Island({ visit, saveVisit }) {
       }
       if (k === "e" && near) setPanel(near.name)
       if (k === "f") changeMode()
+      if (k === "h") playRef.current(horn)
       if (k === "m") setPanel("City map")
       if (k === "escape") {
         e.preventDefault()
@@ -395,7 +451,8 @@ export default function Island({ visit, saveVisit }) {
             fallback={textLink}
           >
             <DriveWorld
-              {...{ playing, garage, driver, parked, car, keys, found, open, near, setNear, pointer, turntable }}
+              {...{ playing, garage, parked, car, keys, found, open, near, setNear, pointer, turntable }}
+              driver={you}
               paused={!!panel}
               collect={award}
             />
@@ -405,7 +462,7 @@ export default function Island({ visit, saveVisit }) {
       {garage ? (
         <section className="splash selection">
           <div className="eyebrow">✦ Choose your driver ✦</div>
-          <h1 style={{ color: driver.color }}>{driver.name}</h1>
+          <h1 style={{ color: driver.color }}>{you.name}</h1>
           <h2>{driver.ride}</h2>
           <p>
             {driver.outfit} · Driver {drivers.indexOf(driver) + 1} of {drivers.length}
@@ -422,6 +479,23 @@ export default function Island({ visit, saveVisit }) {
                 }}
               >
                 {d.name}
+              </button>
+            ))}
+          </div>
+          <label className="player-name">
+            Your name
+            <input
+              value={playerName}
+              maxLength={16}
+              placeholder={driver.name}
+              autoComplete="nickname"
+              onChange={(e) => setPlayerName(cleanName(e.target.value))}
+            />
+          </label>
+          <div className="name-ideas" role="group" aria-label="Name ideas">
+            {NAME_IDEAS.map((n) => (
+              <button key={n} aria-pressed={playerName === n} onClick={() => setPlayerName(n)}>
+                {n}
               </button>
             ))}
           </div>
@@ -480,10 +554,13 @@ export default function Island({ visit, saveVisit }) {
           <div className="hud">
             <strong aria-live="polite">
               <Star size={18} fill="#ffbb20" />
-              {starCount}/8 · {xp} XP
+              {you.name} · {starCount}/8 · {xp} XP
             </strong>
             {textLink}
             <button onClick={changeMode}>{parked ? "Car" : "Walk"}</button>
+            <button aria-label="Horn" onClick={() => play(horn)} disabled={!sound || !!parked}>
+              <Megaphone size={19} />
+            </button>
             <button onClick={() => setPanel("City map")}>
               <Map size={19} aria-label="Map" />
             </button>
@@ -564,6 +641,9 @@ export default function Island({ visit, saveVisit }) {
         </span>
         <span>
           <kbd>M</kbd> Map
+        </span>
+        <span>
+          <kbd>H</kbd> Horn
         </span>
         <span>
           <kbd>Esc</kbd> Menu

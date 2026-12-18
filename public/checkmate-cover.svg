@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480">
+ <title>CheckMate multiplayer chess</title>
+ <defs>
+   <pattern id="board" width="96" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+     <rect width="96" height="96" fill="#7052b5"/>
+     <path d="M0 0h48v48H0zM48 48h48v48H48z" fill="#6042a4"/>
+   </pattern>
+ </defs>
+ <rect width="800" height="480" fill="url(#board)"/>
+ <circle cx="400" cy="208" r="167" fill="#ffda53" stroke="#251633" stroke-width="8"/>
+ <g stroke="#251633" stroke-width="9" stroke-linejoin="round">
+  <path d="M314 314q-4-58 54-119l-41 13-24-32 64-67 8-41 31 20c81 6 100 116 77 226z" fill="#fffbeb"/>
+  <path d="M406 88q69 87-6 156h85q-7-131-79-156Z" fill="#6cdacb"/>
+  <path d="M306 296h185l11 30H295z" fill="#fff8db"/>
+  <circle cx="374" cy="143" r="4"/>
+ </g>
+ <text x="400" y="417" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="92" letter-spacing="-4" fill="#fff8de" stroke="#251633" stroke-width="14" paint-order="stroke">CHECKMATE</text>
+</svg>

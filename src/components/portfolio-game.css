@@ -162,6 +162,7 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
   text-shadow: 2px 3px #fff;
 }
 #main :is(#now, #journey, #life, #stats, #contact) .rounded-2xl.border,
+#main #stats .rounded-3xl.border,
 #main #contact .mb-20.border,
 #projects .project-shell {
   background: var(--surface) !important;
@@ -222,7 +223,7 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
 .hero-scene {
   margin: auto;
   padding-block: 30px 56px;
-  width: min(100%, 1180px);
+  width: min(100%, max(1180px, 78vw));
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: clamp(28px, 5vw, 76px);
@@ -258,7 +259,7 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
 }
 #hero h1 {
   font:
-    400 clamp(58px, 7.8vw, 112px)/0.95 "Game Display", sans-serif;
+    400 clamp(58px, 7.8vw, 200px)/0.95 "Game Display", sans-serif;
   letter-spacing: -0.075em;
   color: var(--fg);
   margin: 18px 0 24px;
@@ -268,13 +269,13 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
   color: var(--accent);
 }
 #hero h2 {
-  font: 800 clamp(23px, 2.45vw, 40px)/1.1 var(--poster-face);
+  font: 800 clamp(23px, 2.45vw, 64px)/1.1 var(--poster-face);
   letter-spacing: -0.035em;
 }
 .hero-copy p {
   margin: 14px 0 24px;
   max-width: 48ch;
-  font-size: clamp(16px, 1.24vw, 19px);
+  font-size: clamp(16px, 1.24vw, 28px);
   line-height: 1.55;
   font-weight: 500;
 }
@@ -305,7 +306,7 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
 .hero-character {
   position: relative;
   justify-self: center;
-  width: min(100%, 41svh, 390px);
+  width: min(100%, 41svh, max(390px, 27vw));
   padding: 8px;
   border: var(--edge);
   border-radius: 16px;
@@ -404,20 +405,94 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
     700 14px "JetBrains Mono",
     monospace;
 }
-.journey-cards {
-  --card: calc((100% - 60px) / 3);
+/* Bus route: .journey-route is tall, .journey-pin sticks, the row slides. */
+.journey-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  position: relative;
-  padding: 30px 0 24px;
-  scrollbar-color: var(--accent) transparent;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 3svh, 36px);
+  overflow: hidden;
 }
-.journey-cards:after {
+.journey-lane {
+  --card: clamp(260px, 27vw, 380px);
+  --road: 64px;
+  position: relative;
+  padding-bottom: var(--road);
+}
+/* The road: asphalt with a dashed yellow bus-lane line, under every stop. */
+.journey-lane::before {
   content: "";
-  flex: 0 0 calc(100% - var(--card) - 24px);
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--road);
+  background:
+    linear-gradient(90deg, var(--yellow) 0 50%, transparent 0) 0 50% / 44px 5px repeat-x,
+    #3a2a46;
+  border-block: 4px solid var(--fg);
+}
+.journey-cards {
+  display: flex;
+  gap: clamp(28px, 5vw, 80px);
+  width: max-content;
+  padding: 12px max(6vw, calc((100vw - 72rem) / 2 + 4rem)) 0;
+  will-change: transform;
+}
+.journey-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--card);
+}
+/* Signpost from each card down to its stop on the road. */
+.journey-stop::after {
+  content: "";
+  width: 6px;
+  height: 26px;
+  background: var(--fg);
+}
+.journey-sign {
+  position: absolute;
+  bottom: calc(-1 * var(--road) + 12px);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--fg);
+  border-radius: 50%;
+  background: var(--surface);
+  font: 800 16px var(--poster-face);
+  z-index: 1;
+  transition: background 0.2s, scale 0.2s;
+}
+.journey-stop[data-here] .journey-sign {
+  background: var(--yellow);
+  scale: 1.15;
+}
+.journey-bus {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 46px;
+  border: 3px solid var(--fg);
+  border-radius: 12px 12px 8px 8px;
+  background: var(--yellow);
+  box-shadow: 2px 3px var(--fg);
+  color: var(--fg);
+  animation: bus-idle 0.5s steps(2) infinite;
+}
+@keyframes bus-idle {
+  to { translate: 0 -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-bus { animation: none; }
 }
 .journey-card,
 .journey-detail {
@@ -428,10 +503,9 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
   box-shadow: var(--stamp);
 }
 .journey-card {
-  flex: 0 0 var(--card);
+  width: 100%;
   overflow: hidden;
   text-align: left;
-  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   transition: transform 0.2s;
@@ -497,9 +571,6 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
   padding: 6px;
 }
 @media (max-width: 1000px) {
-  .journey-cards {
-    --card: calc((100% - 36px) / 2);
-  }
   .hero-actions :is(a, button) {
     font-size: 14px;
     padding: 10px 14px;
@@ -577,9 +648,14 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
   #projects .projects-title {
     font-size: 14vw;
   }
-  .journey-cards {
-    --card: 85%;
-    gap: 16px;
+  .journey-lane {
+    --card: 74vw;
+    --road: 52px;
+  }
+  .journey-bus {
+    width: 48px;
+    height: 36px;
+    bottom: 5px;
   }
   .journey-tools {
     gap: 20px;
@@ -693,4 +769,133 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
     clip-path: inset(50%);
     pointer-events: none;
   }
+}
+
+/* ── Fun type: the chunky "Coding stats" face replaces the formal
+   Clash Display and Instrument Serif wherever the game skin is on. ── */
+@font-face {
+  font-family: Lilita;
+  src: url(/lilita.woff2) format("woff2");
+  font-display: swap;
+}
+:root:has(.quest-dock) .font-display {
+  font-family: var(--poster-face);
+  font-weight: 800;
+  font-stretch: 88%;
+  letter-spacing: -0.04em;
+}
+:root:has(.quest-dock) :is(.serif-accent, .font-serif, .blog-scenario h2, .project-title) {
+  font-family: Lilita, var(--poster-face);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+/* ── Blog (sky) and project pages (bubblegum): same stamped-card palette as the home sections. ── */
+:root:has(.blog-page) {
+  --bg: #c9f0ff;
+  --bg-rgb: 201 240 255;
+  --journal-paper: var(--surface);
+}
+:root:has(.case-study-page) {
+  --bg: #ffdcea;
+  --bg-rgb: 255 220 234;
+}
+:root:has(.blog-page, .case-study-page) body {
+  background: var(--dots), var(--bg);
+}
+:is(.blog-page, .case-study-page) h1 {
+  color: var(--fg);
+  text-shadow: 3px 4px #fff;
+}
+.blog-page :is(.rounded-2xl.border, .rounded-3xl.border, .blog-scenario, .blog-cover),
+.case-study-page :is(.rounded-xl.border, .readme-body pre) {
+  border: var(--edge) !important;
+  box-shadow: var(--stamp);
+  background-color: var(--surface);
+}
+.blog-page .blog-scenario-label {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 2px solid var(--fg);
+  border-radius: 6px;
+  background: var(--pink);
+  color: var(--fg);
+}
+.blog-page .blog-filter {
+  border: 2px solid var(--fg);
+  background: var(--surface);
+  box-shadow: 2px 3px var(--fg);
+  font-weight: 700;
+  transition: transform 0.15s;
+}
+.blog-page .blog-filter:hover {
+  transform: translateY(-2px);
+  background: var(--blue);
+}
+.blog-page .blog-filter[aria-pressed="true"] {
+  background: var(--yellow);
+}
+.blog-page ol > li > a {
+  border-radius: 14px;
+  padding-inline: 12px;
+  transition: background 0.15s;
+}
+.blog-page ol > li > a:hover {
+  background: var(--surface);
+}
+.blog-page ol {
+  border-color: var(--fg);
+}
+.blog-page ol > li + li {
+  border-top: 2px dashed var(--line);
+}
+:is(.blog-page, .case-study-page) li.rounded-full.border,
+.case-study-page a.rounded-full.border {
+  border: 2px solid var(--fg);
+  background: var(--yellow);
+  color: var(--fg);
+  box-shadow: 2px 2px var(--fg);
+}
+.case-study-page a.rounded-full {
+  border: 2px solid var(--fg);
+  box-shadow: 2px 4px var(--fg);
+  font-weight: 800;
+}
+.case-study-page a.rounded-full.border {
+  background: var(--blue);
+}
+.case-study-page dl {
+  border: var(--edge) !important;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--stamp);
+  padding-inline: 8px;
+}
+
+/* Tech-stack stickers slapped around the portrait; they tilt with it. */
+.hero-stickers li {
+  position: absolute;
+  padding: 7px 13px;
+  border: 2px solid var(--fg);
+  border-radius: 10px;
+  box-shadow: 2px 3px var(--fg);
+  font: 700 clamp(11px, 0.8vw, 15px) "JetBrains Mono", monospace;
+  white-space: nowrap;
+  animation: sticker-bob 4s ease-in-out infinite alternate;
+}
+.hero-stickers li:nth-child(1) { top: -4%; left: -12%; background: var(--yellow); rotate: -8deg; }
+.hero-stickers li:nth-child(2) { top: 12%; right: -14%; background: var(--pink); rotate: 7deg; animation-delay: -1s; }
+.hero-stickers li:nth-child(3) { top: 40%; right: -20%; background: var(--blue); rotate: -5deg; animation-delay: -2s; }
+.hero-stickers li:nth-child(4) { top: 66%; right: -12%; background: #b5ef88; rotate: 6deg; animation-delay: -3s; }
+.hero-stickers li:nth-child(5) { bottom: -4%; right: 10%; background: #ffbd35; rotate: -4deg; animation-delay: -1.5s; }
+@keyframes sticker-bob {
+  to { translate: 0 -7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-stickers li { animation: none; }
+}
+@media (max-width: 767px) {
+  .hero-stickers li { padding: 5px 9px; font-size: 10px; }
+  .hero-stickers li:nth-child(3) { right: -16%; }
 }

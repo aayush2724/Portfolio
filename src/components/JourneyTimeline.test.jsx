@@ -7,10 +7,10 @@ import { MILESTONES } from "../data/milestones"
 vi.mock("./SectionHead", () => ({ default: () => null }))
 
 it("jumps by year and cycles through every illustrated stage in the dialog", () => {
+  window.scrollTo = vi.fn()
   const view = render(<JourneyTimeline />)
   const dialog = view.container.querySelector("dialog")
   dialog.showModal = () => dialog.setAttribute("open", "")
-  view.container.querySelector(".journey-cards").scrollTo = vi.fn()
   fireEvent.click(view.getByText("2026"))
   expect(view.getByText("2026").getAttribute("aria-pressed")).toBe("true")
   fireEvent.click(view.container.querySelector(".journey-card"))

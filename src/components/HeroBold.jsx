@@ -8,6 +8,8 @@ const stats = [
   ["projects", REPO_COUNT, "+", "Projects shipped"],
   ["achievements", HACKATHONS, "×", "Hackathon finalist"],
 ]
+// Stickers around the portrait: the stack that recurs across the case studies.
+const stack = ["Python", "FastAPI", "LangGraph", "PostgreSQL", "Docker"]
 
 export default function HeroBold({ introDone = true }) {
   const time = useIstClock()
@@ -65,6 +67,11 @@ export default function HeroBold({ introDone = true }) {
             loading="eager"
           />
           <span>Open to work</span>
+          <ul className="hero-stickers" aria-label="Tech stack">
+            {stack.map((tool) => (
+              <li key={tool}>{tool}</li>
+            ))}
+          </ul>
         </motion.div>
       </div>
       <nav aria-label="Highlights">

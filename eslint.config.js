@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks"
 import jsxA11y from "eslint-plugin-jsx-a11y"
 
 export default [
-  { ignores: ["dist/**", "node_modules/**", "scripts/og/**", ".kiro/**", "coverage/**", "backend/**"] },
+  { ignores: [".vite/**", "dist/**", "node_modules/**", "scripts/og/**", ".kiro/**", "coverage/**", "backend/**"] },
   js.configs.recommended,
   react.configs.flat.recommended,
   react.configs.flat["jsx-runtime"],

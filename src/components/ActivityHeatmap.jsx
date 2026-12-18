@@ -2,13 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { buildGrid } from "../data/contributions"
 
 /** Five-step scale from space-separated "r g b" channels (or a var() holding
- *  them); level 0 is the shared empty cell. */
+ *  them); level 0 is the shared empty cell. Steps are mixed into the card
+ *  colour rather than made translucent, so they stay solid and clearly apart
+ *  on any section background. */
 const levelsFor = (rgb) => [
-  "rgb(var(--fg-rgb) / 0.03)",
-  `rgb(${rgb} / 0.15)`,
-  `rgb(${rgb} / 0.35)`,
-  `rgb(${rgb} / 0.6)`,
-  `rgb(${rgb} / 0.9)`,
+  "color-mix(in srgb, rgb(var(--fg-rgb)) 9%, var(--surface))",
+  `color-mix(in srgb, rgb(${rgb}) 32%, var(--surface))`,
+  `color-mix(in srgb, rgb(${rgb}) 58%, var(--surface))`,
+  `color-mix(in srgb, rgb(${rgb}) 82%, var(--surface))`,
+  `color-mix(in srgb, rgb(${rgb}) 80%, rgb(var(--fg-rgb)))`,
 ]
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

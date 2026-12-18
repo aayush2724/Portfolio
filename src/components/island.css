@@ -643,3 +643,43 @@ kbd {
     to { opacity: .95; transform: scale(1.2); }
   }
 }
+.player-name {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 320px);
+  margin: 0 auto;
+  font: 700 12px "JetBrains Mono", monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+}
+.player-name input {
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 22px Lilita;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.player-name input:focus-visible {
+  outline: 3px solid #ffdc58;
+  outline-offset: 2px;
+}
+.name-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 18px;
+}
+.name-ideas button {
+  padding: 6px 12px;
+  font: 16px Lilita;
+  background: var(--paper);
+  color: var(--ink);
+}
+.name-ideas button[aria-pressed="true"] {
+  background: #ffdc58;
+}

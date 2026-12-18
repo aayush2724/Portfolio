@@ -86,9 +86,60 @@ function Cover({ src, alt, name, className = "" }) {
   )
 }
 
+/**
+ * A pastel page tint from an image's pixels: averages the colourful pixels
+ * (weighted by chroma, so dark or grey areas barely count), then keeps the hue
+ * at a fixed light, soft level so the dark page text stays readable.
+ * `data` is RGBA bytes, as getImageData returns. Returns "r g b".
+ */
+export function pastelFrom(data) {
+  let r = 0, g = 0, b = 0, w = 0
+  for (let i = 0; i < data.length; i += 4) {
+    const c = Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2])
+    const weight = c * c + 1
+    r += data[i] * weight; g += data[i + 1] * weight; b += data[i + 2] * weight; w += weight
+  }
+  r /= w * 255; g /= w * 255; b /= w * 255
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b)
+  const h = d === 0 ? 0 : max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  // HSL(h·60°, 75%, 87%) back to RGB.
+  const s = 0.75, l = 0.87, k = (n) => (n + h * 2) % 12
+  const f = (n) => l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))
+  return [f(0), f(8), f(4)].map((v) => Math.round(v * 255)).join(" ")
+}
+
+/** Tints the page background after the project's cover (same-origin images only). */
+function useCoverTint(src) {
+  useEffect(() => {
+    if (!src) return
+    const root = document.documentElement
+    const img = new Image()
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas")
+        canvas.width = canvas.height = 32
+        const ctx = canvas.getContext("2d", { willReadFrequently: true })
+        ctx.drawImage(img, 0, 0, 32, 32)
+        const rgb = pastelFrom(ctx.getImageData(0, 0, 32, 32).data)
+        root.style.setProperty("--bg-rgb", rgb)
+        root.style.setProperty("--bg", `rgb(${rgb})`)
+      } catch {
+        // tainted or undecodable image: keep the stylesheet's default page colour
+      }
+    }
+    img.src = src
+    return () => {
+      img.onload = null
+      root.style.removeProperty("--bg-rgb")
+      root.style.removeProperty("--bg")
+    }
+  }, [src])
+}
+
 export default function CaseStudyPage({ id, onBack }) {
   const caseStudy = getCaseStudyById(id)
   const [headings, setHeadings] = useState([])
+  useCoverTint(caseStudy?.cover)
 
   useEffect(() => {
     const desc = document.querySelector('meta[name="description"]')
@@ -175,7 +226,7 @@ export default function CaseStudyPage({ id, onBack }) {
   })
 
   return (
-    <main id="main" tabIndex={-1} className="relative z-10 mx-auto max-w-6xl px-6 pb-28 pt-24 outline-none md:px-10 2xl:max-w-[80rem]">
+    <main id="main" tabIndex={-1} className="case-study-page relative z-10 mx-auto max-w-6xl px-6 pb-28 pt-24 outline-none md:px-10 2xl:max-w-[80rem]">
       {/* Rail: back, position in the work, file */}
       <motion.nav
         aria-label="Breadcrumb"
