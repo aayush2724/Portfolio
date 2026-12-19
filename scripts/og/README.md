@@ -1,12 +1,16 @@
-# Share image & app icons
+# Share image and app icons
 
-`public/og-image.png` (2400×1260) and the PNG icons are screenshots of these
-two pages, so they use the site's real fonts and colours.
+`public/og-image.svg` is the editable 1200×630 social preview source. Its PNG
+copy (`public/og-image-world.png`) is used by social crawlers. `public/favicon.svg`
+is the editable app icon source; the versioned SVG and PNG copies help platforms
+fetch the new artwork instead of cached icons.
 
-To regenerate after changing the copy or the accent:
+Regenerate the PNG assets after editing either SVG:
 
-1. `cd scripts/og && python3 -m http.server 4174`
-2. Open `http://localhost:4174/og.html` in Chrome at a 1200×630 viewport,
-   device pixel ratio 2, and save a viewport screenshot as `public/og-image.png`.
-3. Open `icon.html` at 1024×1024, screenshot it, and resize to
-   `icon-512.png`, `icon-192.png` and `apple-touch-icon.png` (180) in `public/`.
+```sh
+rsvg-convert -w 1200 -h 630 public/og-image.svg -o public/og-image-world.png
+cp public/favicon.svg public/favicon-world.svg
+rsvg-convert -w 512 -h 512 public/favicon.svg -o public/icon-world-512.png
+rsvg-convert -w 192 -h 192 public/favicon.svg -o public/icon-world-192.png
+rsvg-convert -w 180 -h 180 public/favicon.svg -o public/apple-touch-icon-world.png
+```

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#281b3e"/><stop offset="1" stop-color="#694992"/></linearGradient>
+    <linearGradient id="ground" x2="1" y2="1"><stop stop-color="#bc93ff"/><stop offset="1" stop-color="#694992"/></linearGradient>
+    <pattern id="stars" width="74" height="74" patternUnits="userSpaceOnUse"><circle cx="10" cy="12" r="2" fill="#fff3db" opacity=".6"/><circle cx="55" cy="43" r="1.5" fill="#ffcf72" opacity=".7"/></pattern>
+    <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.8"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#sky)"/>
+  <rect width="1200" height="430" fill="url(#stars)"/>
+  <circle cx="1036" cy="115" r="48" fill="#ffcf72"/>
+  <circle cx="1036" cy="115" r="68" fill="#ffcf72" opacity=".12"/>
+  <ellipse cx="875" cy="550" rx="405" ry="52" fill="#100b18" opacity=".48" filter="url(#shadow)"/>
+  <!-- floating isometric island -->
+  <path d="m516 383 295-170 322 174-303 177z" fill="url(#ground)" stroke="#24162f" stroke-width="9" stroke-linejoin="round"/>
+  <path d="m516 383 314 181v57L516 442z" fill="#633e8c" stroke="#24162f" stroke-width="9" stroke-linejoin="round"/>
+  <path d="m830 564 303-177v56L830 621z" fill="#492d68" stroke="#24162f" stroke-width="9" stroke-linejoin="round"/>
+  <!-- road -->
+  <path d="m570 402 100 56 103-59 100 57 92-54" fill="none" stroke="#fff3db" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m570 402 100 56 103-59 100 57 92-54" fill="none" stroke="#ff733d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 22"/>
+  <!-- little studio -->
+  <path d="m711 332 70-40 71 40-71 41z" fill="#ffcf72" stroke="#24162f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="m711 332 70 41v84l-70-41z" fill="#ff733d" stroke="#24162f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="m781 373 71-41v84l-71 41z" fill="#bc93ff" stroke="#24162f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="m732 320 49-28 48 28-48 28z" fill="#fff3db" stroke="#24162f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M760 350v26l19 11v-26z" fill="#24162f"/>
+  <!-- trees -->
+  <g stroke="#24162f" stroke-width="6" stroke-linejoin="round"><path d="m932 306 23-14 23 14v47l-23 14-23-14z" fill="#ff733d"/><path d="m937 279 18-42 19 42z" fill="#73d7b0"/><path d="m923 301 32-62 33 62z" fill="#59dfc8"/><path d="m1004 383 22-13 22 13v42l-22 13-22-13z" fill="#ffcf72"/><path d="m1007 358 19-39 19 39z" fill="#73d7b0"/><path d="m995 380 31-54 31 54z" fill="#59dfc8"/></g>
+  <!-- title -->
+  <text x="76" y="91" fill="#ffcf72" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="5">AAYUSH KUMAR · PORTFOLIO</text>
+  <text x="70" y="245" fill="#fff3db" font-family="Lilita One,Arial Rounded MT Bold,Arial,sans-serif" font-size="105" font-weight="900" letter-spacing="-4">Aayush’s</text>
+  <text x="70" y="350" fill="#ff733d" stroke="#24162f" stroke-width="2" paint-order="stroke" font-family="Lilita One,Arial Rounded MT Bold,Arial,sans-serif" font-size="105" font-weight="900" letter-spacing="-4">World</text>
+  <text x="78" y="405" fill="#fff3db" font-family="Arial,sans-serif" font-size="23" font-weight="600">An interactive 3D portfolio</text>
+  <text x="78" y="449" fill="#e1d0f3" font-family="Arial,sans-serif" font-size="19">Projects · writing · milestones · more</text>
+  <rect x="76" y="497" width="230" height="48" rx="24" fill="#fff3db" stroke="#24162f" stroke-width="4"/>
+  <text x="191" y="528" text-anchor="middle" fill="#24162f" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="1">EXPLORE THE ISLAND ↗</text>
+  <text x="78" y="590" fill="#e1d0f3" font-family="Arial,sans-serif" font-size="16">aayush-2724.vercel.app</text>
+</svg>

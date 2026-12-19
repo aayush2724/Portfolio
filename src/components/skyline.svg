@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 850" preserveAspectRatio="none">
+ <defs>
+  <path id="cloud" d="M0 53 Q4 29 32 33 Q49 -15 89 13 Q105 5 119 32 Q152 27 163 53Z" fill="#fffef1"/>
+  <pattern id="glass" width="22" height="20" patternUnits="userSpaceOnUse"><path fill="#ffffff" d="M1 2h14v10H1z" opacity=".48"/></pattern>
+  <path id="skyline" d="M0 610H44V530H86V615H125V576H185V634H285V578H327V598H357V552H444V612H507V538H545V506H600V613H636V570H703V492H724V468H750V492H774V590H832V426H899V528H945V561H1010V516H1080V440H1100V427H1120V440H1150V491H1211V523H1288V420H1356V519H1387V385H1440V850H0Z"/>
+  <linearGradient id="fade"><stop stop-color="white" stop-opacity=".1"/><stop offset=".46" stop-color="white" stop-opacity=".16"/><stop offset=".64" stop-color="white"/></linearGradient>
+  <mask id="haze"><rect width="1440" height="850" fill="url(#fade)"/></mask>
+ </defs>
+ <g opacity=".7"><use href="#cloud" x="-57" y="133"/><use href="#cloud" transform="translate(590 178) scale(1.1)"/><use href="#cloud" transform="translate(1200 210) scale(2)"/><use href="#cloud" x="670" y="370"/></g>
+ <g mask="url(#haze)">
+ <path fill="#72c9d9" d="M0 464L120 401 330 540 620 430 790 526 1000 333 1140 440 1370 328 1440 397V850H0Z"/>
+ <use href="#skyline" fill="#5d9fc5"/><use href="#skyline" fill="url(#glass)"/>
+ <path d="M0 750L160 610 400 673 670 625 902 640 1200 606 1440 530V850H0Z" fill="#5cbdac"/>
+ <path d="M0 748Q250 694 577 748T1033 721L1440 625V850H0Z" fill="#308ca0"/>
+ </g>
+</svg>
