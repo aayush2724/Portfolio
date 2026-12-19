@@ -1,5 +1,23 @@
 import { caseStudies } from "../data/caseStudies.js"
 
+export const worldBounds = { left: -134, right: 134, back: -134, shore: 130, front: 150 }
+
+export function overlaps(x, z, radius, obstacle) {
+  const dx = Math.max(Math.abs(x - obstacle.x) - obstacle.width, 0)
+  const dz = Math.max(Math.abs(z - obstacle.z) - obstacle.depth, 0)
+  return dx * dx + dz * dz < radius * radius
+}
+
+// Rendering and collision share the skyline footprints outside the playable city.
+export const skyline = Array.from({ length: 58 }, (_, i) => {
+  const random = Math.abs(Math.sin(i * 123.72) * 9234) % 1
+  const x = i * 6 - 170
+  return [
+    { x, z: worldBounds.back - 14 - random * 55, width: 3.5, depth: 5 },
+    ...[-1, 1].map((side) => ({ x: side * (worldBounds.right + 14 + random * 36), z: x * 0.58 - 39, width: 6.1, depth: 4.6 })),
+  ]
+}).flat()
+
 export const drivers = [
   {
     name: "Rio",
@@ -145,12 +163,21 @@ export const stars = [
   [0, -96],
   [96, -32],
   [-80, 79],
+  [128, 0],
+  [-128, -32],
+  [32, 112],
+  [-32, -128],
+]
+export const pointsOfInterest = [
+  { name: "North Lookout", x: 120, z: -112, color: "#ffd66b" },
+  { name: "Palm Grove", x: -112, z: 112, color: "#6de2bd" },
+  { name: "Harbor Pier", x: 112, z: 112, color: "#7ad7ff" },
 ]
 
 // Each lot occupies the same footprint in the renderer and movement checks.
-export const lots = Array.from({ length: 30 }, (_, i) => {
-  const x = (i % 6) * 32 - 80,
-    z = Math.floor(i / 6) * 32 - 80
+export const lots = Array.from({ length: 48 }, (_, i) => {
+  const x = (i % 8) * 32 - 112,
+    z = Math.floor(i / 8) * 32 - 112
   const stop = stops.find((s) => s.x === x && s.z === z)
   const pond = !stop && [0, 9, 13, 23, 26].includes(i)
   const kind = stop?.name || (pond ? "Pond" : ["Hotel", "Market", "Offices", "Apartments"][i % 4])
@@ -188,9 +215,9 @@ export const trees = lots.flatMap(({ x, z, i }) =>
     [10, -6],
   ].map(([a, b], j) => ({ x: x + a, z: z + b, palm: z > 32, seed: i * 4 + j })),
 )
-for (let x = -96; x <= 96; x += 8) trees.push({ x, z: 72 + Math.sin(x) * 1.6, palm: true, seed: x + 98 })
+for (let x = -128; x <= 128; x += 8) trees.push({ x, z: 136 + Math.sin(x) * 1.6, palm: true, seed: x + 130 })
 export function blocked(x, z, margin = 0) {
-  return lots.some(
+  return skyline.some((building) => overlaps(x, z, Math.max(margin, 0.01), building)) || lots.some(
     (l) => l.kind !== "Pond" && Math.abs(x - l.x) < l.width + margin && Math.abs(z - l.z) < 5 + margin,
   )
 }
@@ -207,24 +234,29 @@ export function score(tasks) {
 export function nearby({ x, z }) {
   return destinations.find((s) => z > s.z + 5 && Math.hypot(x - s.x, z - s.z - 6.5) < 6.4)
 }
-export function drive(car, keys, dt, walking = false) {
+export function drive(car, keys, dt, walking = false, obstacles = []) {
   const turn = Number(keys.has("a")) - Number(keys.has("d"))
   const gas = Number(keys.has("w")) - Number(keys.has("s"))
   car.angle += turn * dt * (walking ? 3.1 : 1.95)
   car.speed += (gas * (walking ? 6 : 18) - car.speed) * (1 - Math.exp(-6 * dt))
   const x = car.x - Math.sin(car.angle) * car.speed * dt
   const z = car.z - Math.cos(car.angle) * car.speed * dt
-  const radius = walking ? 0.36 : 1
-  if (canMove(x, car.z, radius)) car.x = x
-  if (canMove(car.x, z, radius)) car.z = z
+  const radius = walking ? 0.36 : 1.6
+  if (canMove(x, car.z, radius) && !obstacles.some((o) => overlaps(x, car.z, radius, o))) car.x = x
+  if (canMove(car.x, z, radius) && !obstacles.some((o) => overlaps(car.x, z, radius, o))) car.z = z
 }
 export function canMove(x, z, radius = 1) {
+  const vehicle = radius > 1.5
   return (
-    !destinations.some((s) => Math.abs(x - s.x) < radius + 0.65 && z > s.z + 5 && z < s.z + 7.6 + radius) &&
-    Math.abs(x) < 101 &&
-    z > -101 &&
-    z < 85 &&
-    !blocked(x, z, radius) &&
+    !destinations.some((s) => Math.abs(x - s.x) < radius + 0.65 && z > s.z + 5 && z < s.z + 7.6 + (vehicle ? 0.9 : radius)) &&
+    x > worldBounds.left + Math.max(radius, 1.6) &&
+    x < worldBounds.right - Math.max(radius, 1.6) &&
+    z > worldBounds.back + Math.max(radius, 1.6) &&
+    z < worldBounds.front - Math.max(radius, 1.6) &&
+    !blocked(x, z, vehicle ? 0.7 : radius) &&
+    !lots.some((l) => l.kind !== "Pond" && [-1, 1].some((side) =>
+      overlaps(x, z, radius, { x: l.x + side * 5, z: l.z + 9.46, width: 1.7, depth: 0.5 }),
+    )) &&
     !lots.some((l) => l.kind === "Pond" && Math.hypot((x - l.x) / 9, (z - l.z) / 7) < 1 + radius / 8) &&
     !trees.some((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < (radius + 0.26) ** 2)
   )

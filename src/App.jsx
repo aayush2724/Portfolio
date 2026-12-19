@@ -28,6 +28,7 @@ const PortfolioBot = lazy(() => import("./components/PortfolioBot"));
 const CaseStudyPage = lazy(() => import("./components/CaseStudyPage"));
 const BlogPage = lazy(() => import("./components/BlogPage"));
 const NowSection = lazy(() => import("./components/NowSection"));
+const Stack2048 = lazy(() => import("./components/Stack2048"));
 
 /**
  * Hash route: "#/work/deskguard" → { name: "work", id: "deskguard" }.
@@ -287,6 +288,7 @@ function Portfolio({ route }) {
               <ScrollCinema />
               <CodingStatsBold />
               <JourneyTimeline />
+              <Stack2048 />
               <NowSection />
               <BeyondCodeBento />
               <PortfolioBot />

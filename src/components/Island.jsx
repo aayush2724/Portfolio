@@ -28,6 +28,7 @@ import {
   destinations,
   extras,
   maxXP,
+  pointsOfInterest,
 } from "../three/drive"
 import { caseStudies } from "../data/caseStudies"
 import { achievements } from "../data/storyData"
@@ -554,7 +555,7 @@ export default function Island({ visit, saveVisit }) {
           <div className="hud">
             <strong aria-live="polite">
               <Star size={18} fill="#ffbb20" />
-              {you.name} · {starCount}/8 · {xp} XP
+              {you.name} · {starCount}/{stars.length} · {xp} XP
             </strong>
             {textLink}
             <button onClick={changeMode}>{parked ? "Car" : "Walk"}</button>
@@ -569,17 +570,17 @@ export default function Island({ visit, saveVisit }) {
             </button>
           </div>
           <button className="radar" aria-label="Open street map" onClick={() => setPanel("City map")}>
-            <svg viewBox="-104 -104 208 208" aria-hidden="true">
-              <rect x="-104" y="-104" width="208" height="208" fill="#35576c" />
-              <rect x="-103" y="-103" width="206" height="177" fill="#343248" />
-              <rect x="-104" y="69" width="208" height="17" fill="#ffcf85" />
+            <svg viewBox="-140 -140 280 296" aria-hidden="true">
+              <rect x="-140" y="-140" width="280" height="296" fill="#35576c" />
+              <rect x="-139" y="-139" width="278" height="269" fill="#343248" />
+              <rect x="-140" y="130" width="280" height="17" fill="#ffcf85" />
               {lots.map((l) => (
                 <rect
                   key={l.i}
-                  x={l.x - 12}
-                  y={l.z - 12}
-                  width="24"
-                  height="24"
+                  x={l.x - 13}
+                  y={l.z - 13}
+                  width="26"
+                  height="26"
                   rx="3"
                   fill={l.kind === "Pond" ? "#41bfd0" : "#778677"}
                 />
@@ -589,7 +590,7 @@ export default function Island({ visit, saveVisit }) {
                   key={s.name}
                   cx={s.x}
                   cy={s.z + 4}
-                  r={s.question ? 6 : 3}
+                  r={s.question ? 5 : 2.5}
                   stroke="#fff"
                   strokeWidth="2"
                   fill={found.includes(s.name) ? "#5ef6ac" : s.color}
@@ -598,6 +599,12 @@ export default function Island({ visit, saveVisit }) {
               {stars.map(
                 ([x, z], i) => !found.includes(i) && <circle key={i} cx={x} cy={z} r={3.5} fill="#ffe147" />,
               )}
+              {pointsOfInterest.map((point) => (
+                <g key={point.name}>
+                  <circle cx={point.x} cy={point.z} r="4" fill={point.color} stroke="white" strokeWidth="1.5" />
+                  <text x={point.x} y={point.z - 5} textAnchor="middle" fill="white" fontSize="5">{point.name}</text>
+                </g>
+              ))}
               <path ref={pointer} d="M0 -11 L8 8 L0 5 L-8 8Z" stroke="#24162f" strokeWidth={2} fill="white" />
             </svg>
           </button>
@@ -619,7 +626,7 @@ export default function Island({ visit, saveVisit }) {
                   }}
                   onLostPointerCapture={() => keys.current.delete(key)}
                 >
-                  <Icon />
+                  <Icon size={27} />
                 </button>
               )
             })}
@@ -689,7 +696,7 @@ export default function Island({ visit, saveVisit }) {
         ) : panel === "City map" ? (
           <>
             <p>
-              {completed}/9 challenges · {xp}/{maxXP} XP
+              {completed}/{stops.length} challenges · {xp}/{maxXP} XP
             </p>
             <p>
               {xp === maxXP

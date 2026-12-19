@@ -233,6 +233,7 @@ export default function DriveWorld({
   turntable,
 }) {
   const display = useRef()
+  const obstacles = useRef([])
   const reduced = useReducedMotion()
   const heading = useRef(0)
   const sun = useRef()
@@ -256,7 +257,10 @@ export default function DriveWorld({
       return
     }
     if (playing && !paused) {
-      drive(c, keys.current, Math.min(dt, 0.08), !!parked)
+      const solids = [...obstacles.current]
+      if (parked) solids.push({ ...parked, width: 1, depth: 1.4 })
+      if (near) solids.push({ x: near.x, z: near.z + 7.3, width: 0.5, depth: 0.5 })
+      drive(c, keys.current, Math.min(dt, 0.08), !!parked, solids)
       const closest = nearby(c)
       if (near !== closest) setNear(closest)
       stars.forEach(([x, z], i) => {
@@ -297,7 +301,7 @@ export default function DriveWorld({
         dz = Math.cos(heading.current)
       let dist = parked ? 5 : 8
       for (let step = 0.4; step < dist; step += 0.4) {
-        if (blocked(c.x + dx * step, c.z + dz * step, 0.45)) {
+        if (blocked(c.x + dx * step, c.z + dz * step, parked ? 0.4 : 1.45)) {
           dist = step - 0.32
           break
         }
@@ -342,7 +346,7 @@ export default function DriveWorld({
         </group>
       ) : (
         <>
-          <City />
+          <City car={car} parked={parked} obstacles={obstacles} paused={paused || !playing} />
           {parked && (
             <group ref={avatar}>
               <Figure person={driver} moving={car} />

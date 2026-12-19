@@ -12,7 +12,7 @@ import {
   DoubleSide,
   BackSide,
 } from "three"
-import { lots, trees } from "./drive"
+import { lots, trees, worldBounds, overlaps, skyline } from "./drive"
 
 // Batch repeated scenery by geometry. A window or branch costs no extra draw call.
 function buildCity(root) {
@@ -39,19 +39,18 @@ function buildCity(root) {
     gold = "#ffbc50"
   const random = (i) => Math.abs(Math.sin(i * 123.72) * 9234) % 1
   box(0, -0.68, -32, 360, 1.2, 300, "#8eac63")
-  box(0, -0.24, -16, 205, 0.46, 174, "#515762")
-  box(0, -0.123, 78, 350, 0.22, 20, "#f2d197")
-  for (let i = -3; i <= 3; i++) {
+  box(0, -0.24, (worldBounds.back + worldBounds.shore) / 2, worldBounds.right - worldBounds.left, 0.46, worldBounds.shore - worldBounds.back, "#515762")
+  box(0, -0.123, (worldBounds.shore + worldBounds.front) / 2, 350, 0.22, worldBounds.front - worldBounds.shore, "#f2d197")
+  for (let i = -4; i <= 4; i++) {
     const a = i * 32
-    for (let j = -3; j <= 3; j++) {
+    for (let j = -4; j <= 4; j++) {
       const b = j * 32
-      if (j > 2) continue
       for (let k = 0; k < 7; k++) {
         box(a - 2.7 + k * 0.9, 0.024, b + 5.2, 0.53, 0.02, 1.45, pale)
         box(a - 5.2, 0.024, b - 2.7 + k * 0.9, 1.45, 0.02, 0.53, pale)
       }
-      if (j < 2) for (const dx of [-0.14, 0.14]) box(a + dx, 0.015, b + 16, 0.075, 0.025, 19, "#ffc572")
-      if (i < 3) for (const dz of [-0.14, 0.14]) box(a + 16, 0.015, b + dz, 19, 0.025, 0.075, "#ffc572")
+      if (j < 4) for (const dx of [-0.14, 0.14]) box(a + dx, 0.015, b + 16, 0.075, 0.025, 19, "#ffc572")
+      if (i < 4) for (const dz of [-0.14, 0.14]) box(a + 16, 0.015, b + dz, 19, 0.025, 0.075, "#ffc572")
     }
   }
   for (const { x, z, i, kind, width: w, stop } of lots) {
@@ -228,10 +227,11 @@ function buildCity(root) {
   for (let i = 0; i < 58; i++) {
     const x = i * 6 - 170,
       h = 9 + random(i) * 40
-    box(x, h / 2, -125 - random(i) * 55, 7, h, 10, "#7693a6")
+    box(x, h / 2, skyline[i * 3].z, 7, h, 10, "#7693a6")
     for (const side of [-1, 1]) {
-      const u = side * (119 + random(i) * 36),
-        v = x * 0.58 - 39
+      const building = skyline[i * 3 + (side === -1 ? 1 : 2)],
+        u = building.x,
+        v = building.z
       box(u, h * 0.4, v, 12, h * 0.8, 9, "#8c9fb0")
       for (let y = 2; y < h * 0.8; y += 3) box(u, y, v, 12.2, 1.5, 9.2, "#35536a")
     }
@@ -299,8 +299,8 @@ function Sea() {
     water.current.uniforms.time.value = clock.elapsedTime
   })
   return (
-    <mesh position={[0, -0.055, 228]} rotation-x={-Math.PI / 2}>
-      <planeGeometry args={[800, 284]} />
+    <mesh position={[0, -0.055, worldBounds.front + 210]} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[800, 420]} />
       <shaderMaterial
         ref={water}
         side={DoubleSide}
@@ -309,7 +309,7 @@ function Sea() {
  void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
         fragmentShader={`varying vec2 p;uniform float time;
  void main(){
- float depth=142.-p.y;
+ float depth=210.-p.y;
  float wave=sin(p.x*.54+p.y*2.+time)*.22+sin(p.x*.23-p.y*1.5-time*.7)*.34;
  vec3 c=mix(vec3(.045,.67,.69),vec3(.02,.26,.51),smoothstep(0.,55.,depth+wave*5.));
  float crest=sin(depth*2.3+wave*3.+time*1.6);
@@ -321,29 +321,39 @@ function Sea() {
     </mesh>
   )
 }
-export default function City() {
+export default function City({ car, parked, obstacles, paused }) {
   const town = useRef(),
     boats = useRef(),
     traffic = useRef(),
     people = useRef()
   useLayoutEffect(() => buildCity(town.current), [])
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime
     boats.current.children.forEach((b, i) => {
       b.position.x = 155 - ((t * (1.4 + i * 0.32) + i * 54) % 310)
       b.position.y = 0.24 + Math.sin(t + i) * 0.22
       b.rotation.z = Math.sin(t * 0.85 + i) * 0.07
     })
+    const solids = []
+    const clear = (shape) => !overlaps(car.current.x, car.current.z, parked ? 0.36 : 1.6, shape) &&
+      (!parked || !overlaps(parked.x, parked.z, 1.6, shape))
     people.current.children.forEach((ped, i) => {
       const phase = t * 0.18 + i * 4
-      ped.position.x = Math.floor(i / 3) * 32 - 80 + 9 * Math.sin(phase)
+      const shape = { x: Math.floor(i / 3) * 32 - 80 + 9 * Math.sin(phase), z: ped.position.z, width: 0.35, depth: 0.35 }
+      if (!paused && clear(shape)) ped.position.x = shape.x
+      solids.push({ ...shape, x: ped.position.x })
       ped.rotation.y = Math.cos(phase) > 0 ? Math.PI / 2 : -Math.PI / 2
       ped.children[2].rotation.x = Math.sin(phase * 29) * 0.48
       ped.children[3].rotation.x = -ped.children[2].rotation.x
     })
     traffic.current.children.forEach((v, i) => {
-      v.position.x = (((t * (6 + (i % 4)) + i * 49) % 216) - 108) * (i % 2 ? 1 : -1)
+      let next = v.position.x + Math.min(dt, 0.08) * (6 + (i % 4)) * (i % 2 ? 1 : -1)
+      if (Math.abs(next) > 128) next = -Math.sign(next) * 128
+      const shape = { x: next, z: v.position.z, width: 1.71, depth: 0.85 }
+      if (!paused && clear(shape)) v.position.x = shape.x
+      solids.push({ ...shape, x: v.position.x })
     })
+    obstacles.current = solids
   })
   return (
     <>
@@ -387,7 +397,7 @@ export default function City() {
       <Sea />
       <group ref={boats}>
         {Array.from({ length: 6 }, (_, i) => (
-          <group key={i} position={[0, 0, 105 + (i % 3) * 14]}>
+          <group key={i} position={[0, 0, worldBounds.front + 19 + (i % 3) * 14]}>
             <mesh>
               <boxGeometry args={[6, 0.82, 1.7]} />
               <meshStandardMaterial color="#e9d8c2" />

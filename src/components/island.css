@@ -254,15 +254,18 @@ kbd {
   }
   .pad {
     display: flex;
-    width: 94%;
-    gap: 9px;
+    width: min(96%, 560px);
+    gap: 12px;
     pointer-events: none;
   }
   .pad button {
     pointer-events: auto;
     touch-action: none;
     user-select: none;
-    padding: 15px;
+    width: 68px;
+    height: 68px;
+    padding: 16px;
+    font-size: 22px;
   }
   .pad button:nth-child(2) {
     margin-right: auto;

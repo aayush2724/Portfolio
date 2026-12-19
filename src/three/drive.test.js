@@ -1,5 +1,39 @@
 import { expect, it } from "vitest"
-import { arrival, canMove, drive, nearby, score, stars, destinations, trees, maxXP } from "./drive"
+import { arrival, canMove, drive, nearby, score, stars, destinations, trees, maxXP, worldBounds, lots, skyline, blocked } from "./drive"
+
+it("blocks skyline buildings for both movement and the chase camera", () => {
+  for (const building of skyline) {
+    expect(canMove(building.x, building.z)).toBe(false)
+    expect(blocked(building.x, building.z, 0.45)).toBe(true)
+  }
+})
+
+it("blocks benches and moving car and pedestrian bodies", () => {
+  const lot = lots.find((l) => l.kind !== "Pond")
+  expect(canMove(lot.x + 5, lot.z + 9.46, 0.36)).toBe(false)
+  for (const body of [{ width: 1.71, depth: 0.85 }, { width: 0.35, depth: 0.35 }]) {
+    const car = { x: 0, z: 10, angle: 0, speed: 18 }
+    const obstacle = { x: 0, z: 5, ...body }
+    for (let i = 0; i < 120; i++) drive(car, new Set(["w"]), 1 / 60, false, [obstacle])
+    expect(car.z).toBeGreaterThanOrEqual(obstacle.z + obstacle.depth + 1.6)
+  }
+})
+
+it("keeps the whole car inside every ground edge", () => {
+  for (const [x, z, angle] of [
+    [worldBounds.left + 2, 0, Math.PI / 2],
+    [worldBounds.right - 2, 0, -Math.PI / 2],
+    [0, worldBounds.back + 2, 0],
+    [0, worldBounds.front - 2, Math.PI],
+  ]) {
+    const car = { x, z, angle, speed: 18 }
+    for (let i = 0; i < 60; i++) drive(car, new Set(["w"]), 1 / 60)
+    expect(car.x).toBeGreaterThan(worldBounds.left + 1.5)
+    expect(car.x).toBeLessThan(worldBounds.right - 1.5)
+    expect(car.z).toBeGreaterThan(worldBounds.back + 1.5)
+    expect(car.z).toBeLessThan(worldBounds.front - 1.5)
+  }
+})
 
 it("stops at a building and prevents walking into ponds, trees and the sea", () => {
   const c = { x: 16, z: 3, angle: 0, speed: 0 }
@@ -8,7 +42,11 @@ it("stops at a building and prevents walking into ponds, trees and the sea", () 
   expect(c.z).toBeLessThan(-7.05)
   expect(canMove(-80, -80)).toBe(false)
   expect(canMove(trees[0].x, trees[0].z)).toBe(false)
-  expect(canMove(0, 87)).toBe(false)
+  expect(canMove(0, 151)).toBe(false)
+  expect(canMove(132, 0)).toBe(true)
+  const car = { x: 17.7, z: 3, angle: 0, speed: 0 }
+  for (let i = 0; i < 180; i++) drive(car, new Set(["w"]), 1 / 60)
+  expect(car.z).toBeLessThan(-7.05)
 })
 it("all stars and entrances are reachable and rewards are unique", () => {
   for (const [x, z] of stars) expect(canMove(x, z)).toBe(true)
