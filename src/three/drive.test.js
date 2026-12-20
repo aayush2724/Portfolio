@@ -59,3 +59,52 @@ it("all stars and entrances are reachable and rewards are unique", () => {
   expect(score([...stars.keys(), ...destinations.map((s) => s.name)])).toBe(maxXP)
   expect(score(["About", "About", 0, 0, 1, "fake", 99])).toBe(70)
 })
+
+it("unlocks completion badges without spending XP on coffee", async () => {
+  const { badges, wallet, services } = await import("./drive")
+  const all = [...stars.keys(), ...destinations.map((s) => s.name)]
+  expect(badges([]).some((badge) => badge.earned)).toBe(false)
+  expect(badges([...stars.keys()])[0].earned).toBe(true)
+  expect(badges(all).every((badge) => badge.earned)).toBe(true)
+  expect(wallet(all, 1)).toBe(Math.floor(maxXP / 10) - 5)
+  expect(wallet([], 1)).toBe(0)
+  expect(score(all)).toBe(maxXP)
+  for (const service of services) {
+    expect(canMove(arrival(service).x, arrival(service).z)).toBe(true)
+    expect(nearby(arrival(service))).toBe(service)
+  }
+})
+it("keeps both sea vehicles offshore and gives the jet ski more speed", async () => {
+  const { sail } = await import("./drive")
+  const boat = { x: 0, z: 160, angle: Math.PI, speed: 0 }
+  const jet = { ...boat }
+  for (let i = 0; i < 60; i++) {
+    sail(boat, new Set(["w"]), 1 / 60, "boat")
+    sail(jet, new Set(["w"]), 1 / 60, "jet ski")
+  }
+  expect(jet.z).toBeGreaterThan(boat.z)
+  for (let i = 0; i < 3000; i++) sail(jet, new Set(["s"]), 1 / 60, "jet ski")
+  expect(jet.z).toBe(155)
+})
+
+it("offers marina boarding from the reachable beach instead of requiring entry into the sea", async () => {
+  const { harbor } = await import("./drive")
+  for (const x of [harbor.x - 8, harbor.x, harbor.x + 8]) {
+    expect(canMove(x, 145, 1.6)).toBe(true)
+    expect(nearby({ x, z: 145 })).toBe(harbor)
+  }
+  expect(nearby({ x: harbor.x, z: 128 })).toBe(harbor)
+  const returned = arrival(harbor)
+  for (let i = 0; i < 120; i++) drive(returned, new Set(["w"]), 1 / 60)
+  expect(returned.z).toBeLessThan(120)
+})
+
+it("does not let a stale sea frame pull a dismounted walker back into the water", async () => {
+  const { sail, harbor } = await import("./drive")
+  const walker = arrival(harbor)
+  const dock = { ...walker }
+  sail(walker, new Set(["w"]), 1 / 60, "jet ski")
+  expect(walker).toEqual(dock)
+  for (let i = 0; i < 120; i++) drive(walker, new Set(["w"]), 1 / 60, true)
+  expect(walker.z).toBeLessThan(dock.z - 5)
+})

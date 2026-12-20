@@ -60,6 +60,11 @@ export const drivers = [
     skin: "#e69c70",
   },
 ]
+drivers.push(
+  { name: "Mira", ride: "Coral Cruiser", outfit: "Girl · Adventure jacket", color: "#e66c72", accent: "#ffe6a7", skin: "#b96742", hair: "ponytail", hairColor: "#482e29" },
+  { name: "Isha", ride: "Ocean Sprint", outfit: "Girl · Racing overalls", color: "#319eb7", accent: "#ffd66b", skin: "#79452f", hair: "braids", hairColor: "#241e29" },
+  { name: "Luna", ride: "Lilac Wave", outfit: "Girl · Surf hoodie", color: "#a882df", accent: "#c5f4d7", skin: "#e69c70", hair: "bob", hairColor: "#743e2c" },
+)
 export const stops = [
   [
     "About",
@@ -217,11 +222,12 @@ export const trees = lots.flatMap(({ x, z, i }) =>
 )
 for (let x = -128; x <= 128; x += 8) trees.push({ x, z: 136 + Math.sin(x) * 1.6, palm: true, seed: x + 130 })
 export function blocked(x, z, margin = 0) {
-  return skyline.some((building) => overlaps(x, z, Math.max(margin, 0.01), building)) || lots.some(
+  return (Math.abs(x - 48) < 5 + margin && Math.abs(z - 112) < 4 + margin) || skyline.some((building) => overlaps(x, z, Math.max(margin, 0.01), building)) || lots.some(
     (l) => l.kind !== "Pond" && Math.abs(x - l.x) < l.width + margin && Math.abs(z - l.z) < 5 + margin,
   )
 }
 export function arrival(stop) {
+  if (stop === harbor) return { x: harbor.x, z: 128, angle: 0, speed: 0 }
   return { x: stop.x + 1.7, z: stop.z + 10.5, angle: 0, speed: 0 }
 }
 export function score(tasks) {
@@ -232,7 +238,8 @@ export function score(tasks) {
   )
 }
 export function nearby({ x, z }) {
-  return destinations.find((s) => z > s.z + 5 && Math.hypot(x - s.x, z - s.z - 6.5) < 6.4)
+  if (Math.hypot(x - harbor.x, z - (harbor.z + 6.5)) < 19) return harbor
+  return [...destinations, cafe].find((s) => z > s.z + 5 && Math.hypot(x - s.x, z - s.z - 6.5) < 6.4)
 }
 export function drive(car, keys, dt, walking = false, obstacles = []) {
   const turn = Number(keys.has("a")) - Number(keys.has("d"))
@@ -260,4 +267,28 @@ export function canMove(x, z, radius = 1) {
     !lots.some((l) => l.kind === "Pond" && Math.hypot((x - l.x) / 9, (z - l.z) / 7) < 1 + radius / 8) &&
     !trees.some((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < (radius + 0.26) ** 2)
   )
+}
+
+export const cafe = { name: "Coffee shop", place: "Pixel Café", x: 48, z: 112, color: "#b87946", line: "Coffee, conversation and fresh ideas. Come on in!" }
+export const harbor = { name: "Marina", place: "Boat & jet ski rental", x: 112, z: 136, color: "#39cbd3", line: "Take a boat or jet ski out to sea!" }
+// Services do not award stamps or change existing completion requirements.
+export const services = [cafe, harbor]
+export function badges(tasks) {
+  return [
+    { name: "Star collector", earned: stars.every((_, i) => tasks.includes(i)), detail: "Collect every star" },
+    { name: "City scholar", earned: stops.every((s) => tasks.includes(s.name)), detail: "Complete every challenge" },
+    { name: "World champion", earned: score(tasks) === maxXP, detail: `Earn all ${maxXP} XP` },
+  ]
+}
+export function wallet(tasks, coffees) {
+  return Math.max(0, Math.floor(score(tasks) / 10) - coffees * 5)
+}
+export function sail(craft, keys, dt, kind) {
+  // The canvas can render one stale sea frame after dismounting on land.
+  if (craft.z < worldBounds.front) return
+  craft.angle += (Number(keys.has("a")) - Number(keys.has("d"))) * dt * (kind === "jet ski" ? 2.6 : 1.3)
+  const throttle = Number(keys.has("w")) - Number(keys.has("s"))
+  craft.speed += (throttle * (kind === "jet ski" ? 29 : 17) - craft.speed) * (1 - Math.exp(-3 * dt))
+  craft.x = Math.max(-130, Math.min(130, craft.x - Math.sin(craft.angle) * craft.speed * dt))
+  craft.z = Math.max(155, Math.min(300, craft.z - Math.cos(craft.angle) * craft.speed * dt))
 }

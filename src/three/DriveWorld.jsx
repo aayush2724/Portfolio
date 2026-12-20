@@ -4,7 +4,8 @@ import { Html } from "@react-three/drei"
 import { useReducedMotion } from "framer-motion"
 import { Shape, MathUtils } from "three"
 import City from "./City"
-import { drive, nearby, stars, destinations, blocked } from "./drive"
+import Watercraft from "./Watercraft"
+import { drive, nearby, stars, destinations, blocked, services, sail, harbor } from "./drive"
 
 const ink = "#392745",
   cream = "#fff2cd"
@@ -21,17 +22,19 @@ function Disc(props) {
   return <Block {...props} type="cylinderGeometry" />
 }
 const host = { name: "Aayush", color: "#273064", accent: "#ffb535", skin: "#c77b4f" }
-function Figure({ person = host, wave = false, moving }) {
+function Figure({ person = host, wave = false, moving, seated = false }) {
   const arm = useRef(),
     legs = useRef()
-  const { color, accent, skin, name } = person
+  const { color, accent, skin, hair, hairColor = ink } = person
+  const name = person.character || person.name
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     arm.current.rotation.z = wave ? 2.45 + Math.sin(t * 8) * 0.42 : 0.14
+    arm.current.rotation.x = seated ? -0.8 : 0
     legs.current.children.forEach(
       (leg, i) =>
         (leg.rotation.x =
-          moving && Math.abs(moving.current.speed) > 0.1 ? Math.sin(t * 11 + i * Math.PI) * 0.56 : 0),
+          seated ? -1.3 : moving && Math.abs(moving.current.speed) > 0.1 ? Math.sin(t * 11 + i * Math.PI) * 0.56 : 0),
     )
   })
   return (
@@ -47,8 +50,17 @@ function Figure({ person = host, wave = false, moving }) {
       <Block p={[0, 0.84, 0]} size={[0.64, 0.67, 0.44]} color={color} />
       <Block p={[0, 0.92, 0.23]} size={[name === "Nova" ? 0.08 : 0.48, 0.1, 0.035]} color={accent} />
       <Block p={[0, 1.51, 0]} size={[0.82, 0.75, 0.72]} color={skin} />
-      <Block p={[0, 1.87, -0.03]} size={[0.9, 0.25, 0.8]} color={ink} />
-      <Block p={[0, 1.62, -0.32]} size={[0.88, 0.52, 0.22]} color={ink} />
+      <Block p={[0, 1.87, -0.03]} size={[0.9, 0.25, 0.8]} color={hairColor} />
+      <Block p={[0, 1.62, -0.32]} size={[0.88, 0.52, 0.22]} color={hairColor} />
+      {hair === "ponytail" && <>
+        <Block p={[0, 1.68, -0.55]} size={[0.4, 0.35, 0.4]} color={accent} />
+        <Block p={[0, 1.3, -0.65]} size={[0.42, 0.85, 0.36]} color={hairColor} tilt={-0.2} />
+      </>}
+      {hair === "braids" && [-1, 1].map((side) => <group key={side}>
+        {[0, 1, 2, 3].map((i) => <Disc key={i} p={[side * 0.44, 1.6 - i * 0.2, -0.13]} size={[0.14, 0.13, 0.24, 6]} color={hairColor} />)}
+        <Block p={[side * 0.44, 0.86, -0.13]} size={[0.25, 0.1, 0.24]} color={accent} />
+      </group>)}
+      {hair === "bob" && [-1, 1].map((side) => <Block key={side} p={[side * 0.43, 1.47, -0.07]} size={[0.2, 0.65, 0.6]} color={hairColor} />)}
       {[-1, 1].map((j) => (
         <group key={j}>
           <Block p={[0.17 * j, 1.55, 0.37]} size={[0.08, 0.12, 0.04]} color={ink} />
@@ -136,7 +148,7 @@ function StreetSigns({ car, open }) {
   })
   if (!block) return null
   const [x, z] = block.split(",").map((v) => Number(v) * 8)
-  return destinations
+  return [...destinations, ...services]
     .filter((s) => z >= s.z + 5 && Math.hypot(x - s.x, z - s.z - 5) < 28)
     .map((s) => (
       <Html
@@ -159,7 +171,8 @@ for (let i = 0; i < 10; i++) {
 }
 star.closePath()
 function Car({ driver, seated }) {
-  const { color, accent, name } = driver
+  const { color, accent } = driver
+  const name = driver.character || driver.name
   return (
     <>
       <Block p={[0, 0.35, 0]} size={[1.51, 0.19, 2.55]} color="#252d38" />
@@ -218,6 +231,9 @@ function Car({ driver, seated }) {
 }
 export default function DriveWorld({
   playing,
+  vessel,
+  shoreCar,
+  board,
   garage,
   driver,
   parked,
@@ -260,8 +276,9 @@ export default function DriveWorld({
       const solids = [...obstacles.current]
       if (parked) solids.push({ ...parked, width: 1, depth: 1.4 })
       if (near) solids.push({ x: near.x, z: near.z + 7.3, width: 0.5, depth: 0.5 })
-      drive(c, keys.current, Math.min(dt, 0.08), !!parked, solids)
-      const closest = nearby(c)
+      if (vessel) sail(c, keys.current, Math.min(dt, 0.08), vessel)
+      else drive(c, keys.current, Math.min(dt, 0.08), !!parked, solids)
+      const closest = vessel ? undefined : nearby(c)
       if (near !== closest) setNear(closest)
       stars.forEach(([x, z], i) => {
         if (!found.includes(i) && Math.hypot(x - c.x, z - c.z) < 1.35) collect(i)
@@ -290,7 +307,7 @@ export default function DriveWorld({
     if (!playing) {
       camera.position.set(29 + (reduced ? 0 : Math.sin(t * 0.09) * 9), 24, 108)
       camera.lookAt(73, 5, 45)
-    } else if (near) {
+    } else if (near && near !== harbor) {
       camera.position.set(near.x + 3.4, 4.1, near.z + 18.3)
       camera.lookAt(near.x + 0.55, 1.8, near.z + 7)
       heading.current = c.angle
@@ -347,13 +364,24 @@ export default function DriveWorld({
       ) : (
         <>
           <City car={car} parked={parked} obstacles={obstacles} paused={paused || !playing} />
+          {["boat", "jet ski"].filter((kind) => kind !== vessel).map((kind) => (
+            <group key={kind} position={[kind === "boat" ? 108 : 116, 0.08, 154]} rotation-y={Math.PI}>
+              <Watercraft kind={kind} color={driver.color} />
+              {playing && !paused && !vessel && !parked && <Html center position={[0, 2.5, 0]} zIndexRange={[3, 2]}>
+                <button className="pin" onClick={() => board(kind)}>Board {kind} →</button>
+              </Html>}
+            </group>
+          ))}
+          {shoreCar && <group position={[shoreCar.x, 0.08, shoreCar.z]} rotation-y={shoreCar.angle}><Car driver={driver} /></group>}
           {parked && (
             <group ref={avatar}>
               <Figure person={driver} moving={car} />
             </group>
           )}
           <group ref={vehicle}>
-            <Car driver={driver} seated={!parked} />
+            {vessel ? <Watercraft kind={vessel} color={driver.color} moving={car}>
+              <group position={[0, vessel === "boat" ? 0.7 : 0.53, vessel === "boat" ? 0.4 : 0.2]} rotation-y={Math.PI} scale={0.65}><Figure person={driver} seated /></group>
+            </Watercraft> : <Car driver={driver} seated={!parked} />}
           </group>
           <group ref={coins}>
             {stars.map(([x, z], i) => (
@@ -365,7 +393,7 @@ export default function DriveWorld({
               </mesh>
             ))}
           </group>
-          {playing && near && <Welcome key={near.name} {...{ driver, open, paused }} stop={near} />}
+          {playing && near && !(parked && near === harbor) && <Welcome key={near.name} {...{ driver, open, paused }} stop={near} />}
           {playing && !near && !paused && <StreetSigns car={car} open={open} />}
         </>
       )}

@@ -15,6 +15,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react"
+import WorldSocial from "./WorldSocial"
 import DriveWorld from "../three/DriveWorld"
 import { cleanName, ding, engine, horn, jingle, noise, tone } from "../three/sfx"
 import {
@@ -29,6 +30,9 @@ import {
   extras,
   maxXP,
   pointsOfInterest,
+  services,
+  harbor,
+  worldBounds,
 } from "../three/drive"
 import { caseStudies } from "../data/caseStudies"
 import { achievements } from "../data/storyData"
@@ -239,6 +243,7 @@ function loadProgress() {
   return []
 }
 export default function Island({ visit, saveVisit }) {
+  const [vessel, setVessel] = useState(visit?.vessel ?? null)
   const [garage, setGarage] = useState(false)
   const [driver, setDriver] = useState(visit?.driver ?? drivers[0])
   const [parked, setParked] = useState(visit?.parked ?? null)
@@ -247,7 +252,7 @@ export default function Island({ visit, saveVisit }) {
   const [sound, setSound] = useState(visit?.sound ?? true)
   const [playerName, setPlayerName] = useState(loadName)
   // The chosen look, wearing the visitor's own name when they typed one.
-  const you = useMemo(() => ({ ...driver, name: playerName.trim() || driver.name }), [driver, playerName])
+  const you = useMemo(() => ({ ...driver, character: driver.name, name: playerName.trim() || driver.name }), [driver, playerName])
   useEffect(() => {
     try {
       localStorage.setItem(nameKey, playerName)
@@ -272,17 +277,18 @@ export default function Island({ visit, saveVisit }) {
     play(jingle)
     setFound((list) => (list.includes(id) ? list : [...list, id]))
   }
+  const landCar = useRef(visit?.landCar ?? null)
   const pointer = useRef()
   const turntable = useRef(0)
   const [near, setNear] = useState()
   const keys = useRef(new Set()),
-    car = useRef(visit ? { ...visit.car } : start()),
+    car = useRef(visit ? (!visit.vessel && visit.car.z > worldBounds.front ? arrival(harbor) : { ...visit.car }) : start()),
     audio = useRef(),
     dialog = useRef()
   const textLink = (
     <a
       href="#hero"
-      onClick={() => saveVisit({ playing, driver, parked, sound, car: { ...car.current, speed: 0 } })}
+      onClick={() => saveVisit({ playing, driver, parked, vessel, landCar: landCar.current, sound, car: { ...car.current, speed: 0 } })}
     >
       <BookOpen size={18} />
       Text version
@@ -335,7 +341,18 @@ export default function Island({ visit, saveVisit }) {
       motor?.stop()
     }
   }, [live, parked])
+  function board(kind) {
+    if (!["boat", "jet ski"].includes(kind)) return
+    keys.current.clear()
+    landCar.current = { ...(parked || car.current), speed: 0 }
+    setVessel(kind)
+    setParked(null)
+    car.current = { x: harbor.x, z: 174, angle: Math.PI, speed: 0 }
+    setNear(null)
+    setPanel("")
+  }
   function travel(stop) {
+    setVessel(null)
     car.current = arrival(stop)
     setParked(null)
     setNear(stop)
@@ -343,6 +360,17 @@ export default function Island({ visit, saveVisit }) {
   }
   const changeMode = useCallback(() => {
     const c = car.current
+    if (vessel) {
+      keys.current.clear()
+      const parkedCar = landCar.current || { ...arrival(harbor), x: harbor.x + 4 }
+      car.current = arrival(harbor)
+      if (Math.hypot(car.current.x - parkedCar.x, car.current.z - parkedCar.z) < 3)
+        car.current.x += parkedCar.x >= car.current.x ? -3 : 3
+      setParked(parkedCar)
+      setVessel(null)
+      setNear(harbor)
+      return
+    }
     if (parked) {
       car.current = { ...parked }
       setParked(null)
@@ -358,7 +386,7 @@ export default function Island({ visit, saveVisit }) {
         .find(([x, z]) => canMove(x, z)) || [c.x, c.z]
       car.current = { ...c, x, z, speed: 0 }
     }
-  }, [parked])
+  }, [parked, vessel])
   function open(stop) {
     if (near !== stop) {
       travel(stop)
@@ -452,7 +480,8 @@ export default function Island({ visit, saveVisit }) {
             fallback={textLink}
           >
             <DriveWorld
-              {...{ playing, garage, parked, car, keys, found, open, near, setNear, pointer, turntable }}
+              {...{ playing, garage, vessel, parked, car, keys, found, open, near, setNear, pointer, turntable, board }}
+              shoreCar={vessel ? landCar.current : null}
               driver={you}
               paused={!!panel}
               collect={award}
@@ -513,6 +542,7 @@ export default function Island({ visit, saveVisit }) {
             className="go"
             onClick={() => {
               beep(392)
+              setVessel(null)
               setPlaying(true)
               setGarage(false)
               setParked(null)
@@ -558,20 +588,22 @@ export default function Island({ visit, saveVisit }) {
               {you.name} · {starCount}/{stars.length} · {xp} XP
             </strong>
             {textLink}
-            <button onClick={changeMode}>{parked ? "Car" : "Walk"}</button>
+            <button onClick={changeMode}>{vessel ? "Dock & walk" : parked ? "Car" : "Walk"}</button>
             <button aria-label="Horn" onClick={() => play(horn)} disabled={!sound || !!parked}>
               <Megaphone size={19} />
             </button>
-            <button onClick={() => setPanel("City map")}>
+            <button aria-label="City map" onClick={() => setPanel("City map")}>
               <Map size={19} aria-label="Map" />
             </button>
+            <button aria-label="Achievements" onClick={() => setPanel("Achievements")}>🏆</button>
+            <button onClick={() => setPanel("Leaderboard")}>Top XP</button>
             <button aria-label="Pause" onClick={() => setPanel("Paused")}>
               <Menu />
             </button>
           </div>
           <button className="radar" aria-label="Open street map" onClick={() => setPanel("City map")}>
-            <svg viewBox="-140 -140 280 296" aria-hidden="true">
-              <rect x="-140" y="-140" width="280" height="296" fill="#35576c" />
+            <svg viewBox="-140 -140 280 456" aria-hidden="true">
+              <rect x="-140" y="-140" width="280" height="456" fill="#35576c" />
               <rect x="-139" y="-139" width="278" height="269" fill="#343248" />
               <rect x="-140" y="130" width="280" height="17" fill="#ffcf85" />
               {lots.map((l) => (
@@ -585,7 +617,7 @@ export default function Island({ visit, saveVisit }) {
                   fill={l.kind === "Pond" ? "#41bfd0" : "#778677"}
                 />
               ))}
-              {destinations.map((s) => (
+              {[...destinations, ...services].map((s) => (
                 <circle
                   key={s.name}
                   cx={s.x}
@@ -608,7 +640,16 @@ export default function Island({ visit, saveVisit }) {
               <path ref={pointer} d="M0 -11 L8 8 L0 5 L-8 8Z" stroke="#24162f" strokeWidth={2} fill="white" />
             </svg>
           </button>
-          {near && (
+          {near === harbor && parked ? (
+            <div className="visit dock-walking">
+              <span role="status">On foot · WASD to walk · F to return to car</span>
+              <button onClick={() => setPanel(harbor.name)}>Open marina</button>
+            </div>
+          ) : near === harbor && !vessel ? (
+            <div className="visit marina-boarding" role="group" aria-label="Marina boarding">
+              {["boat", "jet ski"].map((kind) => <button key={kind} onClick={() => board(kind)}>Board {kind}</button>)}
+            </div>
+          ) : near && (
             <button className="visit" onClick={() => open(near)}>
               Visit {near.name} <kbd>E</kbd>
             </button>
@@ -638,10 +679,10 @@ export default function Island({ visit, saveVisit }) {
           <kbd>W</kbd>
           <kbd>A</kbd>
           <kbd>S</kbd>
-          <kbd>D</kbd> {parked ? "Walk" : "Drive"}
+          <kbd>D</kbd> {vessel || (parked ? "Walk" : "Drive")}
         </span>
         <span>
-          <kbd>F</kbd> {parked ? "Return" : "Walk"}
+          <kbd>F</kbd> {vessel ? "Dock" : parked ? "Return" : "Walk"}
         </span>
         <span>
           <kbd>E</kbd> Interact
@@ -661,7 +702,15 @@ export default function Island({ visit, saveVisit }) {
           <X />
         </button>
         <h2>{panel}</h2>
-        {panel === "Paused" ? (
+        <WorldSocial active={playing && !garage} panel={panel} name={you.name} xp={xp} found={found} />
+        {["Coffee shop", "Achievements", "Leaderboard"].includes(panel) ? (
+          null
+        ) : panel === "Marina" ? (
+          <>
+            <p>Free rentals. Steer with WASD or the arrow controls. Use Dock & walk (F) to step ashore. Your car stays where you parked it.</p>
+            {["boat", "jet ski"].map((kind) => <button key={kind} onClick={() => board(kind)}>Board {kind} →</button>)}
+          </>
+        ) : panel === "Paused" ? (
           <>
             <button onClick={() => setPanel("")}>Resume</button>
             {toggle}
@@ -669,6 +718,8 @@ export default function Island({ visit, saveVisit }) {
               onClick={() => {
                 setPanel("")
                 turntable.current = 0
+                setVessel(null)
+                car.current = start()
                 setGarage(true)
               }}
             >
@@ -677,6 +728,7 @@ export default function Island({ visit, saveVisit }) {
             <button
               onClick={() => {
                 setParked(null)
+                setVessel(null)
                 car.current = start()
                 setPanel("")
               }}
@@ -704,6 +756,7 @@ export default function Island({ visit, saveVisit }) {
                 : "Choose a destination. Each challenge earns 50 XP. Stars and location stamps earn 10 XP each."}
             </p>
             <div className="stops">
+              {services.map((s) => <button key={s.name} onClick={() => travel(s)}>{s.place}</button>)}
               {stops.map((s) => (
                 <button key={s.name} style={{ borderTopColor: s.color }} onClick={() => travel(s)}>
                   <span>

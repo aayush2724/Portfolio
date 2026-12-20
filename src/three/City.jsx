@@ -241,6 +241,28 @@ function buildCity(root) {
     ball(173, -14, i * 20 - 170, 100, 60 + random(i) * 65, 110, "#789380")
     ball(i * 17 - 160, 37 + random(i) * 18, -115, 34, 4 + random(i) * 8, 20, "#fffaf0")
   }
+  // Seafront café, terrace and working marina use the existing scenery batches.
+  box(48, 1.8, 112, 10, 3.6, 8, "#eed4ac")
+  box(48, 3.7, 112, 11, 0.4, 9, "#87533e")
+  box(48, 1.9, 116.05, 7.5, 2, 0.08, glass)
+  for (let i = 0; i < 10; i++) box(43.5 + i, 3.1, 117, 1, 0.22, 2, i % 2 ? pale : "#478f78", 0.12)
+  for (const x of [39, 57]) {
+    pole(x, 0.9, 118, 1.8, 0.15, 1.8, wood)
+    pole(x, 0.45, 118, 0.16, 0.9, 0.16, steel)
+    pole(x, 1.06, 118, 0.22, 0.25, 0.22, pale)
+    for (const z of [116.6, 119.4]) box(x, 0.45, z, 1, 0.2, 0.9, "#478f78")
+  }
+  for (let z = 148; z < 171; z++) box(112, 0.12, z, 5, 0.24, 0.9, wood)
+  for (const x of [109, 115]) for (const z of [151, 159, 167]) {
+    pole(x, 0.5, z, 0.28, 2, 0.28, wood)
+    pole(x, 1.6, z, 0.5, 0.3, 0.5, pale)
+  }
+  for (let i = 0; i < 14; i++) {
+    const x = -125 + i * 19
+    pole(x, 0.2, 225, 0.8, 0.7, 0.8, i % 2 ? "#f56c42" : pale)
+    ball(x, 0.9, 225, 0.65, 0.65, 0.65, "#ffd36f")
+    box(x, 0.035, 142, 2.5, 0.04, 0.7, "#d7bb88")
+  }
   const matrix = new Object3D(),
     color = new Color()
   const mat = new MeshStandardMaterial({ roughness: 0.86 })
@@ -397,7 +419,7 @@ export default function City({ car, parked, obstacles, paused }) {
       <Sea />
       <group ref={boats}>
         {Array.from({ length: 6 }, (_, i) => (
-          <group key={i} position={[0, 0, worldBounds.front + 19 + (i % 3) * 14]}>
+          <group key={i} position={[0, 0, worldBounds.front + 65 + (i % 3) * 24]}>
             <mesh>
               <boxGeometry args={[6, 0.82, 1.7]} />
               <meshStandardMaterial color="#e9d8c2" />

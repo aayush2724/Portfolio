@@ -686,3 +686,36 @@ kbd {
 .name-ideas button[aria-pressed="true"] {
   background: #ffdc58;
 }
+
+.island dialog textarea {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+  color: #392745;
+  background: #fff8e7;
+  border: 2px solid #b87946;
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+.island .world-badges section { border-bottom: 1px solid #b8794660; padding: 8px 0; }
+.island dialog button:disabled { opacity: 0.5; cursor: default; }
+.island .hud { flex-wrap: wrap; }
+
+.island .marina-boarding {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.island .marina-boarding button { font: 400 21px/1.2 Lilita, sans-serif; }
+.island .dock-walking {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  font-size: clamp(12px, 3vw, 18px);
+}
