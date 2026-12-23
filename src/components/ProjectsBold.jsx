@@ -193,7 +193,7 @@ export default function ProjectsBold() {
           <h2 className="projects-title">Projects</h2>
           <p className="projects-intro">
             <strong><Wrench size={16} aria-hidden="true" /> Repair quest</strong>
-            Some demos may be offline while I clean up malware injected into my repos.
+            Repos are fixed. Some demos may be offline while I bring their servers back.
           </p>
         </header>
              <AnimatePresence>

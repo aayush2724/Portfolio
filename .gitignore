@@ -3,9 +3,9 @@ dist/
 .vite/
 coverage/
 
-# Local environment files — never commit secrets. The site reads the two
-# optional VITE_LASTFM_* vars in .env.example; the data-sync script reads
-# GITHUB_TOKEN from GitHub Actions.
+# Local environment files — never commit secrets. The variables are
+# listed in .env.example; the data-sync script reads GITHUB_TOKEN from
+# GitHub Actions.
 .env
 .env.*
 !.env.example
@@ -18,7 +18,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 backend/.env
-config.bat
 
 # Local Neon tooling for Claude Code
 .mcp.json
