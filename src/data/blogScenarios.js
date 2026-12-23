@@ -156,4 +156,16 @@ export const BLOG_SCENARIOS = {
       ["Plan an isolated test", "Keep the existing restrictions in place and verify an alternate test environment against explicit networking and filesystem requirements."],
     ],
   },
+  "building-sunwai-a-court-display-board-tracker": {
+    cover: "sunwai-board",
+    alt: "Illustration of a court display board beside a phone showing a bot alert",
+    model: "network",
+    title: "The board skipped your matter",
+    intro: "Your matter is at serial 74. The court was hearing serial 58, and the board now shows 167. Decide what to tell the advocate.",
+    steps: [
+      ["See the jump", "The board moved 109 serials in one step. That is far more than a court normally clears between two checks."],
+      ["Hold the place", "Keep serial 58 as the point where the regular list stopped. Tell the advocate the board has jumped, without saying the matter was passed."],
+      ["Wait for the return", "The board comes back near serial 58. Say the court has continued, and count down to serial 74 again."],
+    ],
+  },
 }
