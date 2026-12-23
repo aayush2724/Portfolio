@@ -60,7 +60,7 @@ export default function QuestDock({ route }) {
 
   useEffect(() => {
     if (route.name === "work" && getCaseStudyById(route.id)) earn("projects")
-    if (route.name === "blog" && getPost(route.slug)) earn("now")
+    if (route.name === "blog" && getPost(route.id)) earn("now")
     if (route.name !== "home" || !["hq", "stats", "achievements"].includes(scene)) return
     const timer = setTimeout(() => earn(scene), 700)
     return () => clearTimeout(timer)
@@ -99,11 +99,7 @@ export default function QuestDock({ route }) {
         </span>
       </button>
       <a
-        href="#world"
-        onClick={(e) => {
-          e.preventDefault()
-          window.location.hash = "world"
-        }}
+        href="/#world"
         className="flex items-center gap-2 max-[370px]:px-2 border-l border-current px-3 py-2 hover:text-[var(--accent)]"
       >
         <Gamepad2 size={17} className="max-[370px]:hidden" /> 3D world
@@ -128,7 +124,7 @@ export default function QuestDock({ route }) {
         {quests.map(([id, title, reward]) => (
           <a
             key={id}
-            href={"#" + id}
+            href={"/#" + id}
             onClick={() => panel.current.close()}
             className="flex items-center justify-between border-t border-black/20 py-4 text-sm normal-case tracking-normal hover:text-[var(--accent)]"
           >

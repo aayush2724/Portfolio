@@ -14,16 +14,11 @@ const projectKeywords = {
   "Translog": ["translog", "freight", "quotation", "hsh", "internship"],
   "DeskGuard": ["deskguard", "desk guard", "seat booking", "library seat", "ghost seat"],
   "AlgoVision": ["algovision", "algo vision", "visualizer", "algorithm", "sorting"],
-  "CheckMate": ["checkmate", "check mate", "chess"],
-  "Disaster Relief System": ["disaster", "relief", "emergency"],
   "LeadForge": ["leadforge", "lead forge", "lead"],
   "Beatzy": ["beatzy", "beat", "music collab"],
   "Citizen Resolver System": ["citizen", "resolver", "civic", "complaint"],
   "MindFlow": ["mindflow", "mind flow", "notes", "note-taking"],
-  "Chord Detector": ["chord", "detector", "guitar chord", "audio"],
-  "Visitor Management System": ["visitor", "check-in", "qr code"],
   "MedVerify": ["medverify", "med verify", "medical", "healthcare"],
-  "Job Portal": ["job", "portal", "hiring", "resume"],
 };
 
 export function searchPortfolio(query, rng = Math.random) {
@@ -105,7 +100,7 @@ export function searchPortfolio(query, rng = Math.random) {
   // 7. Guitar / Music / Hobbies
   if (/guitar|music|stairway|hobb|free\s*time|weekend|play|song|band/.test(q)) {
     return "Outside of code, I'm a **guitarist** 🎸 — been trying to master **Stairway to Heaven** for over a year now. It's humbling.\n\n" +
-      "Music also shows up in my work: I built **Chord Detector** (ML-powered guitar chord recognition) and **Beatzy** (a music intelligence SaaS with real-time audio fingerprinting). " +
+      "Music also shows up in my work: I built **Beatzy** (a music intelligence SaaS with real-time audio fingerprinting). " +
       "It's basically where my two worlds collide.";
   }
 

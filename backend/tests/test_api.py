@@ -17,7 +17,7 @@ async def test_projects_endpoints(client, db, seed_data):
     assert "auralis" in slugs
     # Candidates (on GitHub, not published on the site) never appear publicly.
     assert "vetra" not in slugs and "urjasetu" not in slugs
-    for hidden in ("vetra", "urjasetu"):
+    for hidden in ("vetra", "urjasetu", "job-portal"):  # job-portal is archived
         assert (await client.get(f"/api/v1/projects/{hidden}")).status_code == 404
         assert (await client.get(f"/api/v1/projects/{hidden}/knowledge")).status_code == 404
 

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { readmeHeadings, renderMarkdown } from "./GithubReadme"
-import { MD_CTX, RouteLink } from "./NowSection"
+import { MD_CTX } from "./NowSection"
 import { POSTS, getPost } from "../data/posts"
 import { formatDate } from "../data/content"
+import { BLOG_META, postMeta } from "../data/pages"
+import { usePageMeta } from "../lib/pageMeta"
 import SoundToggle from "./SoundToggle"
 import BlogTimeline from "./BlogTimeline"
 import BlogScenario from "./BlogScenario"
@@ -11,34 +13,12 @@ import { BLOG_SCENARIOS } from "../data/blogScenarios"
 import "./blog-timeline.css"
 import "./blog-article.css"
 
-const HOME_TITLE = "Aayush Kumar — Backend & AI Engineer & CS Student"
-
-/**
- * The blog, served at #/blog (index) and #/blog/:slug (post). Hash routes
- * share one document, so the title and description are swapped per page
- * and restored on the way out, the same as the case-study pages.
- */
+/** The blog, served at /blog (index) and /blog/:slug (post). */
 export default function BlogPage({ slug, onBack }) {
   const post = slug ? getPost(slug) : null
   const articleRef = useRef(null)
 
-  useEffect(() => {
-    const desc = document.querySelector('meta[name="description"]')
-    const originalDesc = desc?.getAttribute("content")
-    if (post) {
-      document.title = `${post.title} — Aayush Kumar`
-      desc?.setAttribute("content", post.summary || `${post.title}, a short post by Aayush Kumar.`)
-    } else if (slug) {
-      document.title = "Post not found — Aayush Kumar"
-    } else {
-      document.title = "Blog — Aayush Kumar"
-      desc?.setAttribute("content", "Engineering notes by Aayush Kumar on production recovery, application security, and work in progress.")
-    }
-    return () => {
-      document.title = HOME_TITLE
-      if (desc && originalDesc != null) desc.setAttribute("content", originalDesc)
-    }
-  }, [post, slug])
+  usePageMeta(post ? postMeta(post) : slug ? { ...BLOG_META, title: "Post not found — Aayush Kumar" } : BLOG_META)
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" })
@@ -60,9 +40,9 @@ export default function BlogPage({ slug, onBack }) {
     return (
       <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-3xl px-6 pb-24 pt-28 outline-none">
         <Bar>
-          <RouteLink to="#/blog" className="transition-colors hover:text-[var(--accent)]">
+          <a href="/blog" className="transition-colors hover:text-[var(--accent)]">
             <span style={{ color: "var(--muted)" }}>← all posts</span>
-          </RouteLink>
+          </a>
         </Bar>
         <p className="font-mono text-sm" style={{ color: "var(--muted)" }}>
           $ cat blog/{slug}.md
@@ -97,9 +77,9 @@ export default function BlogPage({ slug, onBack }) {
   return (
     <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-5xl px-4 pb-24 pt-28 outline-none sm:px-8">
       <Bar>
-        <RouteLink to="#/blog" className="transition-colors hover:text-[var(--accent)]">
+        <a href="/blog" className="transition-colors hover:text-[var(--accent)]">
           <span style={{ color: "var(--muted)" }}>← all posts</span>
-        </RouteLink>
+        </a>
       </Bar>
       <article className="blog-article" ref={articleRef}>
         <BlogReadingGuide key={post.slug} articleRef={articleRef} />
@@ -228,13 +208,13 @@ function SeriesNavigation({ post }) {
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {links.map(({ label, item }) => (
           <li key={item.slug}>
-            <RouteLink
-              to={`#/blog/${item.slug}`}
+            <a
+              href={`/blog/${item.slug}`}
               className="block h-full rounded-2xl border border-[var(--line)] p-4 hover:border-[var(--accent)]"
             >
               <span className="block text-xs text-[var(--accent)]">{label}</span>
               <span className="mt-2 block text-sm text-[var(--fg)]">{item.title}</span>
-            </RouteLink>
+            </a>
           </li>
         ))}
       </ul>
@@ -254,7 +234,7 @@ function PostList({ heading, posts = POSTS }) {
       <ol className="divide-y divide-[var(--line)]">
         {posts.map((p) => (
           <li key={p.slug}>
-            <RouteLink to={`#/blog/${p.slug}`} className="group flex flex-col gap-1 py-5 md:flex-row md:items-baseline md:gap-6">
+            <a href={`/blog/${p.slug}`} className="group flex flex-col gap-1 py-5 md:flex-row md:items-baseline md:gap-6">
               <time dateTime={p.date} className="flex-shrink-0 font-mono text-xs md:w-28" style={{ color: "var(--muted)" }}>
                 {formatDate(p.date)}
               </time>
@@ -274,7 +254,7 @@ function PostList({ heading, posts = POSTS }) {
               <span className="font-mono text-xs" style={{ color: "var(--muted)" }}>
                 {p.minutes} min
               </span>
-            </RouteLink>
+            </a>
           </li>
         ))}
       </ol>

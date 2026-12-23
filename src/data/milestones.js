@@ -13,15 +13,15 @@ export const MILESTONES = [
   },
   {
     year: 2025,
-    image: "/vms-800.webp",
+    image: "/blog/now-playing.webp",
     title: "First Major Projects",
-    description: "Built Visitor Management System and ChatRoom app. Learned HTML, PHP, MySQL, and Socket.io. Started shipping real applications.",
+    description: "Learned HTML, PHP, MySQL, and Socket.io. Started shipping real applications.",
   },
   {
     year: 2025,
     image: "/civicresolve-800.webp",
     title: "Full-Stack Breakthrough",
-    description: "Mastered React, Node.js, and MongoDB. Created Citizen Resolver, Job Portal, and SkillNest platforms. Built end-to-end solutions.",
+    description: "Mastered React, Node.js, and MongoDB. Created Citizen Resolver. Built end-to-end solutions.",
   },
   {
     year: 2025,
@@ -33,7 +33,7 @@ export const MILESTONES = [
     year: 2025,
     image: "/blog/conversation-intent.webp",
     title: "ML & Advanced Projects",
-    description: "Built Chord Detector with ML, Disaster Relief System with real-time features, and LeadForge AI tool. Exploring AI/ML applications.",
+    description: "Built the LeadForge AI tool. Exploring AI/ML applications.",
   },
   {
     year: 2026,

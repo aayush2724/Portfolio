@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import buildPages from './scripts/build-pages.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -21,7 +22,7 @@ const previewHeaders = Object.fromEntries(
 )
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), buildPages()],
   server: {
     proxy: {
       '/api/v1/assistant': 'http://127.0.0.1:8000',

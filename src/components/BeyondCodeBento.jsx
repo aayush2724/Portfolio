@@ -188,7 +188,7 @@ export default function BeyondCodeBento() {
                 Fun fact
               </p>
               <p className="font-display text-xl md:text-2xl leading-snug" style={{ color: "var(--fg)" }}>
-                Built a chord detector that understands my guitar better than I do
+                Over a year into learning Stairway to Heaven, and it still humbles me
               </p>
             </BentoCard>
           </StaggerItem>

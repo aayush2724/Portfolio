@@ -70,7 +70,7 @@ function pick(obj, keys) {
 
 /**
  * New projects the owner has published, shaped for a target. Case-study
- * additions are what make a project visible (a #/work/<slug> page with the
+ * additions are what make a project visible (a /work/<slug> page with the
  * live README, the shell's `ls projects/`, prev/next); projects.js additions
  * feed the assistant's scripted fallback. The featured deck is never
  * extended automatically — it needs artwork.

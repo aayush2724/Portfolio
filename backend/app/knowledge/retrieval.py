@@ -2,8 +2,8 @@
 search, deterministic ordering, evidence on every fact. These are the only
 functions the visitor assistant's tools call.
 
-Visibility (`public=True`, the default): candidate projects — on GitHub but
-not published on the site — are invisible, and projects whose repository is
+Visibility (`public=True`, the default): candidate projects (on GitHub but
+not published on the site) and archived ones are invisible, and projects whose repository is
 private expose only descriptions and technology names, never README section
 text or permalinks into the private repository. Admin callers pass
 `public=False` for the full view.
@@ -90,7 +90,7 @@ def _summary(project: Project, technologies: list[str]) -> ProjectSummary:
 
 
 def _visible(stmt, public: bool):
-    return stmt.where(Project.status != ProjectStatus.candidate) if public else stmt
+    return stmt.where(Project.status == ProjectStatus.active) if public else stmt
 
 
 async def _technologies(session: AsyncSession, project_ids: list) -> dict:

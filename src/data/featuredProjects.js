@@ -105,36 +105,6 @@ const FEATURED_SOURCE = [
     badge: "Burnout Predictor",
     earthy: "from-[#0d1f2d] to-[#00dbe722]"
   },
-  {
-    id: 9,
-    title: "Job Portal",
-    description: "A job board for browsing roles, managing applications, and connecting candidates with employers.",
-    tags: ["TypeScript", "Next.js", "Prisma"],
-    link: "https://github.com/aayush2724/Job-Portal",
-    image: "/job-portal-cover.svg",
-    badge: "Career Platform",
-    earthy: "from-[#7a6a4a] to-[#4a3a2a]"
-  },
-  {
-    id: 10,
-    title: "Chord Detector",
-    description: "Analyze an audio clip and identify the guitar chords with a machine learning model.",
-    tags: ["Python", "ML", "Audio"],
-    link: "https://github.com/aayush2724/Chord-Detector",
-    image: "/chord-detector-cover.svg",
-    badge: "Guitar × ML",
-    earthy: "from-[#4a5a6a] to-[#2a3a4a]"
-  },
-  {
-    id: 11,
-    title: "Visitor Management",
-    description: "A visitor check-in system with QR passes, biometric verification, and a live dashboard.",
-    tags: ["HTML", "PHP", "MySQL"],
-    link: "https://github.com/aayush2724/CheckMate",
-    image: "/vms-800.jpg",
-    badge: "QR Check-in",
-    earthy: "from-[#0a1a12] to-[#001a0d]"
-  },
 ]
 
 /**

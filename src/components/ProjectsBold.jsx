@@ -4,6 +4,7 @@ import { Wrench } from "lucide-react"
 import ProjectStage from "./ProjectStage"
 import { sceneNumber } from "./SectionHead"
 import CaseStudyModal from "./CaseStudyModal"
+import { navigate } from "../lib/route"
 import { getCaseStudyByName } from "../data/caseStudies"
 import { filterProjectsBySkills } from "../data/featuredProjects"
 
@@ -38,7 +39,7 @@ function readDeckReturn() {
  */
 function openCaseStudy(id) {
   const go = () => {
-    window.location.hash = `#/work/${id}`
+    navigate(`/work/${id}`)
   }
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
   if (!document.startViewTransition || reduced) return go()
@@ -136,7 +137,7 @@ export default function ProjectsBold() {
     setModalLayoutId(`project-card-${project.id}`)
     const caseStudy = getCaseStudyByName(project.title)
     if (caseStudy) {
-      // A project with a case study has its own page (#/work/:id): the full
+      // A project with a case study has its own page (/work/:id): the full
       // README in a reading layout, linkable and shareable. The modal stays
       // for projects without one.
       try {

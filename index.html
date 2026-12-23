@@ -38,12 +38,9 @@
 
     <!--
       Fonts are self-hosted (see src/index.css), so no request leaves this
-      origin for a font. The display face is preloaded in the two weights the
-      first paint needs — the hero name and the wordmark — so the headline
-      renders in Clash Display instead of swapping in after the fallback.
+      origin for a font. Lilita sets the city's title, the first thing painted at /.
     -->
-    <link rel="preload" href="/fonts/ClashDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/ClashDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/lilita.woff2" as="font" type="font/woff2" crossorigin />
 
     <!--
       The stylesheet is linked from the HTML rather than imported in main.jsx:

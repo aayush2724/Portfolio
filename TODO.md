@@ -67,8 +67,8 @@ Tracks the roadmap in `docs/IMPLEMENTATION_PLAN.md`. States: `[ ]` not started �
 ## Follow-ups noted during the audit (not part of the agent itself)
 - [ ] `featuredProjects.js` #1 links to the `auralisAI` fork (D2)
 - [ ] MindFlow described two different ways (D3)
-- [ ] The `CheckMate` repo is the visitor system; the chess "CheckMate" case study/project have no repo and `#/work/checkmate` shows the wrong README — owner to decide (drop or find the repo)
-- [ ] `chatRoom` case study points at a private repo (README never loads)
+- [x] The `CheckMate` repo is the visitor system; the chess "CheckMate" case study/project have no repo and `#/work/checkmate` shows the wrong README — owner to decide (drop or find the repo) (removed from the portfolio 2026-12-23)
+- [x] `chatRoom` case study points at a private repo (README never loads) (removed from the portfolio 2026-12-23)
 - [ ] Vetra and UrjaSetu exist on GitHub but not in the portfolio (Translog is private and excluded)
 - [ ] `sync-data.yml` pushes without rebase (race with any other commit to `main`)
 - [ ] `privacy.html` still unreviewed; must disclose the assistant and LLM provider before M2 ships

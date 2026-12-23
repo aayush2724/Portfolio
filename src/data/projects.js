@@ -37,7 +37,7 @@ const PROJECTS_SOURCE = [
     gh: "https://github.com/aayush2724/DeskGuard",
     demo: "https://deskguard-jade.vercel.app",
     badge: "New",
-    highlight: "PostgreSQL transactions stop double-booking under concurrent requests; availability streams over SSE and Redis TTLs auto-release abandoned seats.",
+    highlight: "PostgreSQL transactions stop double-booking under concurrent requests; availability streams over SSE and a cron sweep releases abandoned seats.",
     updatedAt: "2026-10-02T00:00:00Z",
     updated: "Oct 2, 2026"
   },
@@ -51,28 +51,6 @@ const PROJECTS_SOURCE = [
     highlight: "In-browser Python dry run on Pyodide, a Groq-backed narrator with template fallbacks, 23 offline emulators and 860+ pytest cases.",
     updatedAt: "2026-10-23T00:00:00Z",
     updated: "Oct 23, 2026"
-  },
-  {
-    name: "CheckMate",
-    desc: "Multiplayer chess platform featuring real-time move validation, timed matches, and integrated chat for competitive play.",
-    tags: ["HTML", "JavaScript", "WebSockets", "CSS"],
-    gh: null,
-    demo: null,
-    badge: null,
-    highlight: "Low-latency multiplayer experience using WebSockets with complete FEN-based move validation logic.",
-    updatedAt: "2026-06-03T10:33:09Z",
-    updated: "Jun 3, 2026"
-  },
-  {
-    name: "Disaster Relief System",
-    desc: "Emergency response platform for coordinating resource allocation, victim tracking, and volunteer management during disasters.",
-    tags: ["React", "Node.js", "Leaflet", "MongoDB"],
-    gh: "https://github.com/aayush2724/Disaster-relief-system",
-    demo: null,
-    badge: null,
-    highlight: "Geospatial mapping of incident zones with real-time resource tracking and authority coordination dashboard.",
-    updatedAt: "2026-05-19T04:07:58Z",
-    updated: "May 19, 2026"
   },
   {
     name: "LeadForge",
@@ -119,28 +97,6 @@ const PROJECTS_SOURCE = [
     updated: "Apr 15, 2026"
   },
   {
-    name: "Chord Detector",
-    desc: "ML-powered music analysis tool that identifies guitar chords from audio input using signal processing.",
-    tags: ["Python", "Machine Learning", "Audio Processing", "NumPy"],
-    gh: "https://github.com/aayush2724/Chord-Detector",
-    demo: null,
-    badge: null,
-    highlight: "Real-time chord recognition with 85%+ accuracy using custom-trained neural networks.",
-    updatedAt: "2026-05-05T01:47:49Z",
-    updated: "May 5, 2026"
-  },
-  {
-    name: "Visitor Management System",
-    desc: "Secure check-in system for tracking and managing building visitors with QR code generation.",
-    tags: ["HTML", "PHP", "MySQL", "QR Codes"],
-    gh: "https://github.com/aayush2724/CheckMate",
-    demo: null,
-    badge: null,
-    highlight: "Automated visitor logs with SMS notifications and administrative dashboard.",
-    updatedAt: "2026-06-02T07:36:34Z",
-    updated: "Jun 2, 2026"
-  },
-  {
     name: "MedVerify",
     desc: "Healthcare verification platform for authenticating medical credentials and prescriptions.",
     tags: ["JavaScript", "React", "Node.js", "Blockchain"],
@@ -151,17 +107,6 @@ const PROJECTS_SOURCE = [
     updatedAt: "2026-06-01T17:06:42Z",
     updated: "Jun 1, 2026"
   },
-  {
-    name: "Job Portal",
-    desc: "Full-stack job board with application tracking, resume parsing, and employer-candidate matching.",
-    tags: ["TypeScript", "Next.js", "Prisma", "PostgreSQL"],
-    gh: "https://github.com/aayush2724/Job-Portal",
-    demo: null,
-    badge: null,
-    highlight: "Smart job recommendations using collaborative filtering and skill-based matching algorithms.",
-    updatedAt: "2026-04-29T02:43:45Z",
-    updated: "Apr 29, 2026"
-  }
 ];
 
 // Published overrides and owner-published additions (see src/data/published.js).

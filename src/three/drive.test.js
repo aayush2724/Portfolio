@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { arrival, canMove, drive, nearby, score, stars, destinations, trees, maxXP, worldBounds, lots, skyline, blocked } from "./drive"
+import { arrival, canMove, drive, nearby, score, stars, destinations, trees, maxXP, worldBounds, lots, skyline, blocked, umbrellas, start } from "./drive"
 
 it("blocks skyline buildings for both movement and the chase camera", () => {
   for (const building of skyline) {
@@ -107,4 +107,21 @@ it("does not let a stale sea frame pull a dismounted walker back into the water"
   expect(walker).toEqual(dock)
   for (let i = 0; i < 120; i++) drive(walker, new Set(["w"]), 1 / 60, true)
   expect(walker.z).toBeLessThan(dock.z - 5)
+})
+
+it("keeps umbrellas on the sand and solid", () => {
+  for (const u of umbrellas) {
+    expect(u.z).toBeGreaterThan(worldBounds.shore + 2)
+    expect(u.z).toBeLessThan(worldBounds.front - 2)
+    expect(canMove(u.x, u.z, 0.36)).toBe(false)
+  }
+})
+
+it("starts the player on open road, clear of every traffic lane", () => {
+  const { x, z } = start()
+  expect(canMove(x, z, 1.6)).toBe(true)
+  expect(nearby({ x, z })).toBeUndefined()
+  // Lanes run along x, 2 units either side of every 32-unit street.
+  const toStreet = Math.abs(z - 32 * Math.round(z / 32))
+  expect(toStreet).toBeGreaterThan(2 + 0.85 + 1.6)
 })

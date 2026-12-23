@@ -148,7 +148,7 @@
   font-size: 14px;
   gap: 26px;
 }
-kbd {
+.island kbd {
   display: inline-block;
   background: var(--paper);
   color: var(--ink);
@@ -549,12 +549,6 @@ kbd {
     position: relative;
     z-index: 1;
   }
-  .island .hud a {
-    position: absolute;
-    right: 0;
-    top: 53px;
-    font-size: 12px;
-  }
 }
 .island .radar {
   display: block;
@@ -701,7 +695,36 @@ kbd {
 }
 .island .world-badges section { border-bottom: 1px solid #b8794660; padding: 8px 0; }
 .island dialog button:disabled { opacity: 0.5; cursor: default; }
-.island .hud { flex-wrap: wrap; }
+.island .hud { flex-wrap: wrap; justify-content: flex-end; }
+/* Small screens keep one row of controls; the pause menu holds the rest. */
+@media (max-width: 980px) {
+  .island .hud a { display: none; }
+}
+@media (max-width: 600px) {
+  .hud .hud-name,
+  .island .hud .hud-extra { display: none; }
+  /* Room for the selected driver's outline at the screen edge. */
+  .island .roster { padding-inline: 8px; }
+}
+/* Where the driver form scrolls, the way in stays in view. */
+@media (max-aspect-ratio: 1/1), (max-height: 720px) {
+  .garage .go {
+    position: sticky;
+    bottom: 10px;
+    z-index: 1;
+  }
+}
+/* Short screens: the driver form is taller than the viewport, so it scrolls. */
+@media (min-aspect-ratio: 1/1) and (max-height: 720px) {
+  .garage .splash {
+    top: 0;
+    transform: none;
+    max-height: 100%;
+    padding: 12px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
 
 .island .marina-boarding {
   display: flex;

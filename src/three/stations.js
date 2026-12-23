@@ -44,6 +44,7 @@ export const SCENE_LABELS = {
   approach: "The approach",
   stats: "Coding stats",
   journey: "Journey",
+  play: "Mini game",
   achievements: "Achievements",
   now: "Now",
   life: "Beyond code",

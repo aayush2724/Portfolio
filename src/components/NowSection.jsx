@@ -15,22 +15,6 @@ const CARD_STYLE = { borderColor: "var(--line)", background: "var(--journal-pape
 export const SITE = "https://aayush-2724.vercel.app/"
 export const MD_CTX = { base: SITE, headingShift: 0 }
 
-/** Hash-route link that works whether or not a smooth-scroll library owns anchor clicks. */
-export function RouteLink({ to, className, children }) {
-  return (
-    <a
-      href={to}
-      className={className}
-      onClick={(e) => {
-        e.preventDefault()
-        window.location.hash = to
-      }}
-    >
-      {children}
-    </a>
-  )
-}
-
 function NowCard({ title, children }) {
   return (
     <div className="h-full rounded-3xl border p-6 transition-colors duration-300 hover:border-[var(--accent)]" style={CARD_STYLE}>
@@ -76,17 +60,17 @@ export default function NowSection() {
                 <h3 className="font-display text-2xl uppercase" style={{ color: "var(--fg)" }}>
                   Recent writing
                 </h3>
-                <RouteLink
-                  to="#/blog"
+                <a
+                  href="/blog"
                   className="font-mono text-xs uppercase tracking-widest transition-colors hover:text-[var(--accent)]"
                 >
                   <span style={{ color: "var(--muted)" }}>all posts →</span>
-                </RouteLink>
+                </a>
               </div>
               <ol className="divide-y divide-[var(--line)]">
                 {latest.map((p) => (
                   <li key={p.slug}>
-                    <RouteLink to={`#/blog/${p.slug}`} className="group flex flex-col gap-1 py-4 md:flex-row md:items-baseline md:gap-6">
+                    <a href={`/blog/${p.slug}`} className="group flex flex-col gap-1 py-4 md:flex-row md:items-baseline md:gap-6">
                       <span className="flex-shrink-0 font-mono text-xs md:w-28" style={{ color: "var(--muted)" }}>
                         {formatDate(p.date)}
                       </span>
@@ -101,7 +85,7 @@ export default function NowSection() {
                       <span className="font-mono text-xs" style={{ color: "var(--muted)" }}>
                         {p.minutes} min
                       </span>
-                    </RouteLink>
+                    </a>
                   </li>
                 ))}
               </ol>

@@ -24,6 +24,7 @@ import {
   drivers,
   score,
   canMove,
+  start,
   arrival,
   lots,
   destinations,
@@ -48,7 +49,8 @@ import ErrorBoundary from "./ErrorBoundary"
 import "./island.css"
 
 const controls = { ArrowLeft: "a", ArrowUp: "w", ArrowRight: "d", ArrowDown: "s" }
-const start = () => ({ x: 17.7, z: 3, speed: 0, angle: 0 })
+// Side lots beyond the last post only offer a stamp, so they are not counted.
+const placesWithContent = destinations.filter((s) => s.question || s.project || POSTS[s.index]).length
 const NAME_IDEAS = ["Turbo", "Pixel", "Byte", "Comet", "Nitro", "Glitch"]
 const nameKey = "aayush-island-name"
 function loadName() {
@@ -71,7 +73,7 @@ function Discovery({ stop, found, award }) {
           <h3>{project.name}</h3>
           <p>{project.tagline}</p>
           <p>{project.approach.description}</p>
-          <a href={"#/work/" + project.id} target="_blank" rel="noreferrer">
+          <a href={"/work/" + project.id} target="_blank" rel="noreferrer">
             Read case study ↗
           </a>
         </>
@@ -81,7 +83,7 @@ function Discovery({ stop, found, award }) {
           <article>{renderMarkdown(post.body, MD_CTX)}</article>
         </>
       ) : (
-        <a href="#/blog">Browse the journal ↗</a>
+        <a href="/blog">Browse the journal ↗</a>
       )}
     </>
   )
@@ -127,7 +129,7 @@ function Details({ name, beep }) {
         <p>{p.problem?.description || p.tagline}</p>
         <b>How it works</b>
         <p>{p.approach?.description || p.tags.join(" · ")}</p>
-        <a target="_blank" rel="noreferrer" href={"#/work/" + p.id}>
+        <a target="_blank" rel="noreferrer" href={"/work/" + p.id}>
           Full case study ↗
         </a>
       </details>
@@ -298,7 +300,7 @@ export default function Island({ visit, saveVisit }) {
   function play(sfx) {
     if (!sound || !window.AudioContext) return
     const ctx = (audio.current ??= new AudioContext())
-    if (ctx.state === "suspended") ctx.resume()
+    if (ctx.state === "suspended") ctx.resume().catch(() => {}) // rejects if the city closes first
     sfx(ctx)
   }
   const beep = (hz) => play((ctx) => tone(ctx, hz))
@@ -315,7 +317,7 @@ export default function Island({ visit, saveVisit }) {
   useEffect(() => {
     if (!live || !window.AudioContext) return
     const ctx = (audio.current ??= new AudioContext())
-    if (ctx.state === "suspended") ctx.resume()
+    if (ctx.state === "suspended") ctx.resume().catch(() => {}) // rejects if the city closes first
     const motor = parked ? null : engine(ctx)
     let frame, last = performance.now(), step = 0, skid = 0
     const loop = (now) => {
@@ -404,7 +406,7 @@ export default function Island({ visit, saveVisit }) {
   useEffect(() => {
     if (panel) {
       keys.current.clear()
-      dialog.current.showModal()
+      if (!dialog.current.open) dialog.current.showModal()
     } else dialog.current.close()
   }, [panel])
   useEffect(() => {
@@ -542,9 +544,10 @@ export default function Island({ visit, saveVisit }) {
             className="go"
             onClick={() => {
               beep(392)
+              setGarage(false)
+              if (playing) return // only the driver changed: keep your place
               setVessel(null)
               setPlaying(true)
-              setGarage(false)
               setParked(null)
               car.current = start()
               setNear(null)
@@ -563,7 +566,7 @@ export default function Island({ visit, saveVisit }) {
             Aayush <span>Kumar</span>
           </h1>
           <h2>Backend & AI Engineer</h2>
-          <p>Drive from the city to the shore. Discover my work, stories and skills at 30 locations.</p>
+          <p>Drive from the city to the shore. Discover my work, stories and skills at {placesWithContent} locations.</p>
           <button
             className="go"
             onClick={() => {
@@ -585,7 +588,7 @@ export default function Island({ visit, saveVisit }) {
           <div className="hud">
             <strong aria-live="polite">
               <Star size={18} fill="#ffbb20" />
-              {you.name} · {starCount}/{stars.length} · {xp} XP
+              <span className="hud-name">{you.name} ·</span> {starCount}/{stars.length} · {xp} XP
             </strong>
             {textLink}
             <button onClick={changeMode}>{vessel ? "Dock & walk" : parked ? "Car" : "Walk"}</button>
@@ -595,8 +598,8 @@ export default function Island({ visit, saveVisit }) {
             <button aria-label="City map" onClick={() => setPanel("City map")}>
               <Map size={19} aria-label="Map" />
             </button>
-            <button aria-label="Achievements" onClick={() => setPanel("Achievements")}>🏆</button>
-            <button onClick={() => setPanel("Leaderboard")}>Top XP</button>
+            <button className="hud-extra" aria-label="Achievements" onClick={() => setPanel("Achievements")}>🏆</button>
+            <button className="hud-extra" onClick={() => setPanel("Leaderboard")}>Top XP</button>
             <button aria-label="Pause" onClick={() => setPanel("Paused")}>
               <Menu />
             </button>
@@ -713,13 +716,13 @@ export default function Island({ visit, saveVisit }) {
         ) : panel === "Paused" ? (
           <>
             <button onClick={() => setPanel("")}>Resume</button>
+            <button onClick={() => setPanel("Achievements")}>Achievements</button>
+            <button onClick={() => setPanel("Leaderboard")}>Top XP</button>
             {toggle}
             <button
               onClick={() => {
                 setPanel("")
                 turntable.current = 0
-                setVessel(null)
-                car.current = start()
                 setGarage(true)
               }}
             >

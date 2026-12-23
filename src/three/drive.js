@@ -220,12 +220,16 @@ export const trees = lots.flatMap(({ x, z, i }) =>
     [10, -6],
   ].map(([a, b], j) => ({ x: x + a, z: z + b, palm: z > 32, seed: i * 4 + j })),
 )
+// Beach umbrellas with their two loungers; the renderer and movement checks share them.
+export const umbrellas = Array.from({ length: 21 }, (_, i) => ({ x: i * 9 - 90, z: worldBounds.front - 7 + Math.sin(i * 2) }))
 for (let x = -128; x <= 128; x += 8) trees.push({ x, z: 136 + Math.sin(x) * 1.6, palm: true, seed: x + 130 })
 export function blocked(x, z, margin = 0) {
   return (Math.abs(x - 48) < 5 + margin && Math.abs(z - 112) < 4 + margin) || skyline.some((building) => overlaps(x, z, Math.max(margin, 0.01), building)) || lots.some(
     (l) => l.kind !== "Pond" && Math.abs(x - l.x) < l.width + margin && Math.abs(z - l.z) < 5 + margin,
   )
 }
+// Mid-block on a side street: the traffic lanes all run along the cross streets.
+export const start = () => ({ x: 32, z: 11, speed: 0, angle: 0 })
 export function arrival(stop) {
   if (stop === harbor) return { x: harbor.x, z: 128, angle: 0, speed: 0 }
   return { x: stop.x + 1.7, z: stop.z + 10.5, angle: 0, speed: 0 }
@@ -265,6 +269,7 @@ export function canMove(x, z, radius = 1) {
       overlaps(x, z, radius, { x: l.x + side * 5, z: l.z + 9.46, width: 1.7, depth: 0.5 }),
     )) &&
     !lots.some((l) => l.kind === "Pond" && Math.hypot((x - l.x) / 9, (z - l.z) / 7) < 1 + radius / 8) &&
+    !umbrellas.some((u) => overlaps(x, z, radius, { x: u.x, z: u.z + 0.7, width: 1.6, depth: 1.6 })) &&
     !trees.some((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < (radius + 0.26) ** 2)
   )
 }

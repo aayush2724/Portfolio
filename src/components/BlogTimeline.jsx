@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { formatDate } from "../data/content"
-import { RouteLink } from "./NowSection"
 
 const monthDay = (date) => formatDate(date).split(" ").slice(0, 2).join(" ")
 
@@ -34,12 +33,12 @@ export default function BlogTimeline({ posts }) {
             <h3 className="mt-2 font-display text-xl text-[var(--fg)]">{active.milestone}</h3>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{active.summary}</p>
           </div>
-          <RouteLink
-            to={`#/blog/${active.slug}`}
+          <a
+            href={`/blog/${active.slug}`}
             className="inline-block text-sm font-semibold text-[var(--accent)] underline underline-offset-4"
           >
             Read this entry <span aria-hidden="true">→</span>
-          </RouteLink>
+          </a>
         </div>
         <div className="blog-timeline-model" aria-hidden="true">
           <div className="blog-timeline-stack">

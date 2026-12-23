@@ -12,7 +12,7 @@ import {
   DoubleSide,
   BackSide,
 } from "three"
-import { lots, trees, worldBounds, overlaps, skyline } from "./drive"
+import { lots, trees, umbrellas, worldBounds, overlaps, skyline } from "./drive"
 
 // Batch repeated scenery by geometry. A window or branch costs no extra draw call.
 function buildCity(root) {
@@ -217,13 +217,11 @@ function buildCity(root) {
         )
       }
   }
-  for (let i = 0; i < 21; i++) {
-    const x = i * 9 - 90,
-      z = 78 + 2 * Math.sin(i * 2)
+  umbrellas.forEach(({ x, z }, i) => {
     pole(x, 1.31, z, 0.08, 2.6, 0.08, wood)
     add("roof", x, 2.6, z, 4, 1.2, 4, ["#e76849", "#fbb338", "#4ca0ad", pale][i % 4])
     for (const j of [-1, 1]) box(x + 1.12 * j, 0.33, z + 1, 1, 0.21, 2.65, pale, -0.12, 0.23)
-  }
+  })
   for (let i = 0; i < 58; i++) {
     const x = i * 6 - 170,
       h = 9 + random(i) * 40

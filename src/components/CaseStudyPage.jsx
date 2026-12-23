@@ -6,14 +6,14 @@ import { caseStudies, getCaseStudyById } from "../data/caseStudies"
 import { FEATURED_PROJECTS } from "../data/featuredProjects"
 import { slugForCaseStudyId, slugForFeaturedId } from "../data/projectSlugs"
 import portfolioData from "../data/portfolioData.json"
+import { HOME_META, workMeta } from "../data/pages"
+import { usePageMeta } from "../lib/pageMeta"
 import { openAssistant } from "../lib/assistantEvents"
 import { EASE, DUR } from "../context/ease"
 import SoundToggle from "./SoundToggle"
 
-const HOME_TITLE = "Aayush Kumar — Backend & AI Engineer & CS Student"
-
 /**
- * Standalone case-study page, served at #/work/:id.
+ * Standalone case-study page, served at /work/:id.
  *
  * The body is still the repository's own README — the one description the
  * owner maintains, and the reason hand-written problem/outcome sections were
@@ -22,9 +22,6 @@ const HOME_TITLE = "Aayush Kumar — Backend & AI Engineer & CS Student"
  * the repo's language and last-updated date from the GitHub sync, collaborator
  * credit where a teammate is named), a contents list built from the README's
  * own sections, and a way on to the next project.
- *
- * Hash routes share one document, so the title and description are swapped
- * per study here and restored on the way out.
  */
 
 const monthYear = (iso) => {
@@ -141,23 +138,7 @@ export default function CaseStudyPage({ id, onBack }) {
   const [headings, setHeadings] = useState([])
   useCoverTint(caseStudy?.cover)
 
-  useEffect(() => {
-    const desc = document.querySelector('meta[name="description"]')
-    const originalDesc = desc?.getAttribute("content")
-    if (caseStudy) {
-      document.title = `${caseStudy.name} — Aayush Kumar`
-      desc?.setAttribute(
-        "content",
-        `${caseStudy.name} — ${caseStudy.tagline}. A project by Aayush Kumar.`
-      )
-    } else {
-      document.title = "Case study not found — Aayush Kumar"
-    }
-    return () => {
-      document.title = HOME_TITLE
-      if (desc && originalDesc != null) desc.setAttribute("content", originalDesc)
-    }
-  }, [caseStudy])
+  usePageMeta(caseStudy ? workMeta(caseStudy) : { ...HOME_META, title: "Case study not found — Aayush Kumar" })
 
   // Before paint: a view-transition into this page captures it at the top.
   // Focus moves to the page itself so keyboard and screen-reader users start
@@ -188,7 +169,7 @@ export default function CaseStudyPage({ id, onBack }) {
           {caseStudies.map((cs) => (
             <a
               key={cs.id}
-              href={`#/work/${cs.id}`}
+              href={`/work/${cs.id}`}
               className="rounded-full border border-[var(--line)] px-4 py-1.5 font-mono text-xs text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               {cs.id}
@@ -408,7 +389,7 @@ function NextUp({ idx }) {
   return (
     <nav aria-label="More case studies" className="mt-24 grid grid-cols-1 gap-6 border-t pt-10 sm:grid-cols-2" style={{ borderColor: "var(--line)" }}>
       {items.map(({ cs, label }, i) => (
-        <a key={label} href={`#/work/${cs.id}`} className={`group flex min-w-0 items-center gap-5 ${i ? "sm:flex-row-reverse sm:text-right" : ""}`}>
+        <a key={label} href={`/work/${cs.id}`} className={`group flex min-w-0 items-center gap-5 ${i ? "sm:flex-row-reverse sm:text-right" : ""}`}>
           <div className="w-28 shrink-0 overflow-hidden rounded-lg border md:w-40" style={{ borderColor: "var(--line)" }}>
             <Cover key={cs.id} src={cs.cover} name={cs.name} alt="" className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           </div>

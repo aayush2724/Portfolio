@@ -16,6 +16,7 @@ const menuLinks = [
   { label: "Approach", href: "#approach" },
   { label: "Stats", href: "#stats" },
   { label: "Journey", href: "#journey" },
+  { label: "Mini game", href: "#play" },
   { label: "Now", href: "#now" },
   { label: "Beyond code", href: "#life" },
   { label: "Achievements", href: "#achievements" },

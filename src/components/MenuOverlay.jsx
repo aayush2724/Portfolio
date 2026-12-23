@@ -91,7 +91,7 @@ export default function MenuOverlay({ open, onClose, links, activeSection }) {
           {/* Twelve scenes: one column on phones, a two-column spread from
               md (filled top-to-bottom), type sized off the viewport height so
               the whole contents fits a 768px-tall laptop without scrolling. */}
-          <nav className="flex-1 shrink-0 flex flex-col justify-center px-6 md:px-16 md:grid md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(6,auto)] md:content-center md:gap-x-16">
+          <nav className="flex-1 shrink-0 flex flex-col justify-center px-6 md:px-16 md:grid md:grid-flow-col md:grid-cols-2 md:grid-rows-[repeat(7,auto)] md:content-center md:gap-x-16">
             {links.map((l, i) => (
               <div key={l.label} className="overflow-hidden">
                 <motion.a

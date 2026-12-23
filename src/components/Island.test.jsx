@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, afterEach, expect, it, vi } from "vitest"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import Island from "./Island"
 
 vi.mock("@react-three/fiber", () => ({ Canvas: ({ children }) => <div>{children}</div> }))
@@ -16,7 +16,11 @@ vi.mock("../three/DriveWorld", () => ({ default: ({ board, vessel, driver, car, 
 
 beforeEach(() => {
   localStorage.clear()
-  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", "") }
+  HTMLDialogElement.prototype.showModal = function () {
+    // Browsers without the newer no-op behaviour throw here.
+    if (this.open) throw new DOMException("already open", "InvalidStateError")
+    this.setAttribute("open", "")
+  }
   HTMLDialogElement.prototype.close = function () { this.removeAttribute("open") }
 })
 afterEach(cleanup)
@@ -121,4 +125,29 @@ it("reboards from the on-foot marina button without keyboard input or moving the
   fireEvent.click(screen.getByRole("button", { name: "Car", exact: true }))
   expect(Number(screen.getByTestId("x").textContent)).toBe(parked.x)
   expect(Number(screen.getByTestId("position").textContent)).toBe(parked.z)
+})
+
+it("opens achievements and scores straight from the pause menu", () => {
+  render(<Island visit={{ playing: true, sound: false, car: { x: 32, z: 11, speed: 0, angle: 0 } }} saveVisit={() => {}} />)
+  for (const [button, panel] of [["Achievements", "Achievements"], ["Top XP", "Leaderboard"]]) {
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }))
+    const menu = within(screen.getByRole("dialog", { name: "Paused" }))
+    fireEvent.click(menu.getByRole("button", { name: button }))
+    expect(screen.getByRole("dialog", { name: panel })).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Close" }))
+  }
+})
+
+it("keeps your place when you change driver or back out of it", () => {
+  render(<Island visit={{ playing: true, sound: false, car: { x: 60, z: 33, speed: 0, angle: 0 } }} saveVisit={() => {}} />)
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }))
+  fireEvent.click(screen.getByRole("button", { name: "Change driver" }))
+  fireEvent.click(screen.getByRole("button", { name: "Back" }))
+  expect(screen.getByTestId("x").textContent).toBe("60")
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }))
+  fireEvent.click(screen.getByRole("button", { name: "Change driver" }))
+  fireEvent.click(screen.getByRole("button", { name: "Nova" }))
+  fireEvent.click(screen.getByRole("button", { name: "Enter world →" }))
+  expect(screen.getByTestId("look").textContent).toContain("Nova")
+  expect(screen.getByTestId("x").textContent).toBe("60")
 })

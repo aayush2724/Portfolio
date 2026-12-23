@@ -11,7 +11,7 @@ import { STATIONS, DEFAULT_STATION } from "../three/stations"
  *   04 ── ~/about.md ──────────────────────────── NIE Mysore · India
  *   TITLE IN CAPS with a *serif* accent                    aside copy
  *
- * The number is the section's scene number (the HUD's "Scene 04 / 12"), the
+ * The number is the section's scene number (the HUD's "Scene 04 / 13"), the
  * path keeps the shell's voice without a pill, and the rule draws itself in
  * once on reveal. Meta hides on phones unless it carries real information
  * (`metaOnPhones`, e.g. Now's last-updated date). Signature sections (Projects, The stack, The approach,
@@ -19,8 +19,8 @@ import { STATIONS, DEFAULT_STATION } from "../three/stations"
  * own kind of template.
  */
 
-/** Page order of the home sections — matches App.jsx and the HUD's count. */
-const ORDER = ["hero", "hq", "projects", "about", "skills", "approach", "stats", "journey", "now", "life", "achievements", "contact"]
+/** Page order of the home sections — matches TextPortfolio.jsx and the HUD's count. */
+const ORDER = ["hero", "hq", "projects", "about", "skills", "approach", "stats", "journey", "play", "now", "life", "achievements", "contact"]
 export const SECTION_ORDER = ORDER
 
 export function sceneNumber(id) {

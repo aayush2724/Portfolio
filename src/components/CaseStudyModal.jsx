@@ -108,7 +108,7 @@ export default function CaseStudyModal({ caseStudy, isOpen, onClose, layoutId: _
                       ids with no /work route — only real ids get a permalink. */}
                   {typeof caseStudy.id === "string" ? (
                     <a
-                      href={`#/work/${caseStudy.id}`}
+                      href={`/work/${caseStudy.id}`}
                       onClick={onClose}
                       className="font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
                     >

@@ -6,6 +6,8 @@ import { openAssistant, closeAssistant, ASSISTANT_STATE_EVENT } from "../lib/ass
 import { EASE, DUR } from "../context/ease"
 import SoundToggle from "./SoundToggle"
 
+const SHORTCUT = /Mac|iP(hone|ad|od)/.test(navigator.platform) ? "⌘K" : "Ctrl K"
+
 /**
  * The desktop dock: one quiet bar at the foot of the screen instead of three
  * floating pills (the shell hint, the scene HUD, the assistant launcher).
@@ -93,7 +95,7 @@ export default function Dock({ onShell, scenes = false }) {
           <span style={{ color: "var(--accent)" }}>➜</span>
           shell
           <kbd className="rounded border px-1.5 py-0.5 normal-case tracking-normal" style={{ borderColor: "var(--line)" }}>
-            ⌘K
+            {SHORTCUT}
           </kbd>
         </button>
 

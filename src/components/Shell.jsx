@@ -3,6 +3,7 @@ import { LEETCODE_SOLVED, REPO_COUNT, HACKATHONS } from "../data/stats"
 import { motion, AnimatePresence } from "framer-motion"
 import { caseStudies } from "../data/caseStudies"
 import portfolioData from "../data/portfolioData.json"
+import { navigate } from "../lib/route"
 import { EASE, DUR } from "../context/ease"
 import useFocusTrap from "../context/useFocusTrap"
 import { openAssistant } from "../lib/assistantEvents"
@@ -38,7 +39,7 @@ const SOCIALS = {
 function scrollToSection(id) {
   const el = document.getElementById(id)
   if (el) el.scrollIntoView({ behavior: "smooth" })
-  return !!el
+  else navigate(`/#${id}`) // a case study or post is open
 }
 
 function findSection(arg) {
@@ -69,7 +70,7 @@ function makeCommands({ close }) {
     const cs = findCaseStudy(arg)
     if (cs) {
       close()
-      window.location.hash = `#/work/${cs.id}`
+      navigate(`/work/${cs.id}`)
       return null
     }
     return [
@@ -113,7 +114,7 @@ function makeCommands({ close }) {
       const cs = findCaseStudy(arg)
       if (cs) {
         close()
-        window.location.hash = `#/work/${cs.id}`
+        navigate(`/work/${cs.id}`)
         return null
       }
       return [`open: no case study named "${arg}"`, "→ " + projectList()]
@@ -133,7 +134,7 @@ function makeCommands({ close }) {
     },
     blog: () => {
       close()
-      window.location.hash = "#/blog"
+      navigate("/blog")
       return null
     },
     ask: (arg) => {

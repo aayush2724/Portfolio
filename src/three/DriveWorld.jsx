@@ -305,8 +305,8 @@ export default function DriveWorld({
       camera.updateProjectionMatrix()
     }
     if (!playing) {
-      camera.position.set(29 + (reduced ? 0 : Math.sin(t * 0.09) * 9), 24, 108)
-      camera.lookAt(73, 5, 45)
+      camera.position.set(38 + (reduced ? 0 : Math.sin(t * 0.09) * 6), 13, 88)
+      camera.lookAt(70, 9, 44)
     } else if (near && near !== harbor) {
       camera.position.set(near.x + 3.4, 4.1, near.z + 18.3)
       camera.lookAt(near.x + 0.55, 1.8, near.z + 7)
