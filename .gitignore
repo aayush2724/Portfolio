@@ -19,3 +19,8 @@ __pycache__/
 .ruff_cache/
 backend/.env
 config.bat
+
+# Local Neon tooling for Claude Code
+.mcp.json
+.claude/skills/
+skills-lock.json
