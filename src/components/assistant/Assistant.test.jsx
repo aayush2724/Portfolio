@@ -179,9 +179,24 @@ describe("cold start and offline context", () => {
     render(<Assistant probeDelays={[30, 30, 30]} probeTimeoutMs={200} />)
     await openPanel()
     expect(await screen.findByText(/waking the assistant up/)).toBeTruthy()
-    expect(screen.getByRole("button", { name: "How does Auralis work?" }).disabled).toBe(true)
+    expect(screen.getByRole("button", { name: "How does Auralis work?" }).disabled).toBe(false)
     expect(await screen.findByText(/live · grounded/)).toBeTruthy()
     expect(calls).toBe(3)
+  })
+
+  it("answers from the scripted guide while the API is still waking, and keeps waiting for it", async () => {
+    vi.stubEnv("VITE_API_URL", "https://api.test")
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })))
+    const Assistant = await loadAssistant()
+    render(<Assistant probeDelays={[60000]} probeTimeoutMs={200} />)
+    await openPanel()
+    await screen.findByText(/waking the assistant up/)
+    const box = screen.getByRole("textbox", { name: /ask the portfolio assistant/i })
+    await userEvent.type(box, "tell me about deskguard{Enter}")
+    expect(await screen.findByText("DeskGuard", {}, { timeout: 3000 })).toBeTruthy()
+    expect(screen.getByText(/waking the assistant up/)).toBeTruthy()
+    await userEvent.type(box, "tell me about beatzy{Enter}") // not locked again after the first answer
+    expect(await screen.findByText("Beatzy", {}, { timeout: 3000 })).toBeTruthy()
   })
 
   it("falls back to the scripted guide only after the retries run out", async () => {

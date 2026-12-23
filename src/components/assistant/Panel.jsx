@@ -37,7 +37,7 @@ export default function Panel({ open, onClose, messages, busy, waking, mode, gre
   if (!open) return null
 
   // While the first probe runs (or the API wakes) questions wait; typing still works.
-  const connecting = mode === "unknown"
+  const connecting = mode === "unknown" && !waking
   const submit = () => {
     const text = input.trim()
     if (!text || busy || connecting) return

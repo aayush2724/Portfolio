@@ -21,7 +21,8 @@ export const SUGGESTED_PROMPTS = [
 const WAKE_HINT_MS = 4000
 
 // A sleeping Render free instance takes 30–60 s to answer. The first-open probe
-// keeps trying for about a minute (showing "waking up") before falling back.
+// keeps trying for up to two minutes; once "waking up" shows, questions are
+// answered from the scripted guide instead of making the visitor wait.
 const PROBE_DELAYS_MS = [1500, 3000, 5000, 8000, 10000, 10000, 10000, 10000]
 const PROBE_TIMEOUT_MS = 8000
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -52,11 +53,11 @@ function reducer(state, action) {
     case "sources":
       return patch(state, action.id, (m) => ({ ...m, sources: action.sources }))
     case "done":
-      return { ...patch(state, action.id, (m) => ({ ...m, status: "done", messageId: action.messageId ?? m.messageId, offline: action.offline ?? m.offline })), busy: false, waking: false }
+      return { ...patch(state, action.id, (m) => ({ ...m, status: "done", messageId: action.messageId ?? m.messageId, offline: action.offline ?? m.offline })), busy: false, waking: state.mode === "unknown" && state.waking }
     case "error":
       return { ...patch(state, action.id, (m) => ({ ...m, status: "error", text: action.text ?? m.text, errorCode: action.code })), busy: false, waking: false }
     case "reset":
-      return { ...state, messages: [], busy: false, waking: false }
+      return { ...state, messages: [], busy: false, waking: state.mode === "unknown" && state.waking }
     default:
       return state
   }
@@ -146,14 +147,14 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
   const send = useCallback(
     async (text) => {
       const trimmed = text.trim()
-      if (!trimmed || stateRef.current.busy || stateRef.current.mode === "unknown") return
+      if (!trimmed || stateRef.current.busy || (stateRef.current.mode === "unknown" && !stateRef.current.waking)) return
       const userId = nextId()
       const replyId = nextId()
       dispatch({ type: "user", id: userId, text: trimmed })
       const current = stateRef.current
       if (current.mode !== "live") {
         dispatch({ type: "assistant_start", id: replyId, offline: true })
-        scriptedReply(replyId, trimmed, "", projectSlug)
+        scriptedReply(replyId, trimmed, current.mode === "unknown" ? "The live assistant is still waking up, so here is the scripted guide's answer:\n\n" : "", projectSlug)
         return
       }
       dispatch({ type: "assistant_start", id: replyId })
