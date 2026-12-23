@@ -55,9 +55,9 @@ Three files describe overlapping project sets and have drifted:
 
 ### 4. Build, deploy, CI
 
-- **Vercel** project `portfolio` (team `aayush2724s-projects`), Git integration on `main`, Vite preset, root `.`, Node 24. Production: https://aayush-2724.vercel.app. `vercel.json`: `cleanUrls`, long-cache headers for `/assets` and `/fonts`, and a **strict CSP**: `default-src 'self'; script-src 'self' https://va.vercel-scripts.com; style-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://github-contributions-api.jogruber.de https://ws.audioscrobbler.com; frame-src 'none'; …`. `vite preview` mirrors these headers.
+- **Vercel** project `portfolio` (team `aayush2724s-projects`), Git integration on `main`, Vite preset, root `.`, Node 24. Production: https://aayush-2724.vercel.app. `vercel.json`: `cleanUrls`, long-cache headers for `/assets` and `/fonts`, and a **strict CSP**: `default-src 'self'; script-src 'self' https://va.vercel-scripts.com; style-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://github-contributions-api.jogruber.de https://api.listenbrainz.org; frame-src 'none'; …`. `vite preview` mirrors these headers.
 - **GitHub Actions** `.github/workflows/sync-data.yml`: twice daily + on push to `main`, runs `.github/scripts/fetch-data.mjs`, commits `portfolioData.json` with `[skip ci]`. It pushes **without rebasing**, so a commit landing on `main` during a run (e.g., a merged agent PR) makes that push fail (`IMPLEMENTATION_PLAN.md` M1 adds `git pull --rebase`).
-- Env today: `VITE_LASTFM_USER`, `VITE_LASTFM_API_KEY` (Vite-inlined; Last.fm key is read-only by design).
+- Env today: `VITE_API_URL` (Vite-inlined).
 - No backend, no `api/` directory, no serverless functions.
 
 ### 5. Security posture already in place

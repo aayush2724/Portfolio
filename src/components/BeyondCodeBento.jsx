@@ -41,7 +41,7 @@ function Vinyl() {
   )
 }
 
-/** What the card shows until Last.fm is configured or has a first scrobble. */
+/** What the card shows until ListenBrainz has a first listen. */
 const FALLBACK_TRACK = {
   title: "Stairway to Heaven",
   artist: "Led Zeppelin",
@@ -70,13 +70,13 @@ function Equaliser({ live, lowPower }) {
 }
 
 /**
- * Live now-playing from Last.fm (see data/nowPlaying.js for the plumbing).
+ * Live now-playing from ListenBrainz (see data/nowPlaying.js for the plumbing).
  * Polling runs only while the card is near the viewport.
  */
 function NowPlayingCard({ lowPower }) {
   const ref = useRef(null)
   const inView = useInView(ref, { margin: "200px 0px" })
-  const { track, configured } = useNowPlaying({ active: inView })
+  const { track } = useNowPlaying({ active: inView })
   const [artBroken, setArtBroken] = useState(false)
 
   const shown = track || FALLBACK_TRACK
@@ -139,12 +139,12 @@ function NowPlayingCard({ lowPower }) {
             {shown.artist}
             {shown.album ? ` • ${shown.album}` : ""}
           </p>
-          {/* Attribution only once something really came from Last.fm, not for the fallback */}
-          {configured && track && (
+          {/* Attribution only once something really came from ListenBrainz, not for the fallback */}
+          {track && (
             <p className="mt-2 font-mono text-[10px] uppercase tracking-widest" style={{ color: "var(--muted)" }}>
               via{" "}
-              <a href="https://www.last.fm" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[var(--accent)]">
-                Last.fm
+              <a href="https://listenbrainz.org/user/aayush2724/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[var(--accent)]">
+                ListenBrainz
               </a>
             </p>
           )}
@@ -193,7 +193,7 @@ export default function BeyondCodeBento() {
             </BentoCard>
           </StaggerItem>
 
-          {/* Now Playing Card — live from Last.fm when configured */}
+          {/* Now Playing Card — live from ListenBrainz */}
           <StaggerItem className="md:col-span-2">
             <NowPlayingCard lowPower={lowPower} />
           </StaggerItem>

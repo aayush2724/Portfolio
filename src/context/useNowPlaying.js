@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react"
-import { buildRecentTracksUrl, parseRecentTracks } from "../data/nowPlaying"
+import { LAST_LISTEN_URL, parseListen, PLAYING_NOW_URL } from "../data/nowPlaying"
 
 const POLL_MS = 30_000
-
-// Inlined by Vite at build time. Unset locally and on Vercel until the
-// Last.fm account exists; the cards then show their static fallback.
-export const LASTFM_USER = import.meta.env.VITE_LASTFM_USER
-export const LASTFM_API_KEY = import.meta.env.VITE_LASTFM_API_KEY
 
 // One answer shared by every card on the page (Now and Beyond Code), so two
 // cards never double-poll and one scrolling into view starts from the last
@@ -14,20 +9,22 @@ export const LASTFM_API_KEY = import.meta.env.VITE_LASTFM_API_KEY
 const cache = { track: null, at: 0 }
 
 /**
- * Polls Last.fm for the most recent track while `active` (the card is on
+ * Polls ListenBrainz for the current track, or the last one played, while `active` (the card is on
  * screen) and the tab is visible. A failed request keeps the last good track
- * rather than blanking the card; a profile with no scrobbles yields null.
+ * rather than blanking the card; a profile with no listens yields null.
  */
 export function useNowPlaying({ active = true } = {}) {
   const [track, setTrack] = useState(cache.track)
-  const configured = Boolean(LASTFM_USER && LASTFM_API_KEY)
 
   useEffect(() => {
-    if (!configured || !active) return
+    if (!active) return
     let cancelled = false
     let timer
     const controller = new AbortController()
-    const url = buildRecentTracksUrl({ user: LASTFM_USER, apiKey: LASTFM_API_KEY })
+    async function read(url) {
+      const res = await fetch(url, { signal: controller.signal, cache: "no-store" })
+      return res.ok ? parseListen(await res.json()) : null
+    }
     if (cache.track) setTrack(cache.track)
 
     function schedule(delay = POLL_MS) {
@@ -40,13 +37,10 @@ export function useNowPlaying({ active = true } = {}) {
       if (document.hidden) return // visibilitychange restarts the loop
       cache.at = Date.now()
       try {
-        const res = await fetch(url, { signal: controller.signal, cache: "no-store" })
-        if (res.ok) {
-          const next = parseRecentTracks(await res.json())
-          if (next) {
-            cache.track = next
-            if (!cancelled) setTrack(next)
-          }
+        const next = (await read(PLAYING_NOW_URL)) || (await read(LAST_LISTEN_URL))
+        if (next) {
+          cache.track = next
+          if (!cancelled) setTrack(next)
         }
       } catch {
         // network error or abort — keep whatever is already shown
@@ -66,7 +60,7 @@ export function useNowPlaying({ active = true } = {}) {
       controller.abort()
       document.removeEventListener("visibilitychange", onVisibility)
     }
-  }, [configured, active])
+  }, [active])
 
-  return { track, configured }
+  return { track }
 }

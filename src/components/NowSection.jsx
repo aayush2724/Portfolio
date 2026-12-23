@@ -7,7 +7,7 @@ import { formatDate } from "../data/content"
 /**
  * Now — what I'm doing at the moment, from src/content/now.md, plus the
  * latest blog posts. Each `## Heading` in now.md becomes a card, except
- * Listening: the live Last.fm card is Beyond Code's, and showing it twice
+ * Listening: the live ListenBrainz card is Beyond Code's, and showing it twice
  * made two sections do one job.
  */
 

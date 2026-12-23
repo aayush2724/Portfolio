@@ -1,71 +1,39 @@
 /**
- * Live "Currently vibing to" data, read from Last.fm.
+ * Live "Currently vibing to" data, read from ListenBrainz.
  *
- * YouTube Music has no listening API, so plays reach the site the way every
- * now-playing widget on the web does: a scrobbler (Web Scrobbler in the
- * browser, Pano Scrobbler on Android) pushes each play to Last.fm, and the
- * card polls Last.fm's public recent-tracks endpoint. The key is read-only —
- * it can see a public profile, nothing more — so it is safe in the bundle.
+ * YouTube Music has no listening API, so plays reach the site through a
+ * scrobbler (Web Scrobbler in the browser, Pano Scrobbler on Android) that
+ * submits each one to ListenBrainz. Reading a public profile needs no key.
+ * (Last.fm did this job until its read API became Pro-only in December 2026.)
  *
  * Pure functions only; the polling hook lives in context/useNowPlaying.js so
  * these can be unit-tested against recorded API responses.
  */
 
-export const LASTFM_ENDPOINT = "https://ws.audioscrobbler.com/2.0/"
+const USER = "aayush2724"
+const API = `https://api.listenbrainz.org/1/user/${USER}`
 
-/** Last.fm returns this star image (by hash) when it has no art for a track. */
-const PLACEHOLDER_ART = "2a96cbd8b46e442fc41c2b86b821562f"
+export const PLAYING_NOW_URL = `${API}/playing-now`
+export const LAST_LISTEN_URL = `${API}/listens?count=1`
 
-const ART_SIZES = ["extralarge", "large", "medium", "small"]
+/** First listen of either response → one normalised track, or null when there is none. */
+export function parseListen(json) {
+  const listen = json?.payload?.listens?.[0]
+  const meta = listen?.track_metadata
+  if (!meta || typeof meta.track_name !== "string" || !meta.track_name) return null
 
-export function buildRecentTracksUrl({ user, apiKey, limit = 1 }) {
-  const url = new URL(LASTFM_ENDPOINT)
-  url.searchParams.set("method", "user.getrecenttracks")
-  url.searchParams.set("user", user)
-  url.searchParams.set("api_key", apiKey)
-  url.searchParams.set("format", "json")
-  url.searchParams.set("limit", String(limit))
-  return url.toString()
-}
-
-/** Largest usable cover; null for the placeholder or when no art is listed. */
-export function pickArt(images) {
-  if (!Array.isArray(images)) return null
-  for (const size of ART_SIZES) {
-    const hit = images.find((i) => i && i.size === size && typeof i["#text"] === "string" && i["#text"])
-    if (hit) return hit["#text"].includes(PLACEHOLDER_ART) ? null : hit["#text"]
-  }
-  return null
-}
-
-// Artist/album are `{ "#text": "..." }` normally and `{ name: "..." }` with extended=1.
-function text(value) {
-  if (typeof value === "string") return value
-  if (value && typeof value === "object") return value["#text"] || value.name || ""
-  return ""
-}
-
-/**
- * First track of a user.getrecenttracks response → one normalised track, or
- * null when the profile has no scrobbles yet. With a track playing, Last.fm
- * puts it first with `@attr.nowplaying: "true"` and no `date`.
- */
-export function parseRecentTracks(json) {
-  const raw = json?.recenttracks?.track
-  const list = Array.isArray(raw) ? raw : raw ? [raw] : []
-  const t = list[0]
-  if (!t || typeof t.name !== "string" || !t.name) return null
-
-  const nowPlaying = t["@attr"]?.nowplaying === "true"
-  const uts = Number(t.date?.uts)
+  const nowPlaying = json.payload.playing_now === true
+  const { caa_id: coverId, caa_release_mbid: release } = meta.mbid_mapping || {}
+  const url = meta.additional_info?.origin_url
+  const at = Number(listen.listened_at)
   return {
-    title: t.name,
-    artist: text(t.artist),
-    album: text(t.album) || null,
-    art: pickArt(t.image),
-    url: typeof t.url === "string" ? t.url : null,
+    title: meta.track_name,
+    artist: typeof meta.artist_name === "string" ? meta.artist_name : "",
+    album: meta.release_name || null,
+    art: coverId && release ? `https://coverartarchive.org/release/${release}/${coverId}-250.jpg` : null,
+    url: typeof url === "string" ? url : null,
     nowPlaying,
-    playedAt: !nowPlaying && Number.isFinite(uts) && uts > 0 ? uts * 1000 : null,
+    playedAt: !nowPlaying && at > 0 ? at * 1000 : null,
   }
 }
 

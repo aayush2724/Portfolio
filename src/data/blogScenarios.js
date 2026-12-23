@@ -7,7 +7,7 @@ export const BLOG_SCENARIOS = {
     title: "The song changed. Did the card?",
     intro: "You switch tracks on your phone, then open the portfolio on your laptop. Follow the signal to see what the card can show.",
     steps: [
-      ["Play a track", "YouTube Music starts the song. The scrobbler picks up the track details and sends them to Last.fm."],
+      ["Play a track", "YouTube Music starts the song. The scrobbler picks up the track details and sends them to ListenBrainz."],
       ["Open the card", "With the card near the viewport and the tab visible, the next poll can show the track as live."],
       ["Lose connection", "The poll fails. The card keeps the last track it successfully received until it can refresh."],
     ],

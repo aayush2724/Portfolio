@@ -1,77 +1,67 @@
 import { describe, expect, it } from "vitest"
-import { buildRecentTracksUrl, formatRelative, parseRecentTracks, pickArt } from "./nowPlaying"
-
-const ART = "https://lastfm.freetls.fastly.net/i/u/300x300/abc123.png"
-const PLACEHOLDER = "https://lastfm.freetls.fastly.net/i/u/300x300/2a96cbd8b46e442fc41c2b86b821562f.png"
-
-const image = (url) => [
-  { size: "small", "#text": url.replace("300x300", "34s") },
-  { size: "medium", "#text": url.replace("300x300", "64s") },
-  { size: "large", "#text": url.replace("300x300", "174s") },
-  { size: "extralarge", "#text": url },
-]
+import { formatRelative, parseListen } from "./nowPlaying"
 
 const live = {
-  artist: { mbid: "", "#text": "Led Zeppelin" },
-  image: image(ART),
-  album: { mbid: "", "#text": "Led Zeppelin IV" },
-  name: "Stairway to Heaven",
-  "@attr": { nowplaying: "true" },
-  url: "https://www.last.fm/music/Led+Zeppelin/_/Stairway+to+Heaven",
+  payload: {
+    count: 1,
+    playing_now: true,
+    listens: [
+      {
+        playing_now: true,
+        track_metadata: {
+          artist_name: "Led Zeppelin",
+          track_name: "Stairway to Heaven",
+          release_name: "Led Zeppelin IV",
+          additional_info: { origin_url: "https://music.youtube.com/watch?v=abc" },
+        },
+      },
+    ],
+  },
 }
 
-const scrobbled = {
-  artist: { mbid: "", "#text": "Pink Floyd" },
-  image: image(PLACEHOLDER),
-  album: { mbid: "", "#text": "" },
-  name: "Time",
-  url: "https://www.last.fm/music/Pink+Floyd/_/Time",
-  date: { uts: "1700000000", "#text": "14 Nov 2023, 22:13" },
+const played = {
+  payload: {
+    count: 1,
+    listens: [
+      {
+        listened_at: 1771414109,
+        track_metadata: {
+          artist_name: "Röyksopp",
+          track_name: "Some Resolve",
+          mbid_mapping: { caa_id: 32916450708, caa_release_mbid: "f1418001-7f1e-46af-bfdb-95faeded8841" },
+        },
+      },
+    ],
+  },
 }
 
-describe("parseRecentTracks", () => {
-  it("reads a now-playing track with its cover", () => {
-    const t = parseRecentTracks({ recenttracks: { track: [live, scrobbled] } })
-    expect(t).toEqual({
+describe("parseListen", () => {
+  it("reads the track playing now", () => {
+    expect(parseListen(live)).toEqual({
       title: "Stairway to Heaven",
       artist: "Led Zeppelin",
       album: "Led Zeppelin IV",
-      art: ART,
-      url: live.url,
+      art: null,
+      url: "https://music.youtube.com/watch?v=abc",
       nowPlaying: true,
       playedAt: null,
     })
   })
 
-  it("reads the last scrobble when nothing is playing", () => {
-    const t = parseRecentTracks({ recenttracks: { track: [scrobbled] } })
+  it("reads the last listen with its cover and time", () => {
+    const t = parseListen(played)
     expect(t.nowPlaying).toBe(false)
-    expect(t.playedAt).toBe(1700000000 * 1000)
+    expect(t.playedAt).toBe(1771414109 * 1000)
     expect(t.album).toBeNull()
-    expect(t.art).toBeNull()
-  })
-
-  it("accepts a single track object and extended-mode artist shape", () => {
-    const t = parseRecentTracks({
-      recenttracks: { track: { ...scrobbled, artist: { name: "Pink Floyd", url: "" } } },
-    })
-    expect(t.artist).toBe("Pink Floyd")
+    expect(t.url).toBeNull()
+    expect(t.art).toBe("https://coverartarchive.org/release/f1418001-7f1e-46af-bfdb-95faeded8841/32916450708-250.jpg")
   })
 
   it("returns null for empty, malformed or error responses", () => {
-    expect(parseRecentTracks({ recenttracks: { track: [] } })).toBeNull()
-    expect(parseRecentTracks({ error: 6, message: "User not found" })).toBeNull()
-    expect(parseRecentTracks(null)).toBeNull()
-    expect(parseRecentTracks({ recenttracks: { track: [{ name: "" }] } })).toBeNull()
-  })
-})
-
-describe("pickArt", () => {
-  it("prefers the largest size and rejects the placeholder star", () => {
-    expect(pickArt(image(ART))).toBe(ART)
-    expect(pickArt(image(PLACEHOLDER))).toBeNull()
-    expect(pickArt([{ size: "small", "#text": "" }])).toBeNull()
-    expect(pickArt(undefined)).toBeNull()
+    expect(parseListen({ payload: { count: 0, listens: [], playing_now: true } })).toBeNull()
+    expect(parseListen({ code: 404, error: "Cannot find user" })).toBeNull()
+    expect(parseListen({ payload: { listens: [{ track_metadata: { track_name: "" } }] } })).toBeNull()
+    expect(parseListen(null)).toBeNull()
   })
 })
 
@@ -89,17 +79,5 @@ describe("formatRelative", () => {
   })
   it("never goes negative for clock skew", () => {
     expect(formatRelative(now + 60_000, now)).toBe("just now")
-  })
-})
-
-describe("buildRecentTracksUrl", () => {
-  it("targets the recent-tracks method with one JSON result", () => {
-    const url = new URL(buildRecentTracksUrl({ user: "some one", apiKey: "k3y" }))
-    expect(url.origin).toBe("https://ws.audioscrobbler.com")
-    expect(url.searchParams.get("method")).toBe("user.getrecenttracks")
-    expect(url.searchParams.get("user")).toBe("some one")
-    expect(url.searchParams.get("api_key")).toBe("k3y")
-    expect(url.searchParams.get("format")).toBe("json")
-    expect(url.searchParams.get("limit")).toBe("1")
   })
 })
