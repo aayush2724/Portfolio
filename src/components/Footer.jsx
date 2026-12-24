@@ -95,7 +95,7 @@ export default function Footer() {
             {/* Right - Back to Top */}
             <button
               onClick={scrollToTop}
-              className="flex items-center gap-2 font-display text-sm uppercase transition-all duration-300 hover:gap-3"
+              className="flex items-center gap-2 py-2 font-display text-sm uppercase transition-all duration-300 hover:gap-3"
               style={{ color: "var(--muted)" }}
             >
               Back to Top

@@ -35,7 +35,7 @@ export default function BlogTimeline({ posts }) {
           </div>
           <a
             href={`/blog/${active.slug}`}
-            className="inline-block text-sm font-semibold text-[var(--accent)] underline underline-offset-4"
+            className="-mb-1 inline-block text-sm font-semibold text-[var(--accent)] underline underline-offset-4 py-1"
           >
             Read this entry <span aria-hidden="true">→</span>
           </a>

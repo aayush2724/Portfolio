@@ -13,7 +13,8 @@ function Marker({ h, active, hoverRef, hoverId, onGo }) {
   return (
     <button
       type="button"
-      tabIndex={active ? 0 : -1}
+      // Pointer shortcuts inside an aria-hidden stage; the door rail (CabinMap) is the keyboard route.
+      tabIndex={-1}
       aria-label={`Open ${h.label} (${h.hint})`}
       onClick={(e) => {
         if (e.detail && dragged.current) return

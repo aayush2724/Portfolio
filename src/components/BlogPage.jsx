@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { readmeHeadings, renderMarkdown } from "./GithubReadme"
-import { MD_CTX } from "./NowSection"
+import { MD_CTX, readmeHeadings, renderMarkdown } from "./GithubReadme"
 import { POSTS, getPost } from "../data/posts"
 import { formatDate } from "../data/content"
 import { BLOG_META, postMeta } from "../data/pages"
@@ -29,7 +28,7 @@ export default function BlogPage({ slug, onBack }) {
       {children}
       <span className="flex items-center gap-4">
         <SoundToggle className="md:hidden" />
-        <button onClick={onBack} className="transition-colors hover:text-[var(--accent)]" style={{ color: "var(--muted)" }}>
+        <button onClick={onBack} className="-my-2 py-2 transition-colors hover:text-[var(--accent)]" style={{ color: "var(--muted)" }}>
           ← back to portfolio
         </button>
       </span>
@@ -40,7 +39,7 @@ export default function BlogPage({ slug, onBack }) {
     return (
       <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-3xl px-6 pb-24 pt-28 outline-none">
         <Bar>
-          <a href="/blog" className="transition-colors hover:text-[var(--accent)]">
+          <a href="/blog" className="-my-2 py-2 transition-colors hover:text-[var(--accent)]">
             <span style={{ color: "var(--muted)" }}>← all posts</span>
           </a>
         </Bar>
@@ -77,7 +76,7 @@ export default function BlogPage({ slug, onBack }) {
   return (
     <main id="main" tabIndex={-1} className="blog-page relative z-10 mx-auto min-h-screen max-w-5xl px-4 pb-24 pt-28 outline-none sm:px-8">
       <Bar>
-        <a href="/blog" className="transition-colors hover:text-[var(--accent)]">
+        <a href="/blog" className="-my-2 py-2 transition-colors hover:text-[var(--accent)]">
           <span style={{ color: "var(--muted)" }}>← all posts</span>
         </a>
       </Bar>

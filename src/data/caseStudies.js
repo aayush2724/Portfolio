@@ -384,39 +384,33 @@ const CASE_STUDIES_SOURCE = [
   {
     id: "beatzy",
     name: "Beatzy",
-    tagline: "Real-Time Music Collaboration Platform for Producers",
+    tagline: "Music analysis and track identification",
     badge: null,
     cover: "/Beatzy-800.jpg",
 
     problem: {
-      title: "Music Producers Lack Collaborative Tools",
-      description: "Beatmakers and producers often work in isolation, sharing beats via email or Dropbox. There's no real-time platform for discovering collaborators, sharing work-in-progress, or getting instant feedback from the producer community.",
-      painPoints: [
-        "No dedicated social platform for beat producers",
-        "Difficult to find collaborators with compatible styles",
-        "Feedback loops are slow (email, SoundCloud comments)",
-        "Hard to discover new producers and trending beats"
-      ]
+      title: "One Place to Inspect a Track",
+      description: "Identify a track and inspect its tempo, key, chords, mood, and genre through one music analysis interface.",
+      painPoints: []
     },
 
     approach: {
-      description: "Built a social platform combining SoundCloud-style beat sharing with real-time collaboration features. Producers can upload beats, create collaborative playlists, and get instant feedback through comments and reactions.",
+      description: "A React frontend talks to an Express API and a FastAPI audio-analysis service. The service extracts features with librosa and estimates mood with rules rather than a trained model. Progress is reported over an authenticated Socket.IO connection, and ACRCloud or AcoustID identifies tracks when configured.",
       keyFeatures: [
-        "Beat upload with waveform visualization and playback controls",
-        "Social feed showing latest uploads from followed producers",
-        "Collaborative playlists (multiple producers can add beats)",
-        "Real-time comments and reaction system",
-        "Producer profiles with genre tags and follower counts",
-        "Search and discovery based on genre, tempo, and mood tags"
+        "Audio feature analysis with librosa",
+        "Rule-based mood estimation, labelled as a heuristic",
+        "Waveform visualization",
+        "Optional track identification through ACRCloud, AcoustID and Spotify",
+        "Authenticated Socket.IO progress, with polling limited to the track's owner"
       ]
     },
 
     stack: {
-      frontend: ["React", "Wavesurfer.js", "Framer Motion"],
-      backend: ["Firebase (Auth, Firestore, Storage)"],
-      database: ["Firestore (NoSQL)"],
-      infrastructure: ["Firebase Hosting", "Firebase Cloud Functions"],
-      tools: ["Web Audio API", "React Player"]
+      frontend: ["React", "Vite"],
+      backend: ["Express", "FastAPI", "Socket.IO"],
+      database: ["Redis"],
+      infrastructure: ["Vercel"],
+      tools: ["librosa", "ACRCloud", "AcoustID"]
     },
 
     role: {
@@ -461,10 +455,10 @@ const CASE_STUDIES_SOURCE = [
     links: {
       github: "https://github.com/aayush2724/Beatzy",
       demo: "https://beatzy-zeta.vercel.app",
-      demo_note: "Firebase project currently in development mode"
+      demo_note: null
     },
 
-    tags: ["React", "Firebase", "Web Audio API", "Real-time", "Music Tech"],
+    tags: ["React", "Express", "FastAPI", "librosa", "Socket.IO", "ACRCloud"],
     updatedAt: "2026-06-02T19:16:27Z"
   },
 

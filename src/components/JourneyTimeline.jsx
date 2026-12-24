@@ -80,7 +80,7 @@ export default function JourneyTimeline() {
   return (
     <section id="journey" className="relative py-24">
       <div className="mx-auto max-w-6xl px-5 md:px-16">
-        <SectionHead id="journey" path="~/journey.log" meta="2023 — 2026" title="The *journey*" />
+        <SectionHead id="journey" path="~/journey.log" meta="2023 — 2026" title="The *journey*" className="!mb-0" />
       </div>
       <div ref={route} className="journey-route" style={{ height: `calc(100svh + ${travel}px)` }}>
         <div className="journey-pin">

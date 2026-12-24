@@ -4,14 +4,14 @@ import InteractiveGrid from "./components/InteractiveGrid";
 import FogAtmosphere from "./components/FogAtmosphere";
 import AccentCursor from "./components/AccentCursor";
 import Navbar from "./components/Navbar";
-import HeroBold from "./components/HeroBold";
+import HeroBold, { PORTRAIT } from "./components/HeroBold";
 import CabinMap from "./components/CabinMap";
 import ProjectsBold from "./components/ProjectsBold";
 import Shell from "./components/Shell";
 import Dock from "./components/Dock";
 import QuestDock from "./components/QuestDock";
 import ScrollProgress from "./components/ScrollProgress";
-import { useLenis } from "./context/motion";
+import { useLenis } from "./context/useLenis";
 import { EASE, DUR } from "./context/ease";
 import { navigate } from "./lib/route";
 
@@ -165,6 +165,8 @@ function Portfolio({ route }) {
 
   useEffect(() => {
     if (!loading) return;
+    // The hero mounts after the intro; fetch its portrait meanwhile.
+    Object.assign(new Image(), PORTRAIT);
     const t = setTimeout(() => setLoading(false), 1400);
     return () => clearTimeout(t);
   }, [loading]);

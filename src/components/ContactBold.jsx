@@ -98,7 +98,7 @@ export default function ContactBold() {
                 </Row>
                 <Row label="Currently">Backend & AI intern, HSH Technologies</Row>
                 <Row label="Elsewhere">
-                  <span className="flex flex-wrap gap-x-5 gap-y-1">
+                  <span className="flex flex-wrap gap-x-5 gap-y-2.5">
                     {LINKS.map((link) => (
                       <a
                         key={link.name}

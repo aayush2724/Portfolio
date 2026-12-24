@@ -1,48 +1,19 @@
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import {
   LEETCODE_SOLVED,
   LEETCODE_SPLIT,
   LEETCODE_ACTIVE_DAYS,
   LEETCODE_STREAK,
-  REPO_COUNT,
-  CONTRIBUTIONS,
-  CONTRIBUTION_CALENDAR,
   LEETCODE_CALENDAR,
+  LAST_SYNCED,
 } from "../data/stats"
 import Reveal from "./Reveal"
 import CountUp from "./CountUp"
 import SectionHead from "./SectionHead"
 import ActivityHeatmap from "./ActivityHeatmap"
 import { normalizeCalendar } from "../data/contributions"
-
-/**
- * Live contribution calendar for the last 365 days. The synced JSON already
- * renders a real grid on first paint; this refreshes it with today's activity.
- * Times out after 20s so a dead third party never holds a request open for the
- * life of the page — the synced numbers are already on screen. The budget is
- * generous on purpose: on a weak GPU the WebGL backdrop can block the main
- * thread for several seconds right after load, and a response that arrived
- * during that stall must still be processed rather than aborted.
- */
-async function fetchGitHubContributions(username) {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 20000)
-  try {
-    const res = await fetch(
-      `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
-      { signal: controller.signal }
-    )
-    if (!res.ok) return null
-    const data = await res.json()
-    const total = data.total?.lastYear || null
-    const days = Array.isArray(data.contributions) ? data.contributions : null
-    return total || days ? { total, days } : null
-  } catch {
-    return null
-  } finally {
-    clearTimeout(timer)
-  }
-}
+import { formatDate } from "../data/content"
+import { useCodingStats } from "../context/useCodingStats"
 
 const TOPICS = ["Trees", "Graphs", "DP", "Sliding window", "Backtracking", "Binary search", "Stacks", "Tries"]
 const MAPS = [
@@ -80,36 +51,6 @@ const Sub = ({ children }) => (
   </p>
 )
 
-export function useCodingStats() {
-  const [stats, setStats] = useState({
-    github: {
-      contributions: CONTRIBUTIONS,
-      calendar: CONTRIBUTION_CALENDAR,
-      repos: REPO_COUNT,
-    },
-  })
-
-  useEffect(() => {
-    let cancelled = false
-    fetchGitHubContributions("aayush2724").then((gh) => {
-      if (cancelled || !gh) return
-      setStats((prev) => ({
-        ...prev,
-        github: {
-          ...prev.github,
-          contributions: gh.total || prev.github.contributions,
-          calendar: gh.days || prev.github.calendar,
-        },
-      }))
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return stats
-}
-
 export default function CodingStatsBold() {
   // LeetCode numbers come straight from the synced JSON. They are NOT fetched
   // from the browser: leetcode.com/graphql sends no CORS headers, so that
@@ -129,7 +70,7 @@ export default function CodingStatsBold() {
     <section id="stats" className="relative py-32 px-6 md:px-16 overflow-hidden">
       <div className="mx-auto max-w-6xl 2xl:max-w-[88vw]">
         
-        <SectionHead id="stats" path="~/stats.json" meta="synced daily" title="Coding *stats*" />
+        <SectionHead id="stats" path="~/stats.json" meta={LAST_SYNCED && `synced ${formatDate(LAST_SYNCED.slice(0, 10))}`} title="Coding *stats*" />
 
         {/* Three figures on a rule — the numbers are the design */}
         <div className="grid border-y md:grid-cols-3" style={{ borderColor: "var(--line)" }}>

@@ -11,6 +11,13 @@ const stats = [
 // Stickers around the portrait: the stack that recurs across the case studies.
 const stack = ["Python", "FastAPI", "LangGraph", "PostgreSQL", "Docker"]
 
+// DOM property names, so the intro can hand this to an Image (TextPortfolio.jsx).
+export const PORTRAIT = {
+  sizes: "(max-width: 767px) 78vw, (max-width: 1200px) 34vw, 420px",
+  srcset: "/portrait-448.webp 448w, /portrait-896.webp 896w",
+  src: "/portrait-896.jpg",
+}
+
 export default function HeroBold({ introDone = true }) {
   const time = useIstClock()
   const reduced = useReducedMotion()
@@ -58,9 +65,9 @@ export default function HeroBold({ introDone = true }) {
           }}
         >
           <img
-            src="/portrait-896.jpg"
-            srcSet="/portrait-448.webp 448w, /portrait-896.webp 896w"
-            sizes="(max-width: 767px) 78vw, (max-width: 1200px) 34vw, 420px"
+            src={PORTRAIT.src}
+            srcSet={PORTRAIT.srcset}
+            sizes={PORTRAIT.sizes}
             width="896"
             height="1190"
             alt="Aayush Kumar"

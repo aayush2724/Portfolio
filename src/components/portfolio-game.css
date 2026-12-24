@@ -161,8 +161,7 @@ nav[aria-label="Primary"] a[href="/resume.pdf"] {
 #main .chapter-title {
   text-shadow: 2px 3px #fff;
 }
-#main :is(#now, #journey, #life, #stats, #contact) .rounded-2xl.border,
-#main #stats .rounded-3xl.border,
+#main :is(#now, #journey, #life, #stats, #contact, #play) :is(.rounded-2xl, .rounded-3xl).border,
 #main #contact .mb-20.border,
 #projects .project-shell {
   background: var(--surface) !important;

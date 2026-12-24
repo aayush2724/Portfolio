@@ -1,7 +1,7 @@
 import { useRef, useState } from "react"
 import { useFrame } from "@react-three/fiber"
 import { Html } from "@react-three/drei"
-import { useReducedMotion } from "framer-motion"
+import { usePrefersReducedMotion } from "../context/motion"
 import { Shape, MathUtils } from "three"
 import City from "./City"
 import Watercraft from "./Watercraft"
@@ -250,7 +250,7 @@ export default function DriveWorld({
 }) {
   const display = useRef()
   const obstacles = useRef([])
-  const reduced = useReducedMotion()
+  const reduced = usePrefersReducedMotion()
   const heading = useRef(0)
   const sun = useRef()
   const vehicle = useRef(),

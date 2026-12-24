@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
-import { useReducedMotion } from "framer-motion"
+import { usePrefersReducedMotion } from "../context/motion"
 import { CatmullRomCurve3, Shape, Vector3 } from "three"
 
 // Bow points toward -Z, matching the car and sea movement controls.
@@ -36,7 +36,7 @@ function Hull({ shape, y, depth, color, scale = 1 }) {
 }
 export default function Watercraft({ kind, color, moving, children }) {
   const body = useRef(), wake = useRef()
-  const reduced = useReducedMotion()
+  const reduced = usePrefersReducedMotion()
   const boat = kind === "boat"
   useFrame(({ clock }) => {
     const speed = Math.abs(moving?.current.speed || 0)

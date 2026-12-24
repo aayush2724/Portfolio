@@ -22,7 +22,7 @@ export default function SoundToggle({ className = "", style, labelled = false })
       aria-pressed={on}
       aria-label="Site sound"
       title={on ? "Sound on — click to mute" : "Sound off — click for soft guitar"}
-      className={`inline-flex items-center gap-2 transition-colors hover:text-[var(--fg)] ${className}`}
+      className={`inline-flex items-center gap-2 transition-colors hover:text-[var(--fg)] ${labelled ? "" : "-m-3.5 p-3.5"} ${className}`}
       style={{ color: on ? "var(--fg)" : "var(--muted)", ...style }}
     >
       <span aria-hidden="true" className={`sound-bars flex h-3.5 items-end gap-[2px] ${on ? "is-on" : ""}`}>

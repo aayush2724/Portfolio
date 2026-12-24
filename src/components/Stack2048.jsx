@@ -221,7 +221,7 @@ export default function Stack2048() {
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}
                 onPointerCancel={() => (swipe.current = null)}
-                className="relative isolate aspect-square w-full select-none rounded-3xl border outline-none focus-visible:border-[var(--accent)]"
+                className="relative isolate aspect-square w-full select-none rounded-3xl border focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
                 style={{
                   borderColor: "var(--line)",
                   background: "var(--surface)",
@@ -356,7 +356,7 @@ export default function Stack2048() {
                       key={step.name}
                       className="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 font-mono text-xs transition-colors"
                       style={{
-                        borderColor: isNext ? "rgba(212,255,63,0.4)" : "var(--line)",
+                        borderColor: isNext ? "var(--accent)" : "var(--line)",
                         borderStyle: isNext ? "dashed" : "solid",
                         color: unlocked ? "var(--fg)" : "var(--muted)",
                       }}
@@ -364,7 +364,7 @@ export default function Stack2048() {
                       <span
                         aria-hidden="true"
                         className="h-4 w-4 shrink-0 rounded"
-                        style={{ background: unlocked ? s.bg : "rgba(255,255,255,0.04)", boxShadow: unlocked ? s.glow : undefined }}
+                        style={{ background: unlocked ? s.bg : "rgb(var(--fg-rgb) / 0.08)", boxShadow: unlocked ? s.glow : undefined }}
                       />
                       <span className="truncate">{unlocked ? step.name : isNext ? "next: ???" : "???"}</span>
                       <span className="ml-auto opacity-50">{valueOf(lvl)}</span>

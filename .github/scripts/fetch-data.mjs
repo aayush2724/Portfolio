@@ -27,17 +27,18 @@ async function fetchGitHub(username) {
 
   try {
     const res = await fetch(
-      `https://api.github.com/users/${username}/repos?sort=updated&per_page=20&type=owner`,
+      `https://api.github.com/users/${username}/repos?sort=pushed&per_page=100&type=owner`,
       { headers }
     );
     const repos = await res.json();
 
     // Exclude forks, the profile README repo, and pure config repos
     const EXCLUDE = [username, 'aayush2724.github.io'];
-    return repos
-      .filter(r => !r.fork && !EXCLUDE.includes(r.name))
-      .slice(0, 12)
-      .map(r => ({
+    const own = repos.filter(r => !r.fork && !EXCLUDE.includes(r.name));
+    // The count comes from the full list; only the display list is capped (src/data/stats.js).
+    return {
+      publicRepos: own.length,
+      repos: own.slice(0, 12).map(r => ({
         name: r.name,
         description: r.description || '',
         url: r.html_url,
@@ -45,8 +46,9 @@ async function fetchGitHub(username) {
         forks: r.forks_count,
         language: r.language,
         topics: r.topics || [],
-        updatedAt: r.updated_at,
-      }));
+        updatedAt: r.pushed_at,
+      })),
+    };
   } catch (err) {
     console.error('❌ GitHub repos fetch failed:', err.message);
     return null;
@@ -149,9 +151,10 @@ async function main() {
   const output = {
     lastUpdated: new Date().toISOString(),
     leetcode: leetcode ?? previous.leetcode ?? null,
-    github: github ?? previous.github ?? [],
+    github: github?.repos ?? previous.github ?? [],
     githubStats: {
       ...(previous.githubStats || {}),
+      ...(github && { publicRepos: github.publicRepos }),
       contributions: githubActivity?.contributions ?? previous.githubStats?.contributions ?? 0,
       calendar: githubActivity?.calendar ?? previous.githubStats?.calendar ?? null,
     }
@@ -162,7 +165,7 @@ async function main() {
   console.log(`✅ Data written to ${outPath}`);
   if (leetcode) console.log(`   LeetCode: ${leetcode.stats.totalSolved} solved across ${LEETCODE_USERNAMES.length} accounts`);
   else console.log('   LeetCode: fetch failed, kept previous values');
-  if (github) console.log(`   GitHub: ${github.length} repos fetched`);
+  if (github) console.log(`   GitHub: ${github.repos.length} of ${github.publicRepos} repos kept for display`);
   if (githubActivity) {
     const days = Object.keys(githubActivity.calendar?.days || {}).length;
     console.log(`   GitHub: ${githubActivity.contributions} contributions, ${days} active days in calendar`);

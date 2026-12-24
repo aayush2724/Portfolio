@@ -128,7 +128,7 @@ function makeCommands({ close }) {
       const lc = portfolioData.leetcode?.stats
       return [
         `leetcode   ${lc?.totalSolved ?? "—"} solved  (E:${lc?.easy ?? "—"} M:${lc?.medium ?? "—"} H:${lc?.hard ?? "—"})`,
-        `github     ${portfolioData.github?.length ?? "—"} public repos`,
+        `github     ${REPO_COUNT} public repos`,
         "→ cd stats for the full dashboard",
       ]
     },

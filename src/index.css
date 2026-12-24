@@ -182,6 +182,12 @@ a:focus-visible {
 .link-underline:hover::after {
   width: 100%;
 }
+/* Taller touch area; the layout does not move. */
+.link-underline::before {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
 
 /* ── Glow pill (primary CTA) ────────────────────────────────────────────────
    A slow breathing halo behind the pill. box-shadow on its own animation

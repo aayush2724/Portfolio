@@ -39,12 +39,11 @@ import { caseStudies } from "../data/caseStudies"
 import { achievements } from "../data/storyData"
 import { MILESTONES } from "../data/milestones"
 import { LEETCODE_SOLVED, LEETCODE_SPLIT, LEETCODE_CALENDAR } from "../data/stats"
-import { renderMarkdown } from "./GithubReadme"
-import { MD_CTX } from "./NowSection"
+import { MD_CTX, renderMarkdown } from "./GithubReadme"
 
 import { POSTS, NOW } from "../data/posts"
 import ActivityHeatmap from "./ActivityHeatmap"
-import { useCodingStats } from "./CodingStatsBold"
+import { useCodingStats } from "../context/useCodingStats"
 import ErrorBoundary from "./ErrorBoundary"
 import "./island.css"
 
@@ -289,6 +288,7 @@ export default function Island({ visit, saveVisit }) {
     dialog = useRef()
   const textLink = (
     <a
+      className="py-1"
       href="#hero"
       onClick={() => saveVisit({ playing, driver, parked, vessel, landCar: landCar.current, sound, car: { ...car.current, speed: 0 } })}
     >

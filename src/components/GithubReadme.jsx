@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react"
 import { safeHref, safeImageSrc } from "../lib/safeUrl"
+import { SITE_URL } from "../data/pages"
 
 /**
  * Fetches and renders a repo's real README from the GitHub API.
@@ -108,6 +109,9 @@ async function fetchReadme(owner, repo) {
     clearTimeout(timer)
   }
 }
+
+/** Context for the site's own markdown (posts, now.md). */
+export const MD_CTX = { base: `${SITE_URL}/`, headingShift: 0 }
 
 /* ── markdown → React (safe subset) ─────────────────────────────────── */
 

@@ -1,6 +1,6 @@
 import Reveal, { Stagger, StaggerItem } from "./Reveal"
 import SectionHead from "./SectionHead"
-import { renderMarkdown } from "./GithubReadme"
+import { MD_CTX, renderMarkdown } from "./GithubReadme"
 import { NOW, POSTS } from "../data/posts"
 import { formatDate } from "../data/content"
 
@@ -12,8 +12,6 @@ import { formatDate } from "../data/content"
  */
 
 const CARD_STYLE = { borderColor: "var(--line)", background: "var(--journal-paper)" }
-export const SITE = "https://aayush-2724.vercel.app/"
-export const MD_CTX = { base: SITE, headingShift: 0 }
 
 function NowCard({ title, children }) {
   return (

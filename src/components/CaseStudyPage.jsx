@@ -37,8 +37,7 @@ function factsFor(cs) {
   const gh = repo ? (portfolioData.github || []).find((r) => r.url?.toLowerCase() === repo) : null
   // Credit only: shown when the entry names a collaborator ("with Kaki Harshita").
   const team = /\b(with|by)\s+\p{Lu}/u.test(cs.role?.teamSize || "") ? cs.role.teamSize : null
-  // GitHub's repo "updated" date (any push or metadata change — not a ship
-  // date, hence the label). The sync keeps the 12 most recent repos; older
+  // The repo's last push (not a ship date, hence the label). The sync keeps the 12 most recent repos; older
   // ones simply show no date.
   return { slug, lede: featured?.description || null, language: gh?.language || null, updated: monthYear(gh?.updatedAt), team }
 }
@@ -215,7 +214,7 @@ export default function CaseStudyPage({ id, onBack }) {
         className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] md:gap-4"
         style={{ color: "var(--muted)" }}
       >
-        <button onClick={onBack} className="group inline-flex items-center gap-2 normal-case tracking-[0.08em] transition-colors hover:text-[var(--accent)]">
+        <button onClick={onBack} className="group -my-2 inline-flex items-center gap-2 py-2 normal-case tracking-[0.08em] transition-colors hover:text-[var(--accent)]">
           <span className="transition-transform group-hover:-translate-x-1" aria-hidden="true">←</span>
           cd ~/projects
         </button>
@@ -310,7 +309,7 @@ export default function CaseStudyPage({ id, onBack }) {
         {facts.map(([label, value], i) => (
           <div
             key={label}
-            className={`flex flex-col-reverse gap-2 py-5 ${i % 2 ? "border-l pl-4" : "pr-4"} md:px-6 ${i === 0 ? "md:pl-0" : "md:border-l"}`}
+            className={`flex flex-col-reverse gap-2 px-3 py-5 md:px-6 ${i % 2 ? "border-l" : ""} ${i ? "md:border-l" : ""}`}
             style={{ borderColor: "var(--line)" }}
           >
             <dt className="font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: "var(--muted)" }}>
