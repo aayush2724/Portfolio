@@ -20,11 +20,11 @@ export const SUGGESTED_PROMPTS = [
 
 const WAKE_HINT_MS = 4000
 
-// A sleeping Render free instance takes 30–60 s to answer. The first-open probe
-// keeps trying for up to two minutes; once "waking up" shows, questions are
-// answered from the scripted guide instead of making the visitor wait.
+// A sleeping Render free instance takes 30–60 s to answer. The probe starts when
+// the page does and keeps trying for about 90 s; once "waking up" shows, questions
+// are answered from the scripted guide instead of making the visitor wait.
 const PROBE_DELAYS_MS = [1500, 3000, 5000, 8000, 10000, 10000, 10000, 10000]
-const PROBE_TIMEOUT_MS = 8000
+const PROBE_TIMEOUT_MS = 3000
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 let counter = 0
@@ -100,11 +100,12 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
     window.dispatchEvent(new CustomEvent(ASSISTANT_STATE_EVENT, { detail: { open } }))
   }, [open])
 
-  // First open probes the API, which also wakes a sleeping free-tier instance.
+  // Probe as soon as the page has loaded, not on first open: it wakes a sleeping
+  // free-tier instance, so the assistant is usually live by the time it is asked.
   // Timeouts, network errors and 5xx mean "still waking": retry with backoff,
   // and only fall back to the scripted guide once the delays run out.
   useEffect(() => {
-    if (!open || state.mode !== "unknown") return undefined
+    if (state.mode !== "unknown") return undefined
     let cancelled = false
     const controller = new AbortController()
     ;(async () => {
@@ -131,7 +132,7 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
       cancelled = true
       controller.abort()
     }
-  }, [open, state.mode, probeDelays, probeTimeoutMs])
+  }, [state.mode, probeDelays, probeTimeoutMs])
 
   const scriptedReply = useCallback((id, text, prefix = "", slug = null) => {
     // The scripted guide matches on keywords, so a question asked from a project
@@ -248,13 +249,13 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
     }
   }, [])
 
-  // A prompt handed over with the open event is sent once the mode is known.
+  // A prompt handed over with the open event is sent once questions can be answered.
   useEffect(() => {
-    if (!open || !pendingPrompt.current || state.mode === "unknown" || state.busy) return
+    if (!open || !pendingPrompt.current || (state.mode === "unknown" && !state.waking) || state.busy) return
     const prompt = pendingPrompt.current
     pendingPrompt.current = null
     send(prompt)
-  }, [open, state.mode, state.busy, send])
+  }, [open, state.mode, state.waking, state.busy, send])
 
   const reset = useCallback(() => {
     abortRef.current?.abort()

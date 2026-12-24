@@ -176,7 +176,7 @@ describe("cold start and offline context", () => {
       })
     )
     const Assistant = await loadAssistant()
-    render(<Assistant probeDelays={[30, 30, 30]} probeTimeoutMs={200} />)
+    render(<Assistant probeDelays={[30, 400, 30]} probeTimeoutMs={200} />)
     await openPanel()
     expect(await screen.findByText(/waking the assistant up/)).toBeTruthy()
     expect(screen.getByRole("button", { name: "How does Auralis work?" }).disabled).toBe(false)
@@ -197,6 +197,26 @@ describe("cold start and offline context", () => {
     expect(screen.getByText(/waking the assistant up/)).toBeTruthy()
     await userEvent.type(box, "tell me about beatzy{Enter}") // not locked again after the first answer
     expect(await screen.findByText("Beatzy", {}, { timeout: 3000 })).toBeTruthy()
+  })
+
+  it("wakes the API when the page opens, before anyone opens the panel", async () => {
+    vi.stubEnv("VITE_API_URL", "http://api.test")
+    vi.stubGlobal("fetch", vi.fn(async () => json({ live: true })))
+    const Assistant = await loadAssistant()
+    render(<Assistant />)
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("answers a question handed over from the shell while the API is waking", async () => {
+    vi.stubEnv("VITE_API_URL", "http://api.test")
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })))
+    const Assistant = await loadAssistant()
+    render(<Assistant probeDelays={[60000]} />)
+    act(() => {
+      window.dispatchEvent(new CustomEvent("assistant:open", { detail: { prompt: "tell me about deskguard" } }))
+    })
+    expect(await screen.findByText("DeskGuard", {}, { timeout: 3000 })).toBeTruthy()
   })
 
   it("falls back to the scripted guide only after the retries run out", async () => {
