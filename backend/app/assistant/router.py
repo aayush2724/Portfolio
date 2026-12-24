@@ -49,7 +49,7 @@ SKILL_AFTER = re.compile(
     re.I,
 )
 
-# Translog is private and not in the knowledge base (owner decision 2026-11-09); questions about it are
+# Translog is not in the knowledge base (owner decision 2026-11-09); questions about it are
 # answered from the site's own public description via the profile tool.
 TRANSLOG = re.compile(r"\b(translog|hsh( technologies)?|air[- ]freight|quotation desk|internship|intern)\b", re.I)
 

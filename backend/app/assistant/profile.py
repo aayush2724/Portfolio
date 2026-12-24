@@ -27,13 +27,13 @@ PROFILE_ITEMS: list[dict[str, str]] = [
         "url": f"{SITE_URL}/#journey",
     },
     {
-        "title": "Translog (internship project, private repository: site copy only)",
+        "title": "Translog (internship project: site copy only)",
         "text": (
             "As the portfolio's timeline and Now page describe it: at HSH Technologies Aayush is building Translog, "
             "an LLM-assisted air-freight quotation desk that is live for two client mailboxes. It is built on "
             "FastAPI, with a Redis + RQ job pipeline, Playwright rate automation and a hand-labelled LLM "
-            "evaluation harness. The repository is private, so nothing beyond this public description "
-            "(architecture details, code, metrics) is available to the assistant."
+            "evaluation harness. The code is public at github.com/aayush2724/Translog, but the assistant has "
+            "only this description, not the architecture details, code or metrics."
         ),
         "url": f"{SITE_URL}/#journey",
     },
@@ -48,7 +48,7 @@ PROFILE_ITEMS: list[dict[str, str]] = [
     {
         "title": "Hackathons (as stated on the portfolio; not verifiable from repositories)",
         "text": (
-            "3rd place at ThinkRoot x Vortex'26 (NIT Trichy) with LeadForge, an AI B2B lead-generation pipeline, "
+            "3rd place at ThinkRoot x Vortex'26 (NIT Trichy) with LeadForge, a B2B lead scoring pipeline, "
             "with teammate Kaki Harshita as team Panic-At-The-Deadline; further hackathon participations are "
             "listed on the site's Achievements section."
         ),

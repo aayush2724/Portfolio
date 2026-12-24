@@ -30,10 +30,10 @@ export const MILESTONES = [
     description: "Crossed 450+ problems solved. Developed strong DSA foundation and competitive programming skills through consistent practice.",
   },
   {
-    year: 2025,
+    year: 2026,
     image: "/blog/conversation-intent.webp",
     title: "ML & Advanced Projects",
-    description: "Built the LeadForge AI tool. Exploring AI/ML applications.",
+    description: "Built LeadForge, a B2B lead pipeline, with Kaki Harshita. Exploring AI/ML applications.",
   },
   {
     year: 2026,
@@ -51,7 +51,7 @@ export const MILESTONES = [
     year: 2026,
     image: "/auralis-800.webp",
     title: "Auralis — AI Sales Intelligence",
-    description: "Co-built Auralis with Kaki Harshita: a LangGraph agent that classifies objections, personas and sentiment, answers with RAG-grounded citations, and ships behind a FastAPI + WebSocket backend with 220+ tests in CI.",
+    description: "Co-built Auralis with Kaki Harshita: a LangGraph agent that classifies objections, personas and sentiment, answers with RAG-grounded citations, and ships behind a FastAPI + WebSocket backend with 220+ tests.",
   },
   {
     year: 2026,

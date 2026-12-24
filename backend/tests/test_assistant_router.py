@@ -114,8 +114,9 @@ def test_translog_questions_use_the_public_site_copy():
     assert plan("what did you build during your internship at HSH?").tools[0].name == ToolName.get_profile
 
 
-def test_translog_profile_entry_is_site_copy_and_says_the_repo_is_private():
+def test_translog_profile_entry_is_site_copy_and_names_the_public_repo():
     from app.assistant.profile import PROFILE_ITEMS
 
     entry = next(i for i in PROFILE_ITEMS if i["title"].startswith("Translog"))
-    assert "private" in entry["text"] and entry["url"].endswith("#journey")
+    assert "github.com/aayush2724/Translog" in entry["text"] and "private" not in entry["text"]
+    assert entry["url"].endswith("#journey")

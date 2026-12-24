@@ -17,7 +17,7 @@ const projectKeywords = {
   "LeadForge": ["leadforge", "lead forge", "lead"],
   "Beatzy": ["beatzy", "beat", "music collab"],
   "Citizen Resolver System": ["citizen", "resolver", "civic", "complaint"],
-  "MindFlow": ["mindflow", "mind flow", "notes", "note-taking"],
+  "MindFlow": ["mindflow", "mind flow", "burnout", "wellness"],
   "MedVerify": ["medverify", "med verify", "medical", "healthcare"],
 };
 
@@ -68,7 +68,7 @@ export function searchPortfolio(query, rng = Math.random) {
   if (/hackathon|win|won|competition|innovac|thinkroot|vortex|goldman|samsung|ennovatex|panic|deadline|trophy|prize|final round|finalist|top 200|8700/.test(q)) {
     return "I compete in hackathons with my teammate **Kaki Harshita** under our team **Panic-At-The-Deadline** 🏆\n\n" +
       "**Highlights:**\n" +
-      "• 🥉 **3rd Place** at ThinkRoot x Vortex'26 (NIT Trichy) — built [LeadForge](https://github.com/aayush2724/LeadForge), an AI B2B lead generation pipeline\n" +
+      "• 🥉 **3rd Place** at ThinkRoot x Vortex'26 (NIT Trichy) — built [LeadForge](https://github.com/aayush2724/LeadForge), a B2B lead pipeline\n" +
       "• 🚀 **Auralis** reached the Innovac grand finale — **top 200 of 8,700+ teams**\n" +
       "• 🚀 **Goldman Sachs India Hackathon 2026** — multi-agent drone routing optimization in C++\n" +
       "• 📱 **Samsung ennovateX AX Hackathon** — *Phantom Memory*, a 3-tier adaptive memory pipeline for mobile agents\n\n" +
@@ -100,7 +100,7 @@ export function searchPortfolio(query, rng = Math.random) {
   // 7. Guitar / Music / Hobbies
   if (/guitar|music|stairway|hobb|free\s*time|weekend|play|song|band/.test(q)) {
     return "Outside of code, I'm a **guitarist** 🎸 — been trying to master **Stairway to Heaven** for over a year now. It's humbling.\n\n" +
-      "Music also shows up in my work: I built **Beatzy** (a music intelligence SaaS with real-time audio fingerprinting). " +
+      "Music also shows up in my work: I built **Beatzy** (a music analysis SaaS that finds a track's tempo, key, chords and mood). " +
       "It's basically where my two worlds collide.";
   }
 
@@ -120,7 +120,7 @@ export function searchPortfolio(query, rng = Math.random) {
   // 9. Learning / Current
   if (/learn|study|current|focus|building|working on|right now|next/.test(q)) {
     return "Currently I'm:\n\n" +
-      "• 🎵 Building **Beatzy**, a music intelligence SaaS with real-time audio fingerprinting\n" +
+      "• 🎵 Building **Beatzy**, a music analysis SaaS that finds a track's tempo, key, chords and mood\n" +
       "• 🧠 Going deep on **LLMs, RAG and GenAI** — retrieval pipelines, embeddings, evals and agentic workflows\n" +
       "• 🔨 Building **Translog** at HSH Technologies — an LLM-assisted air-freight quotation desk on FastAPI, Redis + RQ and Playwright\n" +
       `• ⚔️ Grinding **DSA in C++** on LeetCode (${LEETCODE_SOLVED}+ solved)\n` +
@@ -140,9 +140,9 @@ export function searchPortfolio(query, rng = Math.random) {
 
   // 11. Music Intelligence Engine (specific project focus)
   if (/music intelligence|intelligence engine|audio fingerprint|acrcloud|saas/.test(q)) {
-    return "**Beatzy** — music intelligence SaaS 🎵\n\n" +
-      "It's an audio fingerprinting + full-stack SaaS platform. Think Shazam-like capability but built as a developer tool.\n\n" +
-      "**Tech:** Python, ACRCloud API, React, Node.js\n\n" +
+    return "**Beatzy** — music analysis SaaS 🎵\n\n" +
+      "It identifies a song with ACRCloud or AcoustID, then works out its tempo, key, chords, mood and energy.\n\n" +
+      "**Tech:** React, Express, FastAPI, librosa, PostgreSQL, Redis\n\n" +
       "I'm currently building Beatzy.";
   }
 

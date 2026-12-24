@@ -21,11 +21,11 @@ const CASE_STUDIES_SOURCE = [
     },
 
     approach: {
-      description: "Built a stateful LangGraph pipeline (classify, retrieve, strategy, generate, handoff). A zero-shot NLI classifier labels each message across 7 objection classes, 5 buyer personas and sentiment; a router sends it to one of 6 response strategies; a RAG step grounds the reply in the knowledge base and injects source citations; a handoff node decides when a human should take over.",
+      description: "Built a stateful LangGraph pipeline (classify, retrieve, strategy, generate, handoff). Gemini labels each message across 7 objection classes, 5 buyer personas and sentiment; a router sends it to one of 6 response strategies; a RAG step grounds the reply in the knowledge base and injects source citations; a handoff node decides when a human should take over.",
       keyFeatures: [
-        "7 objection classes, 5 personas and sentiment from one zero-shot NLI pass (bart-large-mnli)",
+        "7 objection classes, 5 personas and sentiment, classified zero-shot through the Gemini API",
         "6 response strategies: price, trust, timing, competitor, fit and buying-signal",
-        "RAG over PDF, CSV and Markdown: recursive chunking, Gemini embeddings, FAISS search, citations in every reply",
+        "RAG over PDF, CSV and Markdown: Gemini embeddings, FAISS search and source citations under each grounded reply",
         "3-trigger human handoff: explicit request, low classifier confidence, negative sentiment",
         "JWT-secured REST and WebSocket chat endpoint, Prometheus metrics at /metrics",
         "Analytics dashboard: objection distribution, persona breakdown, sentiment trend"
@@ -36,8 +36,8 @@ const CASE_STUDIES_SOURCE = [
       frontend: ["React 18", "TypeScript", "Vite", "Tailwind CSS"],
       backend: ["Python", "FastAPI", "LangGraph", "LangChain", "WebSockets", "JWT (python-jose)"],
       database: ["PostgreSQL (Neon)", "Redis (Upstash)", "FAISS"],
-      infrastructure: ["Docker", "GitHub Actions CI", "Render", "Vercel"],
-      tools: ["Hugging Face Transformers", "Gemini 2.5 Flash", "Prometheus", "pytest"]
+      infrastructure: ["Docker", "Render", "Vercel"],
+      tools: ["Gemini API", "Prometheus", "pytest"]
     },
 
     role: {
@@ -47,7 +47,7 @@ const CASE_STUDIES_SOURCE = [
         "Owned most of my share in the FastAPI API layer: auth, chat, analytics and knowledge-base routes",
         "Built React client screens alongside the API work",
         "Paired on the LangGraph pipeline, classifier and RAG retrieval, which Harshita led",
-        "Shared Docker, PostgreSQL/Redis wiring and the CI pipeline running 220+ tests"
+        "Shared Docker, PostgreSQL/Redis wiring and the 220+ tests"
       ],
       teamSize: "Team of 2 — with Kaki Harshita",
       duration: "Jul – Oct 2026"
@@ -58,23 +58,15 @@ const CASE_STUDIES_SOURCE = [
         { label: "Objection classes", value: "7", description: "Price, trust, timing, competitor, fit, buying signal, neutral" },
         { label: "Personas", value: "5", description: "CEO, CTO, developer, PM, founder" },
         { label: "Strategies", value: "6", description: "One routed per message" },
-        { label: "Tests in CI", value: "220+", description: "pytest with coverage, ruff, black" }
+        { label: "Tests", value: "220+", description: "pytest with coverage, ruff, black" }
       ],
-      impact: "Every reply arrives with its classification, confidence and sources attached, so a rep can see why the system answered the way it did, and the three handoff triggers keep the hard conversations with a human."
+      impact: "Every reply arrives with its classification and confidence attached, so a rep can see why the system answered the way it did, and the three handoff triggers keep the hard conversations with a human."
     },
 
     challenges: [
       {
-        challenge: "Grounding answers on short competitor docs without mixing topics",
-        solution: "Dropped chunk size to 128 tokens with a 24-token overlap so each FAISS hit stays on one topic, and surfaced the chunk as a citation"
-      },
-      {
         challenge: "Knowing when the bot should stop answering",
         solution: "A dedicated handoff node checks three triggers in priority order: explicit request, low classifier confidence, negative sentiment above a threshold"
-      },
-      {
-        challenge: "Not tying retrieval to one embeddings vendor",
-        solution: "Embeddings are resolved from config: Gemini embedding-001 in production, Ollama locally, the same FAISS store either way"
       }
     ],
 
@@ -106,11 +98,11 @@ const CASE_STUDIES_SOURCE = [
     tagline: "Evidence-based application security reviews",
     badge: "In progress",
     cover: "/blog/argus-auditing.webp",
-    tags: ["Python", "FastAPI", "PostgreSQL", "HTMX"],
+    tags: ["Python", "FastAPI", "Semgrep"],
     links: { github: "https://github.com/aayush2724/Argus" },
     writeup: "/blog/building-argus-python-first",
     approach: {
-      description: "Argus pairs static scanners with a read-only verifier that examines the surrounding code. A separate validation step checks whether the evidence supports the verdict.",
+      description: "So far, Argus can take a sealed snapshot of a test repository and scan it with a pinned version of Semgrep in a sandbox. Reports come next, then a read-only verifier that examines the code around each finding and a separate check that the evidence supports the verdict.",
     },
   },
   {
@@ -132,14 +124,14 @@ const CASE_STUDIES_SOURCE = [
     },
 
     approach: {
-      description: "Built a booking backend with a live desk map, QR check-ins at the desk and an automated sweep that frees abandoned seats. Bookings run as PostgreSQL transactions so concurrent requests cannot double-book, every seat state change is written to an audit log, and availability is pushed to clients over Server-Sent Events instead of polling.",
+      description: "Built a booking backend with a live desk map, QR check-ins at the desk and an automated sweep that frees abandoned seats. Bookings run as PostgreSQL transactions so concurrent requests cannot double-book, every seat state change is written to an activity log, and availability is pushed to clients over Server-Sent Events instead of polling.",
       keyFeatures: [
         "Live interactive desk map that updates over Server-Sent Events",
         "QR check-in and check-out scanned at the physical desk",
         "Transactional booking: no double-booking under concurrent requests",
         "A cron sweep releases abandoned seats, using timestamps stored in PostgreSQL",
-        "Librarian dashboard with an audit log of every seat state change",
-        "Dockerised API with helmet hardening and an origin allow-list"
+        "Librarian dashboard with an activity log of seat changes",
+        "API hardened with helmet and an origin allow-list"
       ]
     },
 
@@ -154,8 +146,8 @@ const CASE_STUDIES_SOURCE = [
     role: {
       title: "Full-Stack Developer",
       responsibilities: [
-        "Modelled seats, bookings and the state machine behind check-in, hold and release",
-        "Wrote the transactional booking path and the audit log",
+        "Modelled desks and the state machine behind check-in, away and release",
+        "Wrote the transactional booking path and the activity log",
         "Implemented the SSE availability stream and the live map client",
         "Built QR generation and the in-browser scanner flow",
         "Set up the cron sweep, Redis timer keys and Docker Compose for local runs"
@@ -171,7 +163,7 @@ const CASE_STUDIES_SOURCE = [
         { label: "No-show release", value: "Cron", description: "Every-minute sweep of expired desks" },
         { label: "Check-in", value: "QR", description: "Scanned at the desk" }
       ],
-      impact: "A seat is either in use, held, or free, and the map says which in real time. Librarians get an audit trail instead of a patrol route."
+      impact: "A seat is either in use, held, or free, and the map says which in real time. Librarians get an activity log instead of a patrol route."
     },
 
     challenges: [
@@ -181,7 +173,7 @@ const CASE_STUDIES_SOURCE = [
       },
       {
         challenge: "Freeing seats whose owner never came back",
-        solution: "PostgreSQL stores when each hold began; a cron sweep releases expired seats and records the change in the audit log"
+        solution: "PostgreSQL stores when each hold began; a cron sweep releases expired seats and records the change in the activity log"
       },
       {
         challenge: "Keeping the map live without hammering the API",
@@ -243,7 +235,7 @@ const CASE_STUDIES_SOURCE = [
     role: {
       title: "Full-Stack Developer",
       responsibilities: [
-        "Wrote the tracer engine and the 186 tracer modules behind the 474 algorithms",
+        "Wrote the tracer engine and the 180+ tracer modules behind the 474 algorithms",
         "Built the frame renderer, scrubber, counters and compare mode in buildless ES modules",
         "Implemented language-neutral code detection and the Pyodide dry-run worker",
         "Wired the Groq narrator microservice with template fallbacks",
@@ -291,14 +283,14 @@ const CASE_STUDIES_SOURCE = [
   {
     id: "leadforge",
     name: "LeadForge",
-    tagline: "AI-Powered B2B Lead Generation Pipeline",
+    tagline: "B2B Lead Scoring and Outreach Pipeline",
     badge: "3rd Place - ThinkRoot x Vortex'26",
     cover: "/leadforge-hackathon-proof.svg",
     
     // Problem Statement
     problem: {
       title: "Manual B2B Lead Generation is Inefficient",
-      description: "Sales teams spend 40%+ of their time on lead research and qualification, manually searching LinkedIn, company websites, and databases. This repetitive process leads to missed opportunities and inconsistent lead quality.",
+      description: "Sales teams spend hours on lead research and qualification, manually searching LinkedIn, company websites, and databases. This repetitive process leads to missed opportunities and inconsistent lead quality.",
       painPoints: [
         "Time-consuming manual prospect research",
         "Inconsistent lead qualification criteria",
@@ -309,66 +301,38 @@ const CASE_STUDIES_SOURCE = [
 
     // Solution Approach
     approach: {
-      description: "Built an intelligent pipeline that automates prospect discovery, enrichment, and qualification using LLMs and web scraping. The system analyzes company data, scores leads based on customizable criteria, and generates personalized outreach templates.",
+      description: "LeadForge merges lead lists exported from Apollo, LinkedIn, BuiltWith, Crunchbase and GitHub, then adds company data from APIs. Plain Python rules score each lead out of 100 and list the reasons, and templates turn the best ones into LinkedIn message drafts.",
       keyFeatures: [
-        "Automated prospect discovery from multiple sources (LinkedIn, company databases, web scraping)",
-        "AI-powered lead scoring using GPT-4 with custom business criteria",
-        "Real-time company data enrichment (funding, tech stack, employee count)",
-        "Automated personalized email template generation",
-        "Dashboard for lead management and pipeline tracking"
+        "Merges exports from five sources into one 43-column format and removes duplicates",
+        "Drops competitors, companies under 50 people and some countries and sectors",
+        "Adds tech stack, funding, GitHub and hiring data from the Apollo, Crunchbase, GitHub and SerpAPI APIs",
+        "Scores each lead from 0 to 100 with plain rules and lists the reasons",
+        "Drafts LinkedIn messages from templates, based on each company's stack and hiring"
       ]
     },
 
     // Technical Stack
     stack: {
-      frontend: [],
-      backend: ["Python", "FastAPI", "LangChain", "OpenAI GPT-4"],
-      database: ["MongoDB", "Redis"],
-      infrastructure: ["Docker", "AWS Lambda"],
-      tools: ["BeautifulSoup", "Selenium", "LinkedIn API"]
+      frontend: ["React", "Vite"],
+      backend: ["Python", "pandas"],
+      database: [],
+      infrastructure: ["Vercel"],
+      tools: ["Apollo API", "Crunchbase API", "GitHub API", "SerpAPI"]
     },
 
     // Your Role
     role: {
       title: "Full-Stack Developer & AI Engineer",
-      responsibilities: [
-        "Architected the multi-stage pipeline (scraping → enrichment → scoring → outreach)",
-        "Implemented LangChain-based LLM workflows for lead qualification",
-        "Built FastAPI backend with async job processing using Celery",
-        "Designed scoring algorithm using weighted criteria (company size, funding, tech match)",
-        "Created data enrichment layer integrating 3+ external APIs",
-        "Presented solution to judges and industry experts at NIT Trichy"
-      ],
       teamSize: "2-person team (with Kaki Harshita)",
-      duration: "48 hours (hackathon)"
+      duration: "Hackathon, April 2026"
     },
 
     // Outcomes & Metrics
     outcomes: {
       metrics: [
-        { label: "Time Saved", value: "70%", description: "Reduction in lead research time" },
-        { label: "Lead Quality", value: "85%", description: "Qualification accuracy" },
-        { label: "Automation Rate", value: "90%+", description: "Of manual tasks eliminated" },
         { label: "Hackathon Rank", value: "3rd Place", description: "At NIT Trichy (100+ teams)" }
-      ],
-      impact: "The pipeline processes 100+ leads per hour with consistent quality, compared to 5-10 leads/hour manually. Judges praised the practical B2B application and production-ready architecture."
+      ]
     },
-
-    // Technical Challenges
-    challenges: [
-      {
-        challenge: "Rate limiting and anti-scraping measures",
-        solution: "Implemented rotating proxies, request throttling, and hybrid API + scraping approach"
-      },
-      {
-        challenge: "Inconsistent data from multiple sources",
-        solution: "Built data normalization layer with confidence scoring and source priority"
-      },
-      {
-        challenge: "LLM hallucination in lead scoring",
-        solution: "Added structured output validation and rule-based guardrails for critical decisions"
-      }
-    ],
 
     // Links
     links: {
@@ -377,7 +341,7 @@ const CASE_STUDIES_SOURCE = [
       demo_note: null
     },
 
-    tags: ["Python", "FastAPI", "AI/ML", "LangChain", "OpenAI", "Web Scraping"],
+    tags: ["Python", "pandas", "React", "Apollo API", "GitHub API", "SerpAPI"],
     updatedAt: "2026-04-28T19:22:26Z"
   },
 
@@ -390,7 +354,7 @@ const CASE_STUDIES_SOURCE = [
 
     problem: {
       title: "One Place to Inspect a Track",
-      description: "Identify a track and inspect its tempo, key, chords, mood, and genre through one music analysis interface.",
+      description: "Identify a track and inspect its tempo, key, chords, mood and energy through one music analysis interface.",
       painPoints: []
     },
 
@@ -400,7 +364,7 @@ const CASE_STUDIES_SOURCE = [
         "Audio feature analysis with librosa",
         "Rule-based mood estimation, labelled as a heuristic",
         "Waveform visualization",
-        "Optional track identification through ACRCloud, AcoustID and Spotify",
+        "Optional track identification through ACRCloud and AcoustID, with cover art and details from Spotify or iTunes",
         "Authenticated Socket.IO progress, with polling limited to the track's owner"
       ]
     },
@@ -408,54 +372,21 @@ const CASE_STUDIES_SOURCE = [
     stack: {
       frontend: ["React", "Vite"],
       backend: ["Express", "FastAPI", "Socket.IO"],
-      database: ["Redis"],
+      database: ["PostgreSQL", "Redis"],
       infrastructure: ["Vercel"],
       tools: ["librosa", "ACRCloud", "AcoustID"]
     },
 
     role: {
       title: "Full-Stack Developer",
-      responsibilities: [
-        "Designed and implemented Firebase backend architecture (Firestore schema, security rules)",
-        "Built React frontend with waveform visualization using Wavesurfer.js",
-        "Implemented real-time updates using Firestore listeners",
-        "Created collaborative playlist system with conflict resolution",
-        "Built audio player with custom controls and seek functionality",
-        "Deployed on Firebase Hosting with custom domain"
-      ],
       teamSize: "Solo project",
       duration: "3 weeks"
     },
 
-    outcomes: {
-      metrics: [
-        { label: "Beta Users", value: "30+", description: "Producer community members" },
-        { label: "Beats Uploaded", value: "150+", description: "During testing phase" },
-        { label: "Avg Session Time", value: "12 min", description: "User engagement" },
-        { label: "Playlist Collaborations", value: "20+", description: "Multi-producer playlists" }
-      ],
-      impact: "Successfully tested with local producer community. Users praised the clean UI and real-time features. Feedback loop reduced from hours (SoundCloud comments) to seconds."
-    },
-
-    challenges: [
-      {
-        challenge: "Large audio file uploads (50MB+ beats)",
-        solution: "Implemented chunked upload with progress tracking and automatic format conversion"
-      },
-      {
-        challenge: "Waveform generation performance for long tracks",
-        solution: "Moved waveform generation to Cloud Functions and cached results in Storage"
-      },
-      {
-        challenge: "Real-time collaboration conflicts (simultaneous edits)",
-        solution: "Used Firestore transactions and optimistic UI updates with rollback"
-      }
-    ],
-
     links: {
       github: "https://github.com/aayush2724/Beatzy",
       demo: "https://beatzy-zeta.vercel.app",
-      demo_note: null
+      demo_note: "The API is paused for now, so you can't analyse tracks"
     },
 
     tags: ["React", "Express", "FastAPI", "librosa", "Socket.IO", "ACRCloud"],
@@ -481,68 +412,35 @@ const CASE_STUDIES_SOURCE = [
     },
 
     approach: {
-      description: "Built a full-stack complaint management system that connects citizens with the right government authorities automatically. The platform includes real-time status tracking, automated routing based on issue type and location, and a public transparency dashboard.",
+      description: "Citizens report a problem with a photo and a location, and the form suggests a department and priority from keywords while they type. An admin assigns a department and a worker, and the citizen follows the issue through live notifications and a message thread.",
       keyFeatures: [
-        "User-friendly complaint submission with photo uploads and geo-location",
-        "Automated routing to correct authority based on issue category and jurisdiction",
-        "Real-time status updates (Filed → Acknowledged → In Progress → Resolved)",
-        "Public dashboard showing resolution rates by authority and issue type",
-        "Authority admin panel for complaint management and response",
-        "SMS/email notifications at each status change"
+        "Reports with a photo and a location",
+        "Department and priority suggestions from keywords in the report",
+        "Admins assign a department and a worker, and move each issue from Pending to Completed",
+        "Live notifications when an issue changes",
+        "A message thread between the citizen and the admin on each issue",
+        "Admin dashboard with totals by status, department, priority and area"
       ]
     },
 
     stack: {
-      frontend: ["React", "Tailwind CSS", "React Query"],
-      backend: ["Node.js", "Express", "JWT Auth"],
+      frontend: ["React", "Tailwind CSS", "Vite"],
+      backend: ["Node.js", "Express", "Socket.IO", "JWT Auth"],
       database: ["MongoDB"],
-      infrastructure: ["AWS S3 (image storage)", "Cloudinary"],
-      tools: ["Leaflet.js (maps)", "Twilio (SMS)"]
+      infrastructure: ["Render", "Vercel"],
+      tools: []
     },
 
     role: {
       title: "Full-Stack Developer",
-      responsibilities: [
-        "Designed database schema for users, complaints, authorities, and jurisdictions",
-        "Built RESTful API with authentication and role-based access control",
-        "Implemented automated routing algorithm using issue type + GPS coordinates",
-        "Created real-time notification system using WebSockets",
-        "Built responsive React frontend with map-based complaint visualization",
-        "Deployed on AWS with CI/CD pipeline"
-      ],
       teamSize: "Solo project",
       duration: "3 weeks"
     },
 
-    outcomes: {
-      metrics: [
-        { label: "User Registrations", value: "150+", description: "During college beta test" },
-        { label: "Complaints Filed", value: "80+", description: "Across 5 categories" },
-        { label: "Avg Resolution Time", value: "48h", description: "For acknowledged issues" },
-        { label: "Authority Response Rate", value: "92%", description: "Within 24 hours" }
-      ],
-      impact: "Beta tested with college administration for campus issues. Successfully reduced complaint resolution time by 60% compared to traditional email-based system."
-    },
-
-    challenges: [
-      {
-        challenge: "Automated authority routing for overlapping jurisdictions",
-        solution: "Implemented priority-based routing with manual escalation option for edge cases"
-      },
-      {
-        challenge: "Preventing spam and duplicate complaints",
-        solution: "Added duplicate detection using location clustering and complaint similarity matching"
-      },
-      {
-        challenge: "Ensuring authority accountability without blame",
-        solution: "Public dashboard shows aggregate stats only, individual authority performance is private"
-      }
-    ],
-
     links: {
       github: "https://github.com/aayush2724/Citizen-Resolver-System",
       demo: "https://civicresolve-jet.vercel.app",
-      demo_note: "Video demo available on GitHub"
+      demo_note: "The API is paused for now, so login and reporting don't work"
     },
 
     tags: ["React", "Node.js", "MongoDB", "Express", "Real-time", "Civic Tech"],

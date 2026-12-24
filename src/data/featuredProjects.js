@@ -34,7 +34,7 @@ const FEATURED_SOURCE = [
     id: 16,
     title: "Argus",
     description: "I’m building a security review tool that checks scanner alerts against the source code and shows reviewers the evidence behind each finding.",
-    tags: ["Python", "FastAPI", "PostgreSQL", "HTMX"],
+    tags: ["Python", "FastAPI", "Semgrep"],
     link: "https://github.com/aayush2724/Argus",
     image: "/blog/argus-auditing.webp",
     badge: "In progress",
@@ -53,7 +53,7 @@ const FEATURED_SOURCE = [
   {
     id: 5,
     title: "Beatzy",
-    description: "Identify a track and inspect its tempo, key, chords, mood, and genre through one music analysis interface.",
+    description: "Identify a track and inspect its tempo, key, chords, mood and energy through one music analysis interface.",
     tags: ["React", "Web Audio", "ACRCloud"],
     link: "https://github.com/aayush2724/Beatzy",
     demo: "https://beatzy-zeta.vercel.app",
@@ -86,8 +86,8 @@ const FEATURED_SOURCE = [
   {
     id: 4,
     title: "LeadForge",
-    description: "A lead research and tracking tool built during the NIT Trichy hackathon, where the team placed third.",
-    tags: ["Python", "AI", "FastAPI"],
+    description: "A lead research and scoring tool I built with Kaki Harshita at the NIT Trichy hackathon, where we placed third.",
+    tags: ["Python", "pandas", "React"],
     link: "https://github.com/aayush2724/LeadForge",
     demo: "https://leadforge-876cf6-11q5x.thinkroot.app/",
     image: "/leadforge-hackathon-proof.svg",

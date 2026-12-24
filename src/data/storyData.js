@@ -180,7 +180,7 @@ export const achievements = [
   {
     id: "hackathonPodium",
     title: "Hackathon Podium",
-    description: "Secured 3rd place at ThinkRoot × Vortex'26 (NIT Trichy) with LeadForge (P95.AI Lead Engine), an AI B2B lead pipeline built in 24 hours.",
+    description: "Secured 3rd place at ThinkRoot × Vortex'26 (NIT Trichy) with LeadForge (P95.AI Lead Engine), a B2B lead pipeline built with Kaki Harshita.",
     tag: "3rd · NIT Trichy",
   },
   {

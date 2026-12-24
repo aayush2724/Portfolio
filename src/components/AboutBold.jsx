@@ -41,9 +41,9 @@ export default function AboutBold() {
                 My experience includes two months of freelance work with Outlier AI, testing model performance and evaluating response quality.
               </p>
               <p className="text-base md:text-lg leading-relaxed" style={{ color: "var(--muted)" }}>
-                I'm currently building <span style={{ color: "var(--fg)" }}>Beatzy</span>, a music intelligence SaaS
-                with real-time audio fingerprinting. I recently shipped Auralis, an AI sales bot that reached the
-                Innovac grand finale, and built LeadForge, an AI B2B lead pipeline that placed third at NIT Trichy.
+                I'm currently building <span style={{ color: "var(--fg)" }}>Beatzy</span>, a music analysis SaaS
+                that identifies tracks and works out their tempo, key, chords and mood. I recently shipped Auralis, an AI sales bot that reached the
+                Innovac grand finale, and Kaki Harshita and I built LeadForge, a B2B lead pipeline that placed third at NIT Trichy.
                 I like exploring unfamiliar codebases, testing new ideas with AI-native tools, and shipping quickly.
               </p>
               <p className="text-base md:text-lg leading-relaxed" style={{ color: "var(--muted)" }}>
