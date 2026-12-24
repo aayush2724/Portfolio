@@ -63,7 +63,7 @@ Cause lists contain people's names. The bot stores case numbers but not party na
 
 Sunwai runs on my machine and is still being tested. It isn't public yet. The jump rules come mostly from one day of data, so I want more recorded court days before anyone depends on them.
 
-It's an independent project and isn't connected to the High Court. The official board and cause list always come first.
+I'm building it at HSH Technologies, and it isn't connected to the High Court. The official board and cause list always come first.
 
 ## What I learned
 

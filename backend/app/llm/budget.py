@@ -16,7 +16,7 @@ from app.llm.provider import Usage
 # USD per million tokens (input, output). OpenRouter list prices, 2026-11-08.
 DEFAULT_PRICES: dict[str, tuple[float, float]] = {
     "nvidia/nemotron-3.5-super-vl:free": (0.0, 0.0),
-    "recursive/flint-v1.0:free": (0.0, 0.0),
+    "nvidia/nemotron-3.5-lightning:free": (0.0, 0.0),
     "nvidia/nemotron-3-ultra-550b-a55b:free": (0.0, 0.0),
     "google/gemma-4-31b-it:free": (0.0, 0.0),
     "google/gemma-4-26b-a4b-it:free": (0.0, 0.0),

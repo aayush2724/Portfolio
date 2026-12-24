@@ -80,7 +80,7 @@ async def test_error_mapping(provider):
 async def test_fallback_models_are_sent_as_an_openrouter_route():
     import json
 
-    p = OpenAICompatibleProvider(api_key="sk-test", fallback_models=["b/free", "a/free"], reasoning_effort="low")  # noqa: S106
+    p = OpenAICompatibleProvider(api_key="sk-test", fallback_models=["b/free", "a/free"], reasoning_effort="none")  # noqa: S106
     try:
         with respx.mock(assert_all_called=True) as mock:
             route = mock.post(URL).mock(
@@ -97,6 +97,6 @@ async def test_fallback_models_are_sent_as_an_openrouter_route():
         body = json.loads(route.calls.last.request.content)
         assert body["model"] == "a/free" and body["models"] == ["a/free", "b/free"]  # primary first, no duplicate
         assert c.model == "b/free"  # the model that actually answered is reported
-        assert body["reasoning"] == {"effort": "low", "exclude": True}
+        assert body["reasoning"] == {"effort": "none", "exclude": True}
     finally:
         await p.aclose()

@@ -11,7 +11,7 @@ import portfolioData from "../data/portfolioData.json"
 import { projects } from "../data/projects"
 
 const projectKeywords = {
-  "Translog": ["translog", "freight", "quotation", "hsh", "internship"],
+  "Translog": ["translog", "freight", "quotation"],
   "DeskGuard": ["deskguard", "desk guard", "seat booking", "library seat", "ghost seat"],
   "AlgoVision": ["algovision", "algo vision", "visualizer", "algorithm", "sorting"],
   "LeadForge": ["leadforge", "lead forge", "lead"],
@@ -38,6 +38,21 @@ export function searchPortfolio(query, rng = Math.random) {
     return "I worked with **Outlier AI** as a freelancer for **two months**, testing AI model performance and evaluating responses for quality and accuracy.";
   }
 
+  if (/\b(sunwai|hsh|internship)\b/.test(q)) {
+    return "I'm a backend and AI intern at **HSH Technologies**. I built **Translog**, an AI-assisted air-freight quotation desk, and I'm now building **Sunwai**, a Telegram bot that alerts advocates when a court is close to reaching their case.\n\n[How Sunwai works](/blog/building-sunwai-a-court-display-board-tracker)";
+  }
+
+  // Before the single projects: on a project's page the panel puts that project's name in front of the question.
+  if (/\b(ai|ml|machine learning|deep learning|llms?|gen ?ai)\b/.test(q) && /\bprojects\b/.test(q)) {
+    return "My AI and ML projects:\n\n" +
+      "- **Auralis**: a sales assistant built on LangGraph, with Gemini and document search\n" +
+      "- **Translog**: a language model turns shipment emails into the details an air-freight quote needs, built at HSH Technologies\n" +
+      "- **This site's assistant**: answers from stored project facts and cites its sources\n" +
+      "- **Argus**: a security review tool in progress. Its AI reviewer is planned but not built yet\n\n" +
+      "**Smaller AI features:** AlgoVision explains steps with a language model, MindFlow uses Gemini for suggestions, and MedVerify reads documents with OCR and spaCy.\n\n" +
+      "Ask me about any project for details and links.";
+  }
+
   // 2. Specific Projects
   for (const p of projects) {
     const keywords = projectKeywords[p.name] || [p.name.toLowerCase()];
@@ -55,10 +70,10 @@ export function searchPortfolio(query, rng = Math.random) {
     const lc = portfolioData.leetcode;
     if (lc?.stats) {
       return `Here's my LeetCode breakdown:\n\n` +
-        `• **${lc.stats.totalSolved}** problems solved (${lc.stats.easy} easy, ${lc.stats.medium} medium, ${lc.stats.hard} hard)\n` +
-        `• **${lc.streak}**-day longest streak this year\n` +
-        `• **${lc.totalActiveDays}** active days in the last year\n` +
-        `• Counted across both of my accounts\n\n` +
+        `- **${lc.stats.totalSolved}** problems solved (${lc.stats.easy} easy, ${lc.stats.medium} medium, ${lc.stats.hard} hard)\n` +
+        `- **${lc.streak}**-day longest streak this year\n` +
+        `- **${lc.totalActiveDays}** active days in the last year\n` +
+        `- Counted across both of my accounts\n\n` +
         `I grind DSA daily in **C++** — mostly trees, graphs, DP, and binary search.`;
     }
     return `I'm active on LeetCode — currently at ${LEETCODE_SOLVED}+ problems and counting. I focus on C++ and aim for consistency over streaks.`;
@@ -68,10 +83,10 @@ export function searchPortfolio(query, rng = Math.random) {
   if (/hackathon|win|won|competition|innovac|thinkroot|vortex|goldman|samsung|ennovatex|panic|deadline|trophy|prize|final round|finalist|top 200|8700/.test(q)) {
     return "I compete in hackathons with my teammate **Kaki Harshita** under our team **Panic-At-The-Deadline** 🏆\n\n" +
       "**Highlights:**\n" +
-      "• 🥉 **3rd Place** at ThinkRoot x Vortex'26 (NIT Trichy) — built [LeadForge](https://github.com/aayush2724/LeadForge), a B2B lead pipeline\n" +
-      "• 🚀 **Auralis** reached the Innovac grand finale — **top 200 of 8,700+ teams**\n" +
-      "• 🚀 **Goldman Sachs India Hackathon 2026** — multi-agent drone routing optimization in C++\n" +
-      "• 📱 **Samsung ennovateX AX Hackathon** — *Phantom Memory*, a 3-tier adaptive memory pipeline for mobile agents\n\n" +
+      "- 🥉 **3rd Place** at ThinkRoot x Vortex'26 (NIT Trichy) — built [LeadForge](https://github.com/aayush2724/LeadForge), a B2B lead pipeline\n" +
+      "- 🚀 **Auralis** reached the Innovac grand finale — **top 200 of 8,700+ teams**\n" +
+      "- 🚀 **Goldman Sachs India Hackathon 2026** — multi-agent drone routing optimization in C++\n" +
+      "- 📱 **Samsung ennovateX AX Hackathon** — *Phantom Memory*, a 3-tier adaptive memory pipeline for mobile agents\n\n" +
       "We work well under pressure — hence the team name 😄";
   }
 
@@ -90,10 +105,10 @@ export function searchPortfolio(query, rng = Math.random) {
   // 6. Contact / Socials / Hire
   if (/contact|hire|email|connect|social|linkedin|instagram|resume|reach|collab/.test(q)) {
     return "Let's connect!\n\n" +
-      "• 📧 **Email:** [aayush2615@gmail.com](mailto:aayush2615@gmail.com)\n" +
-      "• 💼 **LinkedIn:** [linkedin.com/in/aayush2724](https://linkedin.com/in/aayush2724)\n" +
-      `• 💻 **GitHub:** [github.com/aayush2724](https://github.com/aayush2724) (${REPO_COUNT} repos)\n` +
-      "• 📸 **Instagram:** [@aayussh.27](https://instagram.com/aayussh.27)\n\n" +
+      "- 📧 **Email:** [aayush2615@gmail.com](mailto:aayush2615@gmail.com)\n" +
+      "- 💼 **LinkedIn:** [linkedin.com/in/aayush2724](https://linkedin.com/in/aayush2724)\n" +
+      `- 💻 **GitHub:** [github.com/aayush2724](https://github.com/aayush2724) (${REPO_COUNT} repos)\n` +
+      "- 📸 **Instagram:** [@aayussh.27](https://instagram.com/aayussh.27)\n\n" +
       "Currently **open to remote internships, freelance projects, and collaborations**. Drop me an email!";
   }
 
@@ -110,9 +125,9 @@ export function searchPortfolio(query, rng = Math.random) {
     const latest = sorted[0];
     return `I've shipped **${REPO_COUNT} public repos** spanning AI, full-stack, civic tech, and music tech.\n\n` +
       `**Recent work:**\n` +
-      `• **${latest.name}** — ${latest.desc}\n` +
-      `• **Translog** — LLM-assisted air-freight quotation desk, built at HSH Technologies\n` +
-      `• **AlgoVision** — algorithm learning engine with 474 live tracers\n\n` +
+      `- **${latest.name}** — ${latest.desc}\n` +
+      `- **Translog** — LLM-assisted air-freight quotation desk, built at HSH Technologies\n` +
+      `- **AlgoVision** — algorithm learning engine with 474 live tracers\n\n` +
       `**Proudest:** LeadForge (3rd place at ThinkRoot x Vortex'26), Auralis, Translog\n\n` +
       `Ask me about any specific project for details!`;
   }
@@ -120,12 +135,12 @@ export function searchPortfolio(query, rng = Math.random) {
   // 9. Learning / Current
   if (/learn|study|current|focus|building|working on|right now|next/.test(q)) {
     return "Currently I'm:\n\n" +
-      "• 🎵 Building **Beatzy**, a music analysis SaaS that finds a track's tempo, key, chords and mood\n" +
-      "• 🧠 Going deep on **LLMs, RAG and GenAI** — retrieval pipelines, embeddings, evals and agentic workflows\n" +
-      "• 🔨 Building **Translog** at HSH Technologies — an LLM-assisted air-freight quotation desk on FastAPI, Redis + RQ and Playwright\n" +
-      `• ⚔️ Grinding **DSA in C++** on LeetCode (${LEETCODE_SOLVED}+ solved)\n` +
-      "• 🎸 Still trying to nail **Stairway to Heaven** on guitar\n" +
-      "• 🔍 Looking for **remote internships, freelance projects, and collaborations**\n\n" +
+      "- 🎵 Building **Beatzy**, a music analysis SaaS that finds a track's tempo, key, chords and mood\n" +
+      "- 🧠 Going deep on **LLMs, RAG and GenAI** — retrieval pipelines, embeddings, evals and agentic workflows\n" +
+      "- 🔨 Building **Translog** at HSH Technologies — an LLM-assisted air-freight quotation desk on FastAPI, Redis + RQ and Playwright\n" +
+      `- ⚔️ Grinding **DSA in C++** on LeetCode (${LEETCODE_SOLVED}+ solved)\n` +
+      "- 🎸 Still trying to nail **Stairway to Heaven** on guitar\n" +
+      "- 🔍 Looking for **remote internships, freelance projects, and collaborations**\n\n" +
       "I'm a third-year B.E. CSE (AI & ML) student at **NIE, Mysore** — always shipping something.";
   }
 
@@ -158,9 +173,9 @@ export function searchPortfolio(query, rng = Math.random) {
   // 13. GitHub specifics
   if (/github|repos|repository|open source|contribution|star/.test(q)) {
     return "Here's my GitHub snapshot:\n\n" +
-      `• **${REPO_COUNT} public repositories** across JavaScript, Python, TypeScript, HTML, CSS, C++\n` +
-      `• **${CONTRIBUTIONS}+ contributions** this year\n` +
-      "• **GitHub Pro** with YOLO 🪂 and Pull Shark 🦈 achievements\n\n" +
+      `- **${REPO_COUNT} public repositories** across JavaScript, Python, TypeScript, HTML, CSS, C++\n` +
+      `- **${CONTRIBUTIONS}+ contributions** this year\n` +
+      "- **GitHub Pro** with YOLO 🪂 and Pull Shark 🦈 achievements\n\n" +
       "**Popular repos:** Portfolio, Beatzy, Citizen-Resolver-System, LeadForge\n\n" +
       "Check it out: [github.com/aayush2724](https://github.com/aayush2724)";
   }

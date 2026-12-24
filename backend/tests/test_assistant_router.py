@@ -75,8 +75,6 @@ def test_skill_and_technology_questions():
     p = plan("Which projects use FastAPI?")
     assert p.intent == Intent.skill_evidence
     assert p.tools[0].name == ToolName.search_skill_evidence and p.tools[0].args["skill"] == "FastAPI"
-    p = plan("Explore my AI/ML projects.")
-    assert p.intent == Intent.skill_evidence and p.tools[0].args["skill"] == "LangGraph"
     p = plan("Explain my backend engineering work.")
     assert p.intent == Intent.skill_evidence and p.tools[0].args["skill"] == "FastAPI"
     p = plan("What technologies have I worked with?")
@@ -112,6 +110,27 @@ def test_translog_questions_use_the_public_site_copy():
     assert [t.name for t in p.tools] == [ToolName.get_profile, ToolName.get_project_details]
     assert p.tools[1].args == {"project_slug": "auralis"}
     assert plan("what did you build during your internship at HSH?").tools[0].name == ToolName.get_profile
+    assert plan("What is Sunwai?").tools[0].name == ToolName.get_profile
+
+
+def test_ai_questions_list_every_ai_project_from_the_profile():
+    from app.assistant.profile import PROFILE_ITEMS
+
+    for text, ctx in (
+        ("Explore my AI/ML projects.", None),
+        ("Explore my AI/ML projects.", "deskguard"),
+        ("Which projects use machine learning?", None),
+        ("What is Argus?", None),
+    ):
+        p = plan(text, ctx)
+        assert p.intent == Intent.profile_question and [t.name for t in p.tools] == [ToolName.get_profile], text
+    assert plan("How does the AI work?", ctx="auralis").project_slugs == ["auralis"]
+
+    entry = next(i for i in PROFILE_ITEMS if i["title"] == "AI and ML projects")["text"]
+    for name in ("Auralis", "Translog", "Argus", "AlgoVision", "MindFlow", "MedVerify"):
+        assert name in entry
+    # Vetra is not published on the site, so the assistant must not bring it up (docs/SECURITY.md).
+    assert not any("vetra" in i["text"].lower() for i in PROFILE_ITEMS)
 
 
 def test_translog_profile_entry_is_site_copy_and_names_the_public_repo():

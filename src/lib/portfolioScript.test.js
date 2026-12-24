@@ -14,6 +14,18 @@ describe("scripted portfolio guide (offline fallback)", () => {
     expect(out).toMatch(/github\.com\/aayush2724\/DeskGuard/)
   })
 
+  it("covers both internship projects", () => {
+    expect(searchPortfolio("what did you do at HSH?", first)).toMatch(/Translog.*Sunwai/s)
+  })
+
+  it("lists every AI project for the panel's suggested question", () => {
+    const out = searchPortfolio("Explore my AI/ML projects.", first)
+    for (const name of ["Auralis", "Translog", "Argus", "AlgoVision", "MindFlow", "MedVerify"]) expect(out).toContain(name)
+    // On a project's page the panel puts that project's name first.
+    expect(searchPortfolio("DeskGuard Explore my AI/ML projects.", first)).toBe(out)
+    expect(searchPortfolio("Auralis how does the AI work?", first)).toMatch(/^\*\*Auralis\*\*/)
+  })
+
   it("answers LeetCode questions from synced stats", () => {
     expect(searchPortfolio("what are your leetcode stats", first)).toMatch(/problems solved|LeetCode/)
   })

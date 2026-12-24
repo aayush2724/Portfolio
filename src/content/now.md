@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-21
+updated: 2026-12-24
 ---
 
 What I'm actually doing at the moment, in the spirit of nownownow.com. A bio says who I am; this says what I'm up to.
@@ -7,6 +7,7 @@ What I'm actually doing at the moment, in the spirit of nownownow.com. A bio say
 ## Building
 - I’m building Beatzy, a music analysis SaaS that identifies tracks and works out their tempo, key, chords and mood.
 - I’m building Translog at HSH Technologies, an LLM-assisted air-freight quote desk. Lately I’ve been improving the dashboard across mailboxes and routing first-time booking requests to operators for review.
+- I’m also building Sunwai at HSH Technologies, a Telegram bot that alerts advocates when a court is close to reaching their case. I’m still testing it.
 - I added an assistant to this portfolio that answers questions about my projects using a PostgreSQL knowledge base of project facts and sources.
 
 ## Learning

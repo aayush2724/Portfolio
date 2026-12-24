@@ -49,16 +49,16 @@ SKILL_AFTER = re.compile(
     re.I,
 )
 
-# Translog is not in the knowledge base (owner decision 2026-11-09); questions about it are
-# answered from the site's own public description via the profile tool.
-TRANSLOG = re.compile(r"\b(translog|hsh( technologies)?|air[- ]freight|quotation desk|internship|intern)\b", re.I)
+# Translog, Sunwai and Argus are not in the knowledge base (owner decision 2026-11-09 on Translog); questions
+# about them are answered from the site's own public description via the profile tool.
+TRANSLOG = re.compile(
+    r"\b(translog|sunwai|argus|hsh( technologies)?|air[- ]freight|quotation desk|internship|intern)\b", re.I
+)
+
+# AI work has no single technology to search for, so the profile lists it.
+AI_ML = re.compile(r"\b(ai|ml|machine learning|deep learning|artificial intelligence|llms?|gen ?ai)\b", re.I)
 
 CATEGORY_SKILLS = {
-    "ai": "LangGraph",
-    "ml": "scikit-learn",
-    "machine learning": "scikit-learn",
-    "llm": "LangChain",
-    "genai": "LangChain",
     "rag": "FAISS",
     "backend": "FastAPI",
     "frontend": "React",
@@ -136,6 +136,9 @@ class IntentRouter:
             intent = Intent.project_comparison if COMPARE.search(text) and others else Intent.profile_question
             return Plan(intent=intent, project_slugs=others, tools=calls[:3])
         ctx = context_slug if context_slug in self.slugs else None
+        # On a project's page "the AI" means that project's, unless the visitor asks about projects in general.
+        if AI_ML.search(text) and not mentioned and (ctx is None or re.search(r"\bprojects\b", text, re.I)):
+            return Plan(intent=Intent.profile_question, tools=[ToolCall(name=ToolName.get_profile, args={})])
         subjects = mentioned or ([ctx] if ctx else [])
         tools: list[ToolCall] = []
 

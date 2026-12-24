@@ -45,8 +45,9 @@ class Settings(BaseSettings):
     # per account; when a call is refused the site falls back to the scripted guide.
     llm_chat_model: str = "nvidia/nemotron-3.5-super-vl:free"
     # Any single free model can be throttled upstream at busy times (seen 2026-11-09 with Gemma), so
-    # OpenRouter is given an ordered list and moves on when one is busy. Comma-separated.
-    llm_fallback_models: str = "recursive/flint-v1.0:free,google/gemma-4-31b-it:free"
+    # OpenRouter is given an ordered list and moves on when one is busy. Comma-separated. List only models
+    # whose thinking can be switched off: the others reject llm_reasoning_effort "none".
+    llm_fallback_models: str = "nvidia/nemotron-3.5-lightning:free,google/gemma-4-31b-it:free"
     # Repository analysis (M3+): free as well (owner decision 2026-11-09). Every result is reviewed by
     # the owner before anything is published, and invalid model output is rejected by validation.
     llm_analysis_model: str = "nvidia/nemotron-3.5-super-vl:free"
@@ -58,9 +59,9 @@ class Settings(BaseSettings):
     include_private_repos: bool = False
     llm_timeout_seconds: float = 25.0
     # Reasoning models (Nemotron) can spend the whole output budget thinking and return no text.
-    # Measured 2026-11-09 on the Auralis architecture question: "minimal" gives first text at ~10 s and
-    # a complete answer at ~14 s ("low": 18 s / 28 s). Empty string = let the model decide.
-    llm_reasoning_effort: str = "minimal"
+    # Nemotron has no effort levels, so "minimal" still let it think: visitors waited 13-35 s for the first
+    # word (measured live 2026-12-24). "none" switches thinking off. Empty string = let the model decide.
+    llm_reasoning_effort: str = "none"
     llm_daily_budget_usd: float = 2.0
     # Free models cost $0, so the dollar budget cannot protect the account's free quota (about 1,000
     # requests a day on OpenRouter). This caps model requests per UTC day across chat and analysis.

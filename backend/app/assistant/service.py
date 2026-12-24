@@ -15,6 +15,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
+import anyio
 import structlog
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -277,12 +278,10 @@ class AssistantService:
                     while True:
                         remaining = deadline - time.monotonic()
                         if remaining <= 0:
-                            await _cancel(pending)
                             raise LLMTimeout("answer took too long")
                         done, _ = await asyncio.wait({pending}, timeout=min(10.0, remaining))
                         if not done:
                             if await is_disconnected():
-                                await _cancel(pending)
                                 outcome = "disconnected"
                                 return
                             yield HEARTBEAT
@@ -301,7 +300,12 @@ class AssistantService:
                             completion = event
                         pending = asyncio.ensure_future(agen.__anext__())
                 finally:
-                    await agen.aclose()
+                    # The read may still be running, and the generator can't close until it stops: without
+                    # this the model keeps working for a visitor who has left. Shielded because their
+                    # leaving cancels every await in this task.
+                    with anyio.CancelScope(shield=True):
+                        await _cancel(pending)
+                        await agen.aclose()
                 if completion is not None:
                     usage, model = completion.usage, completion.model
                     final_text = completion.text or final_text
@@ -321,6 +325,10 @@ class AssistantService:
             if outcome == "canned":
                 yield sse("final", {"text": final_text, "grounding_dropped": 0})
                 yield sse("sources", [])
+        except (asyncio.CancelledError, GeneratorExit):
+            # The visitor left: the server cancels this task, or drops the stream between two words.
+            outcome = "disconnected"
+            raise
         except LLMRateLimited:
             outcome = "error"
             yield sse(
@@ -345,32 +353,33 @@ class AssistantService:
             yield sse("error", {"code": "internal", "message": "Something went wrong on our side."})
         finally:
             latency_ms = int((time.perf_counter() - prepared.started) * 1000)
-            message_id = await self._persist(
-                session_factory,
-                prepared,
-                intent,
-                tools_used,
-                usage,
-                model,
-                latency_ms,
-                dropped,
-                outcome,
-                final_text,
-                answer_started=answer_started,
-                prompt_chars=prompt_chars,
-            )
-            if outcome != "disconnected":
-                yield sse(
-                    "done",
-                    {
-                        "message_id": str(message_id) if message_id else None,
-                        "tokens_in": usage.prompt_tokens,
-                        "tokens_out": usage.completion_tokens,
-                        "latency_ms": latency_ms,
-                        "model": model if outcome == "ok" else None,
-                        "outcome": outcome,
-                    },
+            with anyio.CancelScope(shield=True):  # a question counts even when the visitor has left
+                message_id = await self._persist(
+                    session_factory,
+                    prepared,
+                    intent,
+                    tools_used,
+                    usage,
+                    model,
+                    latency_ms,
+                    dropped,
+                    outcome,
+                    final_text,
+                    answer_started=answer_started,
+                    prompt_chars=prompt_chars,
                 )
+        # Not in the `finally`: a stream that is being closed must not send anything more.
+        yield sse(
+            "done",
+            {
+                "message_id": str(message_id) if message_id else None,
+                "tokens_in": usage.prompt_tokens,
+                "tokens_out": usage.completion_tokens,
+                "latency_ms": latency_ms,
+                "model": model if outcome == "ok" else None,
+                "outcome": outcome,
+            },
+        )
 
     async def _persist(
         self,

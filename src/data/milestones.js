@@ -63,7 +63,7 @@ export const MILESTONES = [
     year: 2026,
     image: "/blog/freight-pricing.webp",
     title: "Backend & AI Intern — HSH Technologies",
-    description: "Building Translog, an LLM-assisted air-freight quotation desk live for two client mailboxes: a Redis + RQ job pipeline, Playwright rate automation and a hand-labelled LLM evaluation harness.",
+    description: "Building Translog, an LLM-assisted air-freight quotation desk live for two client mailboxes: a Redis + RQ job pipeline, Playwright rate automation and a hand-labelled LLM evaluation harness. Also building Sunwai, a Telegram bot that alerts advocates when a court is close to reaching their case.",
   },
   {
     year: 2026,
