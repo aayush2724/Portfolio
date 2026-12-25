@@ -291,6 +291,7 @@ export default function Island({ place, visit, saveVisit }) {
   const [playerName, setPlayerName] = useState(loadName)
   const [ready, setReady] = useState(false)
   const [problem, setProblem] = useState("")
+  const [problemDetail, setProblemDetail] = useState("")
   const [attempt, setAttempt] = useState(0)
   const [level, setLevel] = useState(() => savedLevel() || "auto")
   const [feel, setFeel] = useState(savedFeel)
@@ -629,6 +630,7 @@ export default function Island({ place, visit, saveVisit }) {
       <ErrorBoundary key={level + attempt} fallback={<div className="world" />} onError={(error) => {
         leave()
         setReady(false)
+        setProblemDetail(error?.message || String(error))
         setProblem(graphicsHelp[error.message] || "The city couldn’t finish loading. Try again with lower graphics settings.")
       }}>
         <div
@@ -740,6 +742,7 @@ export default function Island({ place, visit, saveVisit }) {
             setLevel("low")
             setAttempt((n) => n + 1)
           }}>Retry on Low</button>
+          {problemDetail && <details className="graphics-details"><summary>Technical details</summary><code>{problemDetail}</code></details>}
           {textLink}
         </Title>
       ) : !playing ? (

@@ -8,7 +8,8 @@ import { POSTS } from "./posts"
 const index = readFileSync("index.html", "utf8")
 
 it("home page words match index.html", () => {
-  expect(index).toMatch(/<div id="root">\s*<main[\s\S]*href="\/resume.pdf"/)
+  expect(index).toMatch(/<div id="root">\s*<main[\s\S]*href="\/#hero"/)
+  expect(index).toContain("Loading portfolio")
   expect(index).toContain(`<title>${HOME_META.title}</title>`)
   expect(index).toContain(`<meta name="description" content="${HOME_META.description}" />`)
   expect(index).toContain(`<link rel="canonical" href="${SITE_URL}${HOME_META.path}" />`)

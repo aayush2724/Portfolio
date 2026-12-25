@@ -205,6 +205,8 @@ it("goes back to the title, not to dead controls, when the city stops for good",
   rerender(<Island {...page.props} />)
   broken = false
   expect(screen.getByRole("alert").textContent).toMatch(/couldn’t finish loading/)
+  expect(screen.getByText("Technical details")).toBeTruthy()
+  expect(screen.getByText("no 3D")).toBeTruthy()
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aayush Kumar")
   expect(screen.getByRole("link", { name: "Text version" })).toBeTruthy()
   expect(screen.queryByRole("button", { name: "Pause" })).toBeNull()

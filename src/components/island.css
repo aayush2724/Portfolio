@@ -1282,3 +1282,26 @@
     transition: none;
   }
 }
+
+.graphics-details {
+  max-width: 34rem;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.graphics-details summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-top: 10px;
+  cursor: pointer;
+}
+.graphics-details code {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--glass);
+  color: var(--fg);
+  font: 12px/1.45 "JetBrains Mono", monospace;
+}

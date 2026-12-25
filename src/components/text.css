@@ -3352,3 +3352,34 @@ html[data-intro] .phone-launcher.btn {
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
 }
+
+/* On phones, keep the introduction focused on the two ways into the portfolio. */
+@media (max-width: 600px) {
+  .hero-foot {
+    display: none;
+  }
+  .hero-copy {
+    width: 100%;
+  }
+  .hero .ways {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hero .ways .btn {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    padding-inline: 6px;
+    white-space: normal;
+    text-align: center;
+  }
+  .hero-tools {
+    justify-content: flex-start;
+    gap: 0 clamp(14px, 5vw, 24px);
+  }
+}
+@media (max-width: 360px) {
+  .hero .ways {
+    grid-template-columns: 1fr;
+  }
+}

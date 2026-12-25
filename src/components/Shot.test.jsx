@@ -3,9 +3,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { act, cleanup, fireEvent, render } from "@testing-library/react"
 import Shot from "./Shot"
 
-let watchers
+let watchers, cores
 const see = (isIntersecting) => act(() => watchers.forEach((tell) => tell([{ isIntersecting }])))
 beforeEach(() => {
+  // jsdom reports the host CPU count, which can put CI in low-power mode.
+  cores = vi.spyOn(navigator, "hardwareConcurrency", "get").mockReturnValue(8)
   vi.useFakeTimers()
   watchers = new Set()
   window.matchMedia = vi.fn(() => ({ matches: false, addListener() {}, addEventListener() {}, removeEventListener() {} }))
@@ -33,6 +35,7 @@ afterEach(() => {
 it("fetches a film only when it is near, and lets it rest while the page scrolls", () => {
   const { play, pause } = HTMLMediaElement.prototype
   const { container } = render(<Shot name="stats" film="wide" />)
+  expect(container.querySelector("video")).not.toBeNull()
   expect(container.querySelector("source[src]")).toBeNull()
 
   see(true) // near
@@ -53,6 +56,13 @@ it("fetches a film only when it is near, and lets it rest while the page scrolls
   fireEvent.scroll(window)
   vi.advanceTimersByTime(500)
   expect(play).toHaveBeenCalledTimes(2)
+})
+
+it("keeps the still picture on a four-core device", () => {
+  cores.mockReturnValue(4)
+  const { container } = render(<Shot name="stats" film="wide" />)
+  expect(container.querySelector("img").getAttribute("src")).toBe("/city/stats.webp")
+  expect(container.querySelector("video")).toBeNull()
 })
 
 it("has no film for visitors who switched motion off", () => {
