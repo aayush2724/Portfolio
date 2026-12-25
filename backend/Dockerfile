@@ -1,6 +1,8 @@
 # Render (Docker runtime). Migrations run at start so a deploy is self-contained.
 FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
+# A deploy also brings the site's current project copy into the database (app/main.py).
+ENV SEED_ON_START=1
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 WORKDIR /srv
 COPY pyproject.toml uv.lock .python-version ./

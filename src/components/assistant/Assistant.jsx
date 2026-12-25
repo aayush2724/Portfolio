@@ -151,11 +151,13 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
       if (!trimmed || stateRef.current.busy || (stateRef.current.mode === "unknown" && !stateRef.current.waking)) return
       const userId = nextId()
       const replyId = nextId()
+      // The suggested questions are about the whole portfolio, also on a single project's page.
+      const slug = SUGGESTED_PROMPTS.includes(trimmed) ? null : projectSlug
       dispatch({ type: "user", id: userId, text: trimmed })
       const current = stateRef.current
       if (current.mode !== "live") {
         dispatch({ type: "assistant_start", id: replyId, offline: true })
-        scriptedReply(replyId, trimmed, current.mode === "unknown" ? "The live assistant is still waking up, so here is the scripted guide's answer:\n\n" : "", projectSlug)
+        scriptedReply(replyId, trimmed, current.mode === "unknown" ? "The live assistant is still waking up, so here is the scripted guide's answer:\n\n" : "", slug)
         return
       }
       dispatch({ type: "assistant_start", id: replyId })
@@ -171,7 +173,7 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
         for await (const ev of streamChat({
           sessionId: getSessionId(),
           message: trimmed,
-          projectSlug,
+          projectSlug: slug,
           history,
           signal: controller.signal,
           onFirstByte: () => {
@@ -195,7 +197,7 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
             const why = code === "llm_rate_limited" || code === "llm_unavailable"
               ? "The live assistant has reached its free usage limit for now"
               : "The live assistant couldn't finish that answer"
-            scriptedReply(replyId, trimmed, `${why}, so here is the scripted guide's answer:\n\n`, projectSlug)
+            scriptedReply(replyId, trimmed, `${why}, so here is the scripted guide's answer:\n\n`, slug)
           }
         }
         if (!finished) dispatch({ type: "done", id: replyId })
@@ -209,12 +211,12 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
             return
           }
           if (err.code === "budget_exhausted") {
-            scriptedReply(replyId, trimmed, "The live assistant is resting for today (daily budget reached). Here is the scripted guide's answer instead:\n\n", projectSlug)
+            scriptedReply(replyId, trimmed, "The live assistant is resting for today (daily budget reached). Here is the scripted guide's answer instead:\n\n", slug)
             return
           }
           if (err.code === "assistant_offline" || err.status >= 500) {
             dispatch({ type: "mode", mode: "offline" })
-            scriptedReply(replyId, trimmed, "The live assistant is unavailable right now, so here is the scripted guide's answer:\n\n", projectSlug)
+            scriptedReply(replyId, trimmed, "The live assistant is unavailable right now, so here is the scripted guide's answer:\n\n", slug)
             return
           }
           dispatch({ type: "error", id: replyId, code: err.code, text: err.message || "The assistant could not answer that." })
@@ -222,7 +224,7 @@ export default function Assistant({ probeDelays = PROBE_DELAYS_MS, probeTimeoutM
         }
         // Network failure or a sleeping instance that never woke: fall back, and stay offline for this visit.
         dispatch({ type: "mode", mode: "offline" })
-        scriptedReply(replyId, trimmed, "I couldn't reach the live assistant, so here is the scripted guide's answer:\n\n", projectSlug)
+        scriptedReply(replyId, trimmed, "I couldn't reach the live assistant, so here is the scripted guide's answer:\n\n", slug)
       } finally {
         clearTimeout(wakeTimer)
         if (abortRef.current === controller) abortRef.current = null

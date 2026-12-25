@@ -13,7 +13,7 @@ Owner replied 2026-11-08: "use translog as well, i'll give open router's api key
 
 | # | Decision | Outcome |
 |---|---|---|
-| D1 | Translog (private, built at HSH Technologies): ingest the repository, or portfolio copy only? | **Revised 2026-11-09: excluded for now.** Public repositories only (`INCLUDE_PRIVATE_REPOS=false`); Translog removed from the slug map and seed. |
+| D1 | Translog (private, built at HSH Technologies): ingest the repository, or portfolio copy only? | **Revised 2026-11-09: excluded for now.** Public repositories only (`INCLUDE_PRIVATE_REPOS=false`); Translog removed from the slug map and seed. Its repository is public now and the site has its page (added 2026-12-19), so the seed includes the site's copy of it; its README has not been ingested yet. |
 | D2 | Canonical Auralis repository | Default taken: `aayush2724/Auralis`; deck link fixed in M1 |
 | D3 | MindFlow attribution and description | Default taken: `co-built`; both descriptions seeded as `claimed` and listed for the owner in the claims review |
 | D4 | Visitor Management vs CheckMate (one repo, two projects) | **Resolved from evidence:** the `CheckMate` repo README is "Enterprise Visitor & Security Tracking" (Express/MongoDB/Twilio). `visitor-management` → `CheckMate`. The chess entries keep no repository; owner to decide whether to drop them |
@@ -46,7 +46,7 @@ Credentials the owner creates (never committed): OpenRouter API key; GitHub fine
 | chatroom | chatroom | — | — | `aayush2724/chatRoom` (private) | README never loads today |
 | mindflow | — | MindFlow | #14 | `aayush2724/MindFlow` (fork) | D3 |
 | medverify | — | MedVerify | — | `aayush2724/MedVerify` | |
-| translog | — | — | — | `aayush2724/Translog` (private) | **Excluded** (owner, 2026-11-09): not in the slug map, seed or knowledge base |
+| translog | translog | Translog | 15 | `aayush2724/Translog` | Excluded while its repository was private (owner, 2026-11-09); in the slug map since 2026-12-19 and in the seed since 2026-12-24 |
 | vetra | — | — | — | `aayush2724/Vetra` | candidate "new project" |
 | urjasetu | — | — | — | `aayush2724/UrjaSetu` | candidate, under development |
 
@@ -110,7 +110,7 @@ Credentials the owner creates (never committed): OpenRouter API key; GitHub fine
 
 - `src/components/assistant/*` replacing the body of `PortfolioBot.jsx` (launcher/tuck/dialog/a11y preserved): greeting + 5 suggested prompts, project-context pill, streaming bubbles, `Sources` list, states (loading/streaming/error/limited/offline→scripted fallback). `src/lib/assistantClient.js` (fetch + ReadableStream SSE parser, abort on close). `src/lib/session.js` (UUID in `sessionStorage`).
 - `renderMarkdown` ctx flags `images:false`, `linkHosts`. Unit test that an image and an off-list link are dropped.
-- `ProjectStage.jsx` third action **Ask AI**; `CaseStudyBody.jsx` **Ask about this project**; `Shell.jsx` `ask <q>`; `App.jsx` mounts the assistant on all routes and listens for `assistant:open`.
+- `ProjectStage.jsx` third action **Ask AI**; `CaseStudyPage.jsx` **Ask about this project**; `Shell.jsx` `ask <q>`; `App.jsx` mounts the assistant on all routes and listens for `assistant:open`.
 - `vite.config.js` test include `.test.jsx`; devDeps `jsdom`, `@testing-library/react`, `@testing-library/user-event`; component tests with `// @vitest-environment jsdom`: opens/closes, focus returns to launcher, project context pill set from card, streaming renders, error state, offline fallback answers from the scripted engine.
 - `vercel.json` `connect-src` += API origin; `VITE_API_URL` documented.
 - `privacy.html`: add the assistant to "Requests your browser makes to other services" (API host, LLM provider named per D5, what is sent, metrics-only storage and retention per D9). Ships **with** M2 because merging M2 deploys to production.

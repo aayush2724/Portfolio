@@ -2,10 +2,9 @@ import { useEffect, useState } from "react"
 import { soundOn, setSound, SOUND_EVENT } from "../lib/sound"
 
 /**
- * The site's one sound switch (soft guitar loop, UI ticks, HQ door plucks —
- * see lib/sound.js): four equaliser bars that move while sound is
- * on and rest low while it is off. Same state everywhere it appears (the top
- * bar, the dock on case-study/blog pages, phone page rails).
+ * The site's one sound switch (UI ticks and the strings of
+ * Beyond code, see lib/sound.js): four equaliser bars that move while sound is
+ * on and rest low while it is off. Same state everywhere it appears.
  */
 export default function SoundToggle({ className = "", style, labelled = false }) {
   const [on, setOn] = useState(soundOn)
@@ -21,16 +20,16 @@ export default function SoundToggle({ className = "", style, labelled = false })
       onClick={() => setSound(!on)}
       aria-pressed={on}
       aria-label="Site sound"
-      title={on ? "Sound on — click to mute" : "Sound off — click for soft guitar"}
-      className={`inline-flex items-center gap-2 transition-colors hover:text-[var(--fg)] ${labelled ? "" : "-m-3.5 p-3.5"} ${className}`}
-      style={{ color: on ? "var(--fg)" : "var(--muted)", ...style }}
+      title={on ? "Sound on, click to mute" : "Enable interface sounds and playable strings"}
+      className={`sound-toggle ${className}`}
+      style={style}
     >
       <span aria-hidden="true" className={`sound-bars flex h-3.5 items-end gap-[2px] ${on ? "is-on" : ""}`}>
         {[0, 1, 2, 3].map((i) => (
           <span key={i} style={{ animationDelay: `${i * -0.27}s`, background: on ? "var(--accent)" : "currentColor" }} />
         ))}
       </span>
-      {labelled && <span className="font-mono text-[11px] uppercase tracking-[0.16em]">{on ? "sound on" : "sound off"}</span>}
+      {labelled && <span>{on ? "Sound on" : "Sound off"}</span>}
     </button>
   )
 }

@@ -24,7 +24,7 @@ export const LADDER = [
   { name: "Redis" },
   { name: "Docker" },
   { name: "LangChain" },
-  { name: "Shipped 🚀" },
+  { name: "Shipped" },
 ]
 
 export const WIN_LEVEL = LADDER.length - 1

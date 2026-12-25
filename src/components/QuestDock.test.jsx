@@ -8,7 +8,8 @@ import { parseRoute } from "../lib/route"
 // Through the real router, so the two cannot drift apart again.
 const routeFor = (path) => parseRoute(new URL(path, "https://site.test"))
 
-vi.mock("./Dock", () => ({ useScene: () => null }))
+vi.mock("../context/useScene", () => ({ useScene: () => null }))
+vi.mock("./Radar", () => ({ default: () => null }))
 
 afterEach(() => {
   cleanup()
@@ -21,12 +22,12 @@ it("rewards a skill filter and a real blog post once across visits", () => {
     fireEvent(window, new CustomEvent("filter-projects", { detail: { skills: ["Python"] } }))
   filter()
   filter()
-  expect(screen.getByText("LVL 01 · 100 XP")).toBeTruthy()
+  expect(screen.getByText("Level 1 · 100 XP")).toBeTruthy()
   view.rerender(<QuestDock route={routeFor("/blog/missing")} />)
-  expect(screen.getByText("LVL 01 · 100 XP")).toBeTruthy()
+  expect(screen.getByText("Level 1 · 100 XP")).toBeTruthy()
   const post = routeFor(`/blog/${POSTS[0].slug}`)
   view.rerender(<QuestDock route={post} />)
   view.unmount()
   render(<QuestDock route={post} />)
-  expect(screen.getByText("LVL 02 · 200 XP")).toBeTruthy()
+  expect(screen.getByText("Level 2 · 200 XP")).toBeTruthy()
 })

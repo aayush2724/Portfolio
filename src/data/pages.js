@@ -10,7 +10,7 @@ export const HOME_META = {
   path: "/",
   title: "Aayush Kumar — Backend & AI Engineer & CS Student",
   description:
-    "Explore Aayush Kumar’s 3D portfolio world: an interactive island filled with projects, writing, milestones and the work behind them.",
+    "Explore Aayush Kumar’s backend and AI projects, engineering notes, skills and experience building APIs and AI tools.",
 }
 
 export const BLOG_META = {

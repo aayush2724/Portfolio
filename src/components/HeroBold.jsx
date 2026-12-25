@@ -1,96 +1,90 @@
-import { motion, useReducedMotion, useSpring } from "framer-motion"
-import { ArrowUpRight, MapPin, Terminal } from "lucide-react"
+import { useLayoutEffect } from "react"
+import { openAssistant } from "../lib/assistantEvents"
+import { ArrowDown, CarFront, MessageCircle, Terminal } from "lucide-react"
+import { PlaylistButton } from "./Playlist"
+import Shot from "./Shot"
+import { Name, useAgo } from "./Title"
 import { LEETCODE_SOLVED, REPO_COUNT, HACKATHONS } from "../data/stats"
 import { useIstClock } from "../context/useIstClock"
+import { useLook } from "../lib/look"
 
 const stats = [
-  ["stats", LEETCODE_SOLVED, "+", "DSA problems solved"],
-  ["projects", REPO_COUNT, "+", "Projects shipped"],
-  ["achievements", HACKATHONS, "×", "Hackathon finalist"],
+  ["stats", LEETCODE_SOLVED + "+", "Problems solved"],
+  ["projects", REPO_COUNT, "Public repos"],
+  ["achievements", HACKATHONS + "×", "Hackathon finalist"],
 ]
-// Stickers around the portrait: the stack that recurs across the case studies.
+// The stack that recurs across the case studies.
 const stack = ["Python", "FastAPI", "LangGraph", "PostgreSQL", "Docker"]
 
-// DOM property names, so the intro can hand this to an Image (TextPortfolio.jsx).
-export const PORTRAIT = {
-  sizes: "(max-width: 767px) 78vw, (max-width: 1200px) 34vw, 420px",
-  srcset: "/portrait-448.webp 448w, /portrait-896.webp 896w",
-  src: "/portrait-896.jpg",
-}
-
-export default function HeroBold({ introDone = true }) {
+/** The title screen of the city, for reading: the same bridge, the same car, the same name. */
+export default function HeroBold() {
+  // The opening has its own controls. The floating ones take over once it leaves.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const hero = document.getElementById("hero")
+    root.toggleAttribute("data-intro", hero.getBoundingClientRect().bottom > 0)
+    const observer = new IntersectionObserver(([entry]) => root.toggleAttribute("data-intro", entry.isIntersecting))
+    observer.observe(hero)
+    return () => {
+      observer.disconnect()
+      root.removeAttribute("data-intro")
+    }
+  }, [])
   const time = useIstClock()
-  const reduced = useReducedMotion()
-  const rotateX = useSpring(0, { stiffness: 180, damping: 20 })
-  const rotateY = useSpring(0, { stiffness: 180, damping: 20 })
-
-  function tiltPortrait(event) {
-    if (reduced || event.pointerType !== "mouse") return
-    const rect = event.currentTarget.getBoundingClientRect()
-    rotateX.set(12 * (0.5 - (event.clientY - rect.top) / rect.height))
-    rotateY.set(16 * ((event.clientX - rect.left) / rect.width - 0.5))
-  }
-
+  const { paint } = useLook()
   return (
-    <section id="hero" className="skyline-hero" data-ready={introDone}>
-      <div className="hero-scene">
-        <div className="hero-copy">
-          <span className="hero-location">
-            <MapPin size={16} /> Mysore, India · {time} IST
-          </span>
-          <h1>
-            Aayush <span>Kumar</span>
-          </h1>
-          <h2>Backend &amp; AI Engineer</h2>
+    <section id="hero" className="hero" style={{ "--ago": useAgo() }}>
+      <Shot name="bridge" large eager film="both">
+        {paint && <span className="car-paint" />}
+      </Shot>
+      <div className="hero-copy">
+        <div className="hero-who">
+          <img src="/portrait-448.webp" width="448" height="595" alt="Aayush Kumar" />
           <p>
-            I build APIs and AI tools at HSH Technologies, study computer science at NIE Mysore and lead our
-            OWASP student chapter.
+            <b>
+              <span className="dot" /> Open to work
+            </b>
+            <span>Mysore, India · {time} IST</span>
           </p>
-          <div className="hero-actions">
-            <a href="#projects">
-              View projects <ArrowUpRight size={19} />
-            </a>
-            <button onClick={() => window.dispatchEvent(new CustomEvent("open-shell"))}>
-              <Terminal size={18} /> Open shell
-            </button>
-          </div>
         </div>
-        <motion.div
-          className="hero-character"
-          style={reduced ? undefined : { transformPerspective: 950, rotate: 2, rotateX, rotateY }}
-          onPointerMove={tiltPortrait}
-          onPointerLeave={() => {
-            rotateX.set(0)
-            rotateY.set(0)
-          }}
-        >
-          <img
-            src={PORTRAIT.src}
-            srcSet={PORTRAIT.srcset}
-            sizes={PORTRAIT.sizes}
-            width="896"
-            height="1190"
-            alt="Aayush Kumar"
-            loading="eager"
-          />
-          <span>Open to work</span>
-          <ul className="hero-stickers" aria-label="Tech stack">
-            {stack.map((tool) => (
-              <li key={tool}>{tool}</li>
-            ))}
-          </ul>
-        </motion.div>
-      </div>
-      <nav aria-label="Highlights">
-        {stats.map(([id, end, suffix, label]) => (
-          <a key={id} href={"#" + id}>
-            <strong>
-              {end}{suffix}
-            </strong>
-            {label}
+        <Name />
+        <h2>Backend &amp; AI Engineer</h2>
+        <p>
+          I build APIs and AI tools at HSH Technologies. I study computer science at NIE Mysore and lead our OWASP student chapter.
+        </p>
+        <div className="ways">
+          <a href="#projects" className="btn go big">
+            View projects <ArrowDown size={18} strokeWidth={1.75} />
           </a>
-        ))}
-      </nav>
+          <a href="/#world" className="btn big">
+            <CarFront size={20} strokeWidth={1.75} /> Drive the 3D city
+          </a>
+        </div>
+        <div className="hero-tools">
+          <button type="button" aria-label="Ask the portfolio assistant" onClick={() => openAssistant()}>
+            <MessageCircle size={17} /> Ask AI
+          </button>
+          <button type="button" aria-label="Open shell" onClick={() => window.dispatchEvent(new CustomEvent("open-shell"))}>
+            <Terminal size={17} /> Shell
+          </button>
+          <PlaylistButton />
+        </div>
+      </div>
+      <div className="hero-foot">
+        <ul aria-label="Tech stack">
+          {stack.map((tool) => (
+            <li key={tool}>{tool}</li>
+          ))}
+        </ul>
+        <nav aria-label="Highlights" className="highlights">
+          {stats.map(([id, figure, label]) => (
+            <a key={id} href={"#" + id}>
+              <strong>{figure}</strong>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
     </section>
   )
 }

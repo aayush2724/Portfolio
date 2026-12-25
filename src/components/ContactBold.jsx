@@ -1,123 +1,74 @@
-import { motion } from "framer-motion"
+import { useState } from "react"
+import { ArrowUpRight, Check, Copy, Download } from "lucide-react"
 import Reveal from "./Reveal"
-import SectionHead from "./SectionHead"
+import Rise from "./Rise"
+import Shot from "./Shot"
+import { PlaceTag } from "./SectionHead"
 import { useIstClock } from "../context/useIstClock"
 
-/**
- * Ghost signature: the name, huge and barely-there, rising and brightening as
- * the page bottoms out — the site signs itself off. Transform + opacity only.
- */
-
+const EMAIL = "aayush2615@gmail.com"
 const LINKS = [
   { name: "GitHub", url: "https://github.com/aayush2724" },
   { name: "LinkedIn", url: "https://linkedin.com/in/aayush2724" },
   { name: "Instagram", url: "https://instagram.com/aayussh.27" },
 ]
 
-function Row({ label, children }) {
-  return (
-    <div className="grid grid-cols-[6.5rem_1fr] items-baseline gap-4 border-b py-4 md:grid-cols-[7.5rem_1fr]" style={{ borderColor: "var(--line)" }}>
-      <dt className="font-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--muted)" }}>
-        {label}
-      </dt>
-      <dd style={{ color: "var(--fg)" }}>{children}</dd>
-    </div>
-  )
-}
-
+/** The lighthouse: one clear thing to do, and the particulars under it. */
 export default function ContactBold() {
   const time = useIstClock()
+  const [copyStatus, setCopyStatus] = useState("")
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+      setCopyStatus("Copied")
+    } catch {
+      setCopyStatus("Select the email address above to copy it")
+    }
+    setTimeout(() => setCopyStatus(""), 3500)
+  }
   return (
-    <section id="contact" className="relative py-32 px-6 md:px-16">
-      <div className="mx-auto max-w-6xl 2xl:max-w-[88vw]">
-        
-        <SectionHead id="contact" path="~/contact" meta="say hello" className="!mb-10" />
-
-        {/* Framed closing card — the page's single "reach out" moment:
-            heading, email and socials on one yaros-style stage. */}
-        <Reveal>
-          <div
-            className="relative overflow-hidden rounded-[2rem] border px-8 py-14 md:px-16 md:py-20 mb-20"
-            style={{ borderColor: "var(--line)", background: "var(--surface)" }}
-          >
-            {/* Light streaks — blur baked into the gradients */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background: [
-                  "radial-gradient(40% 130% at 78% 50%, rgba(138,185,149,0.16), transparent 70%)",
-                  "radial-gradient(18% 120% at 62% 40%, rgba(182,215,184,0.10), transparent 75%)",
-                  "radial-gradient(22% 140% at 90% 60%, rgba(122,155,129,0.12), transparent 70%)",
-                ].join(", "),
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none"
-              style={{
-                background:
-                  "radial-gradient(60% 90% at 30% 100%, rgba(164,195,169,0.08), transparent 70%)",
-              }}
-            />
-
-            <div className="relative z-10 grid gap-14 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-end md:gap-16">
-              <div>
-                <h2 className="chapter-title mb-10">Contact</h2>
-
-                {/* Email */}
-                <motion.a
-                  href="mailto:aayush2615@gmail.com"
-                  className="inline-block font-display text-2xl md:text-4xl relative group break-all"
-                  style={{ color: "var(--fg)" }}
-                  whileHover={{ scale: 1.02 }}
-                >
-                  aayush2615@gmail.com
-                  <motion.div
-                    className="absolute bottom-0 left-0 h-1 rounded-full"
-                    style={{ background: "var(--accent)" }}
-                    initial={{ width: 0 }}
-                    whileInView={{ width: "100%" }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8, delay: 0.3 }}
-                  />
-                </motion.a>
-
-                <div className="mt-8">
-                  <a href="/resume.pdf" download="Aayush_Kumar_Resume.pdf" className="inline-flex rounded-full border px-5 py-3 text-sm font-semibold transition-colors hover:text-[var(--accent)]" style={{ borderColor: "var(--line)", color: "var(--fg)" }}>
-                    Download résumé
-                  </a>
-                </div>
-              </div>
-
-              {/* The particulars, ruled like About's facts */}
-              <dl className="border-t text-[15px]" style={{ borderColor: "var(--line)" }}>
-                <Row label="Open to">Internships, full-time roles, freelance</Row>
-                <Row label="Based in">
-                  Mysore, India <span style={{ color: "var(--muted)" }}>· {time} IST</span>
-                </Row>
-                <Row label="Currently">Backend & AI intern, HSH Technologies</Row>
-                <Row label="Elsewhere">
-                  <span className="flex flex-wrap gap-x-5 gap-y-2.5">
-                    {LINKS.map((link) => (
-                      <a
-                        key={link.name}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link-underline transition-colors hover:text-[var(--accent)]"
-                      >
-                        {link.name} ↗
-                      </a>
-                    ))}
-                  </span>
-                </Row>
-              </dl>
-            </div>
+    <section id="contact" className="scene full" aria-labelledby="contact-title">
+      <Shot name="contact" film="wide" />
+      <Reveal className="column">
+        <PlaceTag id="contact" />
+        <Rise id="contact-title" text="Contact" />
+        <a href={"mailto:" + EMAIL} className="email">
+          {EMAIL}
+        </a>
+        <div className="ways">
+          <button type="button" className="btn go big" onClick={copy}>
+            {copyStatus === "Copied" ? <Check size={18} strokeWidth={1.75} /> : <Copy size={18} strokeWidth={1.75} />}
+            <span aria-live="polite">{copyStatus || "Copy email"}</span>
+          </button>
+          <a href="/resume.pdf" download="Aayush_Kumar_Resume.pdf" className="btn big">
+            <Download size={18} strokeWidth={1.75} /> Download résumé
+          </a>
+        </div>
+        <dl className="particulars">
+          <div>
+            <dt>Open to</dt>
+            <dd>Internships, full-time roles, freelance</dd>
           </div>
-        </Reveal>
-
-      </div>
+          <div>
+            <dt>Based in</dt>
+            <dd>Mysore, India · {time} IST</dd>
+          </div>
+          <div>
+            <dt>Currently</dt>
+            <dd>Backend & AI intern, HSH Technologies</dd>
+          </div>
+          <div>
+            <dt>Elsewhere</dt>
+            <dd>
+              {LINKS.map((link) => (
+                <a key={link.name} href={link.url} target="_blank" rel="noopener noreferrer" className="quiet-link">
+                  {link.name} <ArrowUpRight size={16} strokeWidth={1.75} />
+                </a>
+              ))}
+            </dd>
+          </div>
+        </dl>
+      </Reveal>
     </section>
   )
 }

@@ -1,22 +1,16 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from "react"
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Wrench } from "lucide-react"
-import ProjectStage from "./ProjectStage"
-import { sceneNumber } from "./SectionHead"
+import { ArrowLeft, ArrowRight, Search, Wrench } from "lucide-react"
+import ProjectStage, { webpSrcSet } from "./ProjectStage"
+import SectionHead from "./SectionHead"
 import CaseStudyModal from "./CaseStudyModal"
+import { reducedMotion } from "../context/motion"
 import { navigate } from "../lib/route"
 import { getCaseStudyByName } from "../data/caseStudies"
 import { filterProjectsBySkills } from "../data/featuredProjects"
 
-/**
- * The "lazy dev" easter-egg modal pulls in three.js + drei (~260KB gzip).
- * Statically importing it kept that in the eager graph, so Vite modulepreloaded
- * the WebGL bundle on every phone that never opens the modal.
- */
+/** Only for a project without a demo or a repository, so it loads when it is asked for. */
 const LazyDevPage = lazy(() => import("./LazyDevPage"))
-
-
-
 
 const DECK_RETURN = "deck:return"
 
@@ -41,8 +35,7 @@ function openCaseStudy(id) {
   const go = () => {
     navigate(`/work/${id}`)
   }
-  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-  if (!document.startViewTransition || reduced) return go()
+  if (!document.startViewTransition || reducedMotion()) return go()
   document.startViewTransition(() => {
     go()
     if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true })
@@ -67,8 +60,6 @@ function openCaseStudy(id) {
 
 export default function ProjectsBold() {
   const [selectedProject, setSelectedProject] = useState(null)
-  const [modalLayoutId, setModalLayoutId] = useState(null)
-  const [modalOpen, setModalOpen] = useState(false)
   const [lazyDevOpen, setLazyDevOpen] = useState(false)
   // Latches true on first open so the lazy chunk stays mounted for its exit.
   const [lazyDevMounted, setLazyDevMounted] = useState(false)
@@ -76,6 +67,8 @@ export default function ProjectsBold() {
   // A stack assembled in the Tech Stack tray, not a single chip: the
   // section listens for the whole set and shows best-matching projects first.
   const [filterSkills, setFilterSkills] = useState([])
+  const [query, setQuery] = useState("")
+  const lineup = useRef(null)
   // The deck is paged rather than scrolled now, so position is an index and a
   // direction (which way the next card should enter from) instead of a scrollLeft.
   // Coming back from a case study (its "cd ~/projects" or the browser's Back):
@@ -91,6 +84,7 @@ export default function ProjectsBold() {
       // `skills` is the current protocol; `skill` is kept for any single-chip
       // caller that predates the tray.
       const next = e.detail?.skills ?? (e.detail?.skill ? [e.detail.skill] : [])
+      setQuery("")
       setFilterSkills(next)
       // A new filter yields a different deck; start it at the front.
       setDeck([0, 1])
@@ -134,11 +128,10 @@ export default function ProjectsBold() {
   }, [])
 
   const handleViewDescription = (project) => {
-    setModalLayoutId(`project-card-${project.id}`)
     const caseStudy = getCaseStudyByName(project.title)
     if (caseStudy) {
       // A project with a case study has its own page (/work/:id): the full
-      // README in a reading layout, linkable and shareable. The modal stays
+      // README in a reading layout, linkable and shareable. The dialog stays
       // for projects without one.
       try {
         sessionStorage.setItem(DECK_RETURN, String(project.id))
@@ -147,9 +140,7 @@ export default function ProjectsBold() {
       }
       openCaseStudy(caseStudy.id)
     } else {
-      // Fallback if no specific case study
       setSelectedProject(project)
-      setModalOpen(true)
     }
   }
 
@@ -165,9 +156,14 @@ export default function ProjectsBold() {
     }
   }
 
-  const filteredProjects = filterProjectsBySkills(filterSkills)
+  const match = query.trim().toLowerCase()
+  const projects = filterProjectsBySkills(filterSkills)
+  const filteredProjects = match ? projects.filter((project) =>
+    [project.title, project.badge, ...project.tags].some((term) => term?.toLowerCase().includes(match))
+  ) : projects
   const total = filteredProjects.length
 
+  const pick = (i) => setDeck(([from]) => [i, i < from ? -1 : 1])
   // Swipe and arrow navigation wrap at both ends.
   const step = useCallback(
     (delta) => {
@@ -183,56 +179,62 @@ export default function ProjectsBold() {
      rather than render an undefined project. */
   const safeIndex = total ? Math.min(index, total - 1) : 0
 
+  // Keep the selected thumbnail in view without moving the page vertically.
+  useEffect(() => {
+    const strip = lineup.current
+    if (!strip) return
+    const item = strip.children[safeIndex]
+    strip.scrollTo({ left: item.offsetLeft + (item.offsetWidth - strip.clientWidth) / 2, behavior: reducedMotion() ? "instant" : "smooth" })
+  }, [safeIndex, total])
+
+  const navigateThumbnail = (event, i) => {
+    const targets = { ArrowLeft: (i + total - 1) % total, ArrowRight: (i + 1) % total, Home: 0, End: total - 1 }
+    if (!Object.hasOwn(targets, event.key)) return
+    event.preventDefault()
+    const to = targets[event.key]
+    lineup.current.children[to].querySelector("button").focus({ preventScroll: true })
+    pick(to)
+  }
+
+  const clearFilter = () => {
+    setQuery("")
+    setDeck([0, 1])
+    setFilterSkills([])
+    window.dispatchEvent(new CustomEvent("clear-filter"))
+  }
+
   return (
-    <section id="projects" className="relative min-h-screen py-24 overflow-hidden">
-      <div className="mx-auto max-w-[96rem] px-5 sm:px-8 lg:px-12">
-        <header className="projects-heading">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-            {sceneNumber("projects")} <span aria-hidden="true">/</span> ~/projects
-          </p>
-          <h2 className="projects-title">Projects</h2>
-          <p className="projects-intro">
-            <strong><Wrench size={16} aria-hidden="true" /> Repair quest</strong>
-            Repos are fixed. Some demos may be offline while I bring their servers back.
-          </p>
-        </header>
-             <AnimatePresence>
-                {filterSkills.length > 0 && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="mb-8 flex flex-wrap items-center justify-center gap-3"
-                  >
-                    <span className="text-[var(--muted)]">Filtered by:</span>
-                    {filterSkills.map((skill) => (
-                      <motion.span
-                        key={skill}
-                        layout
-                        initial={{ opacity: 0, scale: 0.85 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.85 }}
-                        className="px-4 py-1.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] font-bold text-sm tracking-wider uppercase"
-                      >
-                        {skill}
-                      </motion.span>
-                    ))}
-                    <button 
-                      onClick={() => {
-                        setFilterSkills([])
-                        window.dispatchEvent(new CustomEvent('clear-filter'))
-                      }}
-                      className="ml-2 text-[var(--accent)] transition-colors underline text-xs"
-                    >
-                      Clear Filter
-                    </button>
-                  </motion.div>
-                )}
-             </AnimatePresence>
+    <section id="projects" className="scene">
+      <SectionHead id="projects" title="Projects" />
+      <div className="column">
+        <div className="project-tools">
+          <label>
+            <Search size={18} aria-hidden="true" />
+            <input type="search" value={query} placeholder="Project or tech" aria-label="Search projects" onChange={(event) => {
+              setQuery(event.target.value)
+              setDeck([0, 1])
+            }} />
+          </label>
+          <span role="status" aria-atomic="true">
+            {total ? <><span className="sr-only">{filteredProjects[safeIndex].title}, </span>{safeIndex + 1} / {total}</> : "No matches"}
+          </span>
+        </div>
+        <AnimatePresence>
+          {filterSkills.length > 0 && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="filters">
+              <span className="muted">Built with</span>
+              {filterSkills.map((skill) => (
+                <b key={skill}>{skill}</b>
+              ))}
+              <button type="button" className="quiet-link" onClick={clearFilter}>
+                Show all projects
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {total > 0 ? (
           <ProjectStage
-            projectIndex={safeIndex}
             project={filteredProjects[safeIndex]}
             total={total}
             direction={direction}
@@ -241,46 +243,45 @@ export default function ProjectsBold() {
             onViewDemo={handleViewDemo}
           />
         ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="w-full h-full flex flex-col items-center justify-center text-center text-[var(--muted)] space-y-4"
-          >
-            <div className="font-mono text-sm" style={{ color: "var(--muted)" }}>$ grep -l &quot;{filterSkills.join("|")}&quot; ~/projects → 0 results</div>
-            <p>No projects found matching {filterSkills.map((s) => `"${s}"`).join(" or ")}</p>
-            <button
-              onClick={() => {
-                setFilterSkills([])
-                window.dispatchEvent(new CustomEvent('clear-filter'))
-              }}
-              className="px-4 py-2 mt-4 border border-current rounded-full hover:bg-white transition-all"
-            >
-              View All Projects
+          <div className="no-projects">
+            <p>{match ? <>No projects match “{query.trim()}”.</> : <>No project uses {filterSkills.join(" or ")} yet.</>}</p>
+            <button type="button" className="btn" onClick={clearFilter}>
+              Show all projects
             </button>
-          </motion.div>
+          </div>
         )}
 
         {total > 1 && (
-          <nav className="projects-pagination" aria-label="Project navigation">
-            <button type="button" onClick={() => step(-1)} aria-label="Previous project" className="project-step">←</button>
-            <span aria-live="polite" aria-atomic="true">
-              {String(safeIndex + 1).padStart(2, "0")} <i aria-hidden="true" /> {String(total).padStart(2, "0")}
-              <span className="sr-only"> — {filteredProjects[safeIndex].title}</span>
-            </span>
-            <button type="button" onClick={() => step(1)} aria-label="Next project" className="project-step">→</button>
+          <nav className="lineup" aria-label="Project navigation">
+            <button type="button" onClick={() => step(-1)} aria-label="Previous project" className="btn icon">
+              <ArrowLeft size={20} strokeWidth={1.75} />
+            </button>
+            <ul ref={lineup}>
+              {filteredProjects.map((p, i) => (
+                <li key={p.id}>
+                  <button type="button" onClick={() => pick(i)} onKeyDown={(event) => navigateThumbnail(event, i)} aria-current={i === safeIndex ? "true" : undefined}>
+                    <img src={webpSrcSet(p.image)?.split(" ")[0] ?? p.image} alt="" loading="lazy" decoding="async" />
+                    {p.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={() => step(1)} aria-label="Next project" className="btn icon">
+              <ArrowRight size={20} strokeWidth={1.75} />
+            </button>
           </nav>
         )}
+        <p className="note">
+          <Wrench size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>
+            Some live demos may be offline. You can still browse the code and case studies.
+          </span>
+        </p>
       </div>
-      
-      <CaseStudyModal
-        caseStudy={selectedProject}
-        layoutId={modalLayoutId}
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-      />
 
-      {/* Mounted on first open and kept mounted afterwards: the component owns
-          its own AnimatePresence, so unmounting on close would cut the exit. */}
+      <CaseStudyModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+
+      {/* Kept mounted once opened: it animates its own way out. */}
       {lazyDevMounted && (
         <Suspense fallback={null}>
           <LazyDevPage

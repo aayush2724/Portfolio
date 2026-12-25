@@ -21,30 +21,30 @@
 @tailwind utilities;
 
 /* ── Design tokens ──────────────────────────────────────────────────────────
-   Acid lime on near-black, with surfaces lifted a step off the page so cards,
-   the terminal and the nav read as planes instead of outlines. Every colour on
-   the site derives from these. The *-rgb twins are the same colour as
-   space-separated channels so components (and Tailwind's /opacity modifiers)
-   can tint a token at any alpha — rgb(var(--accent-rgb) / 0.15). Keep each
+   The city's own colours (components/island.css): night ink, warm white and the
+   amber of its street lamps, with the ice blue of its speedometer as the second
+   colour. The *-rgb twins are the same colour as space-separated channels, so
+   a token can be tinted at any alpha: rgb(var(--accent-rgb) / 0.15). Keep each
    pair in sync. */
 :root {
-  --bg: #09090b;
-  --bg-rgb: 9 9 11;
-  --surface: #131316;
-  --fg: #f4f2e9;
-  --fg-rgb: 244 242 233;
-  --muted: #acaeaa;
-  --line: rgb(243 243 245 / 0.10);
-  --accent: #d4ff3f;           /* acid lime */
-  --accent-rgb: 212 255 63;
-  --accent-ink: #09090b;       /* text that sits on the accent */
-  --ember: #ff9900;            /* hot secondary: streak card, LeetCode heatmap, low signal in Pluck It */
-  --ember-rgb: 255 153 0;
-  --ok: #52d273;               /* status dots only ("available", "live") — never decoration */
+  color-scheme: dark;
+  --bg: #0c0e12;
+  --bg-rgb: 12 14 18;
+  --surface: #16191f;
+  --glass: rgb(12 14 18 / 0.68);
+  --glass-2: rgb(12 14 18 / 0.86);
+  --fg: #f5f2ea;
+  --fg-rgb: 245 242 234;
+  --muted: #b9b6ae;
+  --line: rgb(255 246 230 / 0.12);
+  --accent: #ffb43a;
+  --accent-rgb: 255 180 58;
+  --accent-ink: #1a1204;       /* text that sits on the accent */
+  --ember: #5fd0ff;            /* the second series in a chart, never decoration */
+  --ember-rgb: 95 208 255;
+  --ok: #58f0a7;               /* status dots only */
+  --display: "Clash Display", Inter, sans-serif;
 }
-/* Alternates tried and parked (swap the eight paired values above):
-   amber   --bg #0c0b09 · --surface #151310 · --fg #f3efe7 · --muted #9b958a · --accent #ffb224 (255 178 36) · --ember #ff6a3d
-   cyan    --bg #07090d · --surface #0e1218 · --fg #eef2f7 · --muted #8a94a3 · --accent #3de0ff (61 224 255)  · --ember #ff7059 */
 
 /* ── Clash Display (self-hosted) ────────────────────────────────────────────
    Weights 400–700 are the ones the site uses; Tailwind's font-extrabold (800)
@@ -105,7 +105,7 @@ html {
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: 'Inter', sans-serif;
+  font-family: Inter, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -116,39 +116,9 @@ body {
   color: var(--accent-ink);
 }
 
-/* ── Scrollbar ──────────────────────────────────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 3px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border-radius: 2px;
-}
-
-/* ── Utility classes ────────────────────────────────────────────────────────── */
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
+html {
+  scrollbar-color: rgb(var(--fg-rgb) / 0.28) var(--bg);
+  scrollbar-width: thin;
 }
 
 /* ── Focus styles for accessibility ─────────────────────────────────────────── */
@@ -164,136 +134,26 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* ── Link underline effect ──────────────────────────────────────────────────── */
-.link-underline {
-  position: relative;
-  display: inline-block;
-}
-.link-underline::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: var(--accent);
-  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.link-underline:hover::after {
-  width: 100%;
-}
-/* Taller touch area; the layout does not move. */
-.link-underline::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-/* ── Glow pill (primary CTA) ────────────────────────────────────────────────
-   A slow breathing halo behind the pill. box-shadow on its own animation
-   avoids touching layout; disabled on touch devices where the repaint cost
-   outweighs the flourish. */
-@keyframes glow-breathe {
-  0%, 100% { box-shadow: 0 0 24px 0 rgb(var(--accent-rgb) / 0.25); }
-  50%      { box-shadow: 0 0 44px 6px rgb(var(--accent-rgb) / 0.45); }
-}
-@media (pointer: fine) {
-  .glow-pill {
-    animation: glow-breathe 3.2s ease-in-out infinite;
-  }
-}
-
-/* ── Editorial serif accent (yaros.me register) ─────────────────────────────
-   One italic serif word set inside an uppercase sans heading. text-transform
-   is reset so the accent reads lowercase against the caps around it. */
-.serif-accent {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0.01em;
-  font-size: 1.06em; /* serif renders optically smaller than Clash at equal size */
-}
-
-/* ── Fog atmosphere ─────────────────────────────────────────────────────────
-   Ground fog that drifts under every section. The blur is baked into the
-   radial gradients (no filter, no backdrop-filter) and the drift is
-   transform-only, so the layers live entirely on the compositor. */
-.fog-layer {
-  position: absolute;
-  left: -30%;
-  width: 160%;
-  height: 62vh;
-  bottom: -12vh;
-}
-.fog-a {
-  background: radial-gradient(
-    60% 85% at 50% 100%,
-    rgba(165, 195, 225, 0.26),
-    rgba(165, 195, 225, 0.09) 45%,
-    transparent 72%
-  );
-}
-.fog-b {
-  background: radial-gradient(
-    48% 70% at 28% 100%,
-    rgba(205, 225, 245, 0.15),
-    transparent 65%
-  );
-}
-@keyframes fog-drift {
-  from { transform: translate3d(-3.5%, 0, 0); }
-  to   { transform: translate3d(3.5%, 0, 0); }
-}
-.fog-drift {
-  animation: fog-drift 90s ease-in-out infinite alternate;
-}
-.fog-drift-slow {
-  animation: fog-drift 130s ease-in-out infinite alternate-reverse;
-}
-
-/* ── Tech wave drift ────────────────────────────────────────────────────────
-   The track holds two identical copies of the icon list side by side, so
-   translating it exactly -50% lands copy two precisely where copy one began —
-   a seamless loop at any list length, with no pixel maths in JS. Transform-only,
-   so it lives on the compositor, and it can be paused by toggling
-   animation-play-state without the browser recalculating anything. */
-@keyframes tech-wave-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
-}
-
-@keyframes tech-plate-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ── Scroll progress bar ────────────────────────────────────────────────────── */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  background: var(--accent);
-  transform-origin: left;
-  z-index: 9999;
-}
-
+/* The device asks for less motion. The text version decides for itself (lib/look.js), because its visitors can choose. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-motion]) *,
+  :root:not([data-motion]) *::before,
+  :root:not([data-motion]) *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
-  
-  /* Disable Framer Motion animations */
-  [data-framer-component-type] {
-    animation: none !important;
-    transition: none !important;
-  }
+}
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation-delay: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important; /* a very short one would still run on every element when its size changes, and hold up the layout */
+  scroll-behavior: auto !important;
 }
 
 /* ── Mobile / low-power rendering budget ────────────────────────────────────── */
@@ -315,17 +175,6 @@ a:focus-visible {
   /* Blend modes pull the whole stacking context off the fast path. */
   [class*="mix-blend"] {
     mix-blend-mode: normal !important;
-  }
-
-  /* will-change promotes a layer permanently; too many exhausts GPU memory and
-     the browser starts thrashing. Let the compositor decide on mobile. */
-  .will-change-transform {
-    will-change: auto;
-  }
-
-  /* Long multi-layer shadows are re-rasterized on every scroll repaint. */
-  .shadow-2xl {
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
   }
 }
 
@@ -387,13 +236,14 @@ a:focus-visible {
    failure never leaves the visitor without a cursor. Fields keep the native
    I-beam (the overlay fades out over them). */
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* Native modal dialogs sit above the custom cursor's stacking context. */
-  html.cursor-custom:not(:has(dialog:modal)),
-  html.cursor-custom:not(:has(dialog:modal)) * {
+  /* An open dialog stands above the custom cursor, so it keeps the native one.
+     Not with :has() on <html>: then every added or removed node restyles the whole page. */
+  html.cursor-custom,
+  html.cursor-custom *:not(:where(dialog[open], dialog[open] *)) {
     cursor: none !important;
   }
-  html.cursor-custom:has(dialog:modal) .cursor-layer {
-    display: none;
+  html.cursor-custom dialog[open] {
+    cursor: auto;
   }
   html.cursor-custom input,
   html.cursor-custom textarea,
@@ -403,17 +253,32 @@ a:focus-visible {
   }
 }
 
-/* ── HQ room on touch devices ───────────────────────────────────────────────
-   The canvas lets vertical pans through to the page and keeps sideways drags
-   for looking around (react-three-fiber would otherwise set touch-action:
-   none). Markers grow into comfortable tap targets. */
-.hq-room canvas {
-  touch-action: pan-y !important;
+/* Rain or snow in front of the picture: two sheets of it, the near one larger and faster. Each moves by exactly one tile. */
+.fall {
+  --tile: 340px;
+  position: absolute;
+  inset: calc(var(--tile) * -1) 0 0 calc(var(--tile) * -1);
+  background: url(/city/rain-tile.webp) 0 0 / var(--tile);
+  opacity: 0.5;
+  animation: fall 0.7s linear infinite;
 }
-@media (pointer: coarse) {
-  .hq-marker {
-    padding: 8px 14px 8px 8px;
-    font-size: 11px;
+.fall.near {
+  --tile: 620px;
+  opacity: 0.7;
+  animation-duration: 0.62s;
+}
+:root[data-weather="snow"] .fall {
+  background-image: url(/city/snow-tile.webp);
+  opacity: 0.6;
+  animation-duration: 13s;
+}
+:root[data-weather="snow"] .fall.near {
+  opacity: 0.9;
+  animation-duration: 10s;
+}
+@keyframes fall {
+  to {
+    transform: translate(var(--drift, 0), var(--tile));
   }
 }
 
@@ -445,19 +310,13 @@ a:focus-visible {
 .readme-body li {
   color: var(--fg);
 }
+.readme-body p,
+.readme-body li {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
 .blog-body > :first-child {
   margin-top: 0;
-}
-
-/* Hero: the ticker's caret. */
-.hero-caret {
-  animation: hero-caret 1.05s steps(1, end) infinite;
-}
-@keyframes hero-caret {
-  50% { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-caret { animation: none; }
 }
 
 /* Deck screenshot → case-study cover (ProjectsBold openCaseStudy). The
@@ -491,64 +350,7 @@ a:focus-visible {
   .sound-bars.is-on > span { animation: none; height: 70%; }
 }
 
-@font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('/fonts/BricolageGrotesque.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
-  font-display: swap;
+/* From the city to the text version and back (App.jsx). */
+::view-transition-group(root) {
+  animation-duration: 0.6s;
 }
-
-:root { --poster-face: 'Bricolage Grotesque', 'Clash Display', sans-serif; }
-
-
-.chapter-title {
-  font: 800 clamp(2.3rem, 6.2vw, 6rem)/1.04 var(--poster-face);
-  font-stretch: 88%;
-  letter-spacing: -.055em;
-}
-.chapter-title .serif-accent { color: var(--accent); }
-.primary-nav-links {
-  padding: 5px 10px 6px;
-  border: 1px solid color-mix(in srgb, var(--fg) 9%, transparent);
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--surface), var(--bg));
-  box-shadow: 0 2px 0 rgb(0 0 0 / .5), 0 6px 16px rgb(0 0 0 / .24);
-}
-.primary-nav-link {
-  padding: .45rem .9rem;
-  border-radius: 999px;
-  color: var(--fg);
-  font-size: .875rem;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .primary-nav-link {
-    transition: transform .18s ease-out;
-  }
-  .primary-nav-link:hover {
-    transform: translateY(-3px);
-  }
-}
-.primary-nav-link:focus-visible {
-  outline: 2px solid var(--fg);
-  outline-offset: 2px;
-}
-.hero-shell-button {
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--fg);
-  transition: color .2s;
-}
-.hero-shell-button:hover {
-  color: var(--accent);
-}
-.hero-shell-button:focus-visible {
-  outline: 2px solid var(--fg);
-  outline-offset: 2px;
-}
-.project-scrubber { width: clamp(4rem, 25vw, 18rem); height: 44px; accent-color: var(--accent); }
-#about, #contact, #life, #now { background: #0e1511; }
-#stats { background-color: #111c20; --accent: #9de9ff; }
-#stats .chapter-title { letter-spacing: -.065em; }
-#contact .glow-pill { animation: none; }

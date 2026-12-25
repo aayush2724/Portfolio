@@ -266,8 +266,8 @@ function stripHtml(md) {
 }
 
 const H_STYLES = {
-  1: "font-display text-3xl uppercase mt-8 mb-4 text-[var(--fg)]",
-  2: "font-display text-2xl uppercase mt-8 mb-3 text-[var(--accent)]",
+  1: "font-display text-3xl mt-10 mb-4 text-[var(--fg)]",
+  2: "font-display text-2xl mt-12 mb-3 text-[var(--fg)]",
   3: "text-lg font-semibold mt-6 mb-2 text-[var(--fg)]",
   4: "text-base font-semibold mt-4 mb-2 text-[var(--fg)]",
 }
@@ -353,11 +353,11 @@ export function renderMarkdown(md, ctx) {
       out.push(
         <div key={k++} className="my-4 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--surface)]">
           {lang && lang !== "pre" && (
-            <div className="border-b border-[var(--line)] bg-[rgb(var(--fg-rgb)/0.06)] px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+            <div className="border-b border-[var(--line)] bg-[rgb(var(--fg-rgb)/0.06)] px-4 py-1.5 font-mono text-xs text-[var(--muted)]">
               {lang}
             </div>
           )}
-          <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[var(--fg)]">
+          <pre className="overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed text-[var(--fg)]">
             {buf.join("\n")}
           </pre>
         </div>
@@ -398,7 +398,7 @@ export function renderMarkdown(md, ctx) {
       while (i < lines.length && /^\s*>/.test(lines[i]))
         buf.push(lines[i++].replace(/^\s*>\s?/, ""))
       out.push(
-        <blockquote key={k++} className="my-4 border-l-2 border-[var(--accent)] pl-4 text-[var(--muted)] italic">
+        <blockquote key={k++} className="my-4 border-l-2 border-[var(--accent)] pl-4 text-[var(--fg)]">
           {renderInline(buf.join(" "), ctx, `q${k}`)}
         </blockquote>
       )
@@ -436,7 +436,7 @@ export function renderMarkdown(md, ctx) {
                   <th
                     key={ci}
                     style={{ textAlign: aligns[ci] || "left" }}
-                    className="px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-wider text-[var(--fg)]"
+                    className="px-4 py-2.5 text-sm font-semibold text-[var(--fg)]"
                   >
                     {renderInline(c, ctx, `th${k}-${ci}`)}
                   </th>
@@ -482,9 +482,7 @@ export function renderMarkdown(md, ctx) {
             const task = /^\[([ xX])\]\s+(.*)/.exec(item)
             return (
               <li key={j} className="flex items-start gap-2 text-sm text-[var(--muted)]">
-                <span className="mt-0.5 text-[var(--accent)]">
-                  {task ? (task[1] === " " ? "☐" : "☑") : "▸"}
-                </span>
+                <span className="text-[var(--accent)]">{task ? (task[1] === " " ? "☐" : "☑") : "•"}</span>
                 <span>{renderInline(task ? task[2] : item, ctx, `li${k}-${j}`)}</span>
               </li>
             )
@@ -568,7 +566,7 @@ export default function GithubReadme({ repoUrl, fallback, article = false, onMar
       <div className="my-6 rounded-lg border border-[var(--line)] bg-[var(--surface)]/40 p-5 font-mono text-sm text-[var(--muted)]">
         <span className="text-[var(--accent)]">$</span> curl{" "}
         {repo ? `github.com/${repo.owner}/${repo.repo}/README.md` : "README.md"}
-        <span className="ml-1 inline-block h-[1em] w-[0.5ch] translate-y-[0.15em] animate-pulse bg-[var(--accent)]" />
+        <span className="typing-caret" />
       </div>
     )
   }
@@ -579,8 +577,8 @@ export default function GithubReadme({ repoUrl, fallback, article = false, onMar
     return (
       <div className="my-6 rounded-lg border border-[var(--line)] bg-[var(--surface)]/40 p-5">
         <p className="text-sm leading-relaxed text-[var(--muted)]">{state.md}</p>
-        <p className="mt-3 font-mono text-xs text-[var(--muted)]">
-          (repo description — this repo has no README yet)
+        <p className="mt-3 text-sm text-[var(--muted)]">
+          This is the description of the repository, which has no README yet.
         </p>
       </div>
     )
@@ -592,20 +590,20 @@ export default function GithubReadme({ repoUrl, fallback, article = false, onMar
         {fallback && (
           <p className="mb-4 text-sm leading-relaxed text-[var(--muted)]">{fallback}</p>
         )}
-        <p className="font-mono text-xs text-[var(--muted)]">
+        <p className="text-sm text-[var(--muted)]">
           {state.repoGone
-            ? "this repo is no longer on GitHub"
-            : "couldn't load the README right now"}
+            ? "This repository is no longer on GitHub."
+            : "The README couldn't be loaded right now."}
           {repoUrl && !state.repoGone && (
             <>
-              {" — "}
+              {" "}
               <a
                 href={repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[var(--accent)] underline underline-offset-2"
               >
-                read it on GitHub →
+                Read it on GitHub
               </a>
             </>
           )}
@@ -625,7 +623,7 @@ export default function GithubReadme({ repoUrl, fallback, article = false, onMar
     const el = document.getElementById(`readme-${id}`)
     if (!el) return
     // In the modal the dialog scrolls, not the page Lenis drives.
-    if (window.__lenis && !el.closest('[role="dialog"]')) window.__lenis.scrollTo(el, { offset: -96 })
+    if (window.__lenis && !el.closest("dialog")) window.__lenis.scrollTo(el, { offset: -96 })
     else el.scrollIntoView({ behavior: "smooth", block: "start" })
   }
   return (

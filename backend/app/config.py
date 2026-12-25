@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     portfolio_branch: str = "main"
     portfolio_site_url: str = "https://aayush-2724.vercel.app"
     seed_file: str = "seeds/projects.seed.json"
+    # Load seed_file at start when it has changed. Only the Dockerfile sets this, so running the app
+    # on a laptop never writes to whatever database .env points at.
+    seed_on_start: bool = False
 
     cors_allowed_origins: str = "https://aayush-2724.vercel.app,http://localhost:5173,http://localhost:4173"
 

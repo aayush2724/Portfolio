@@ -34,7 +34,7 @@ PROFILE_ITEMS: list[dict[str, str]] = [
             "an LLM-assisted air-freight quotation desk that is live for two client mailboxes. It is built on "
             "FastAPI, with a Redis + RQ job pipeline, Playwright rate automation and a hand-labelled LLM "
             "evaluation harness. The code is public at github.com/aayush2724/Translog, but the assistant has "
-            "only this description, not the architecture details, code or metrics."
+            "only the site's own descriptions, not the architecture details, code or metrics."
         ),
         "url": f"{SITE_URL}/#journey",
     },
@@ -57,6 +57,17 @@ PROFILE_ITEMS: list[dict[str, str]] = [
             "not built yet. It uses Python, FastAPI and Semgrep. The code is public at github.com/aayush2724/Argus."
         ),
         "url": f"{SITE_URL}/work/argus",
+    },
+    {
+        "title": "Skills (as listed on the site)",
+        "text": (
+            "Languages: Python, C++, Java, JavaScript, TypeScript, SQL, Bash. Backend and data: FastAPI, Node.js, "
+            "Express, REST APIs, WebSockets, Server-Sent Events, PostgreSQL, Redis, MongoDB, RQ, JWT, OAuth 2.0, Nginx. "
+            "AI: LangChain, LangGraph, RAG, embeddings, FAISS, Hugging Face Transformers, Gemini and Groq APIs, LLM "
+            "evaluation, PyTorch, OpenCV. Frontend: React, Next.js, Tailwind CSS, Three.js, GSAP. Tooling: Docker, "
+            "Linux, Git, GitHub Actions, Playwright, Railway, Render, Vercel, Firebase, Postman."
+        ),
+        "url": f"{SITE_URL}/#skills",
     },
     {
         "title": "AI and ML projects",
@@ -88,10 +99,5 @@ PROFILE_ITEMS: list[dict[str, str]] = [
             "listed on the site's Achievements section."
         ),
         "url": f"{SITE_URL}/#achievements",
-    },
-    {
-        "title": "Beyond code",
-        "text": "Plays guitar (still chasing a clean Stairway to Heaven); the site's Pluck It game and live listening card come from that.",
-        "url": f"{SITE_URL}/#life",
     },
 ]

@@ -44,7 +44,7 @@ export default function CountUp({ end, duration = 2, suffix = "", prefix = "" })
 
   return (
     <span ref={ref}>
-      {prefix}{count}{suffix}
+      {prefix}{count.toLocaleString("en-US")}{suffix}
     </span>
   )
 }

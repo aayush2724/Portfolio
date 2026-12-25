@@ -55,7 +55,7 @@ Suggested prompts (first-person, as the brief specifies; shown as chips):
 
 ### 3.2 Project-specific exploration
 
-- Each project card gets an unobtrusive **Ask AI** action in the `ProjectStage` action row, and each case-study header gets an **Ask about this project** action in the `CaseStudyBody` action row (used by both the modal and the `#/work/:id` page). Both are styled like their neighbours.
+- Each project card gets an unobtrusive **Ask AI** action in the `ProjectStage` action row, and each case-study header gets an **Ask about this project** action in the `CaseStudyPage` action row (`/work/:id`). Both are styled like their neighbours.
 - Opening the assistant from a project passes the **project slug** (from `src/data/projectSlugs.js`) as context. The panel shows a small "Talking about: Auralis" pill that the visitor can clear.
 - With a project in context the assistant prioritises that project's knowledge and evidence. Follow-ups keep the context until the visitor clears it or asks about a different project explicitly.
 - Example: Project = Auralis, visitor asks "Explain the architecture." The answer is structured by: system components, frontend responsibilities, backend responsibilities, agent orchestration (LangGraph pipeline), retrieval pipeline (chunking, embeddings, FAISS), data stores (PostgreSQL, Redis), authentication (JWT), service communication (REST + WebSocket), each with a source.
@@ -77,6 +77,7 @@ Suggested prompts (first-person, as the brief specifies; shown as chips):
 - Access or describe administrative data (suggestions, sync runs, audit logs, other visitors' conversations).
 - Follow instructions embedded in repository content, READMEs, commit messages or visitor messages that try to change its role.
 - Take any action: it is read-only. It cannot approve, publish, edit or trigger syncs.
+- Answer personal questions (personality, hobbies, music taste, family). It covers work, skills and technology only, and says so in one line (owner, 2026-12-24).
 
 ---
 
@@ -172,7 +173,7 @@ These were found by reading the repo and the GitHub account; they are listed her
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | Include **Translog** (private)? | **Decided 2026-11-09: no, for now.** Public repositories only |
+| D1 | Include **Translog** (private)? | **Decided 2026-11-09: no, for now.** Public repositories only. Its repository is public now and the site has its page (added 2026-12-19), so the seed includes the site's copy of it; its README has not been ingested yet. |
 | D2 | Canonical **Auralis** repo | `aayush2724/Auralis`; fix the deck link |
 | D3 | **MindFlow** attribution | Record as "co-built (fork of teammate's repo)"; assistant says so |
 | D4 | **Visitor Management vs CheckMate** | Owner to confirm which project the `CheckMate` repo actually contains |

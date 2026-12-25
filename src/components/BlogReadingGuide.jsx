@@ -1,9 +1,12 @@
 import { useEffect, useRef } from "react"
 import { usePrefersReducedMotion } from "../context/motion"
+import { useLook } from "../lib/look"
 
+/** How far the reader is, as our car on the road beside the text. */
 export default function BlogReadingGuide({ articleRef }) {
   const guideRef = useRef(null)
   const reducedMotion = usePrefersReducedMotion()
+  const { paint } = useLook()
 
   useEffect(() => {
     const article = articleRef.current
@@ -17,9 +20,7 @@ export default function BlogReadingGuide({ articleRef }) {
       const start = window.innerHeight * 0.3
       const distance = Math.max(1, height - window.innerHeight * 0.55)
       const progress = Math.max(0, Math.min(1, (start - top) / distance))
-      const stride = Math.sin(progress * distance / 36)
-      guide.style.setProperty("--guide-progress", `${progress * 100}%`)
-      guide.style.setProperty("--guide-stride", `${stride * Math.min(1, progress * 20, (1 - progress) * 20) * 26}deg`)
+      guide.style.setProperty("--read", progress)
     }
 
     function update() {
@@ -39,10 +40,14 @@ export default function BlogReadingGuide({ articleRef }) {
     }
   }, [articleRef, reducedMotion])
 
+  if (reducedMotion) return null
   return (
-    <div className="blog-guide" aria-hidden="true">
-      <div className="blog-guide-track" ref={guideRef}>
-        <div className="blog-guide-walker"><i /><i /><i /><i /><i /><i /></div>
+    <div className="reading" aria-hidden="true">
+      <div className="reading-road" ref={guideRef}>
+        <span className="reading-car">
+          <img src="/city/car-top.webp" alt="" />
+          {paint && <i className="car-paint top" />}
+        </span>
       </div>
     </div>
   )

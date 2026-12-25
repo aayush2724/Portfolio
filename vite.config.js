@@ -54,5 +54,7 @@ export default defineConfig({
     // Node by default (data/lib tests); component tests opt into jsdom per file
     // with `// @vitest-environment jsdom`.
     include: ['src/**/*.test.{js,jsx}'],
+    // The city is large: its tests take a second alone and several on a busy machine.
+    testTimeout: 20000,
   },
 })

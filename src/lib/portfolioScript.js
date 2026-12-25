@@ -15,23 +15,39 @@ const projectKeywords = {
   "DeskGuard": ["deskguard", "desk guard", "seat booking", "library seat", "ghost seat"],
   "AlgoVision": ["algovision", "algo vision", "visualizer", "algorithm", "sorting"],
   "LeadForge": ["leadforge", "lead forge", "lead"],
-  "Beatzy": ["beatzy", "beat", "music collab"],
+  "Beatzy": ["beatzy", "beat", "music", "song"],
   "Citizen Resolver System": ["citizen", "resolver", "civic", "complaint"],
   "MindFlow": ["mindflow", "mind flow", "burnout", "wellness"],
   "MedVerify": ["medverify", "med verify", "medical", "healthcare"],
 };
 
+// Only work, skills and technology. Keep in step with PERSONAL in backend/app/assistant/router.py.
+const LEISURE = "(music|musicians?|songs?|bands?|singers?|artists?|genres?|instruments?|movies?|films?|books?|food|sports?)";
+const PERSONAL = new RegExp(
+  String.raw`\b(hobb(y|ies)(?! project)|(his|your|aayush(['’]s)?) personality|as a person|(plays?|played|playing|his|your)( the)? guitar|guitarist|music(al)? taste|taste in music|do for fun` +
+  String.raw`|(do|spend)( in| on| with)?( his| your)? ((free|spare) time|weekends)` +
+  String.raw`|(do|like|life) outside (of )?(work|cod(e|ing))` +
+  String.raw`|favou?rite ${LEISURE}|${LEISURE} (do|does|is|are) (he|you|aayush)|(he|you|aayush) (like|love|enjoy|into) ${LEISURE}` +
+  String.raw`|(what|who) (do|does|is|are) (he|you|aayush) listen(ing)? to|what(['’]s| is) (he|aayush) like(?=\W*$)` +
+  String.raw`|girlfriend|boyfriend|married|dating|siblings?|(his|your) (family|parents)|how old (is|are) (he|you|aayush)|birthday)\b`,
+);
+
 export function searchPortfolio(query, rng = Math.random) {
   const q = query.toLowerCase().trim();
 
   // 1. Greetings — varied, natural
-  if (/^(hi|hello|hey|yo|sup|howdy|hii|heyy|good\s*(morning|afternoon|evening))/.test(q) || q === "hlo") {
+  if (/^(hi+|hello|hey+|yo|sup|howdy|good\s*(morning|afternoon|evening))\b/.test(q) || q === "hlo") {
     const greetings = [
       "Hey! I'm **PortfolioBot** — a scripted guide to Aayush's portfolio. Ask me about his projects, skills, hackathons, or LeetCode progress.",
       `Hi there! 👋 Ask me about Aayush's **${REPO_COUNT} GitHub repos**, his **${LEETCODE_SOLVED} LeetCode problems**, or his **hackathon results**. I've got the details.`,
-      "Hello! I'm PortfolioBot. I can tell you about Aayush's **full-stack projects**, **tech stack**, **college life**, or even his **guitar skills**. What's up?",
+      "Hello! I'm PortfolioBot. I can tell you about Aayush's **projects**, **tech stack**, **internship work** or **hackathon results**. What's up?",
     ];
     return greetings[Math.floor(rng() * greetings.length)];
+  }
+
+  if (PERSONAL.test(q)) {
+    return "I only cover Aayush's work here: his projects, his skills and the technology behind them. " +
+      'Try "How does Auralis work?" or "What technologies has Aayush worked with?"';
   }
 
   if (/\boutlier\b/.test(q)) {
@@ -45,7 +61,7 @@ export function searchPortfolio(query, rng = Math.random) {
   // Before the single projects: on a project's page the panel puts that project's name in front of the question.
   if (/\b(ai|ml|machine learning|deep learning|llms?|gen ?ai)\b/.test(q) && /\bprojects\b/.test(q)) {
     return "My AI and ML projects:\n\n" +
-      "- **Auralis**: a sales assistant built on LangGraph, with Gemini and document search\n" +
+      "- **Auralis** (co-built): a sales assistant built on LangGraph, with Gemini and document search\n" +
       "- **Translog**: a language model turns shipment emails into the details an air-freight quote needs, built at HSH Technologies\n" +
       "- **This site's assistant**: answers from stored project facts and cites its sources\n" +
       "- **Argus**: a security review tool in progress. Its AI reviewer is planned but not built yet\n\n" +
@@ -63,6 +79,16 @@ export function searchPortfolio(query, rng = Math.random) {
         `**Highlights:** ${p.highlight}\n\n` +
         [p.gh && `[GitHub](${p.gh})`, p.demo && `[Live Demo](${p.demo})`].filter(Boolean).join(" | ");
     }
+  }
+
+  if (/\bback[- ]?end\b/.test(q)) {
+    return "My backend work:\n\n" +
+      "- **Translog**: a FastAPI quotation desk with a Redis + RQ job pipeline, and Playwright checking live freight rates, built at HSH Technologies\n" +
+      "- **Auralis** (co-built): a FastAPI service with JWT login, REST and WebSocket chat, PostgreSQL and Redis\n" +
+      "- **DeskGuard**: an Express API that uses PostgreSQL transactions to stop double bookings and sends seat changes over Server-Sent Events\n" +
+      "- **AlgoVision**: a FastAPI backend that steps through 474 algorithms on the student's own input\n\n" +
+      "Beatzy and Citizen Resolver run on Express APIs too.\n\n" +
+      "Ask me about any project for details and links.";
   }
 
   // 3. LeetCode / DSA
@@ -103,20 +129,13 @@ export function searchPortfolio(query, rng = Math.random) {
   }
 
   // 6. Contact / Socials / Hire
-  if (/contact|hire|email|connect|social|linkedin|instagram|resume|reach|collab/.test(q)) {
+  if (/contact|hire|email|connect|social|linkedin|instagram|resume|reach|collab|internships|freelanc|available|open to|looking for/.test(q)) {
     return "Let's connect!\n\n" +
       "- 📧 **Email:** [aayush2615@gmail.com](mailto:aayush2615@gmail.com)\n" +
       "- 💼 **LinkedIn:** [linkedin.com/in/aayush2724](https://linkedin.com/in/aayush2724)\n" +
       `- 💻 **GitHub:** [github.com/aayush2724](https://github.com/aayush2724) (${REPO_COUNT} repos)\n` +
       "- 📸 **Instagram:** [@aayussh.27](https://instagram.com/aayussh.27)\n\n" +
       "Currently **open to remote internships, freelance projects, and collaborations**. Drop me an email!";
-  }
-
-  // 7. Guitar / Music / Hobbies
-  if (/guitar|music|stairway|hobb|free\s*time|weekend|play|song|band/.test(q)) {
-    return "Outside of code, I'm a **guitarist** 🎸 — been trying to master **Stairway to Heaven** for over a year now. It's humbling.\n\n" +
-      "Music also shows up in my work: I built **Beatzy** (a music analysis SaaS that finds a track's tempo, key, chords and mood). " +
-      "It's basically where my two worlds collide.";
   }
 
   // 8. General Projects
@@ -139,7 +158,6 @@ export function searchPortfolio(query, rng = Math.random) {
       "- 🧠 Going deep on **LLMs, RAG and GenAI** — retrieval pipelines, embeddings, evals and agentic workflows\n" +
       "- 🔨 Building **Translog** at HSH Technologies — an LLM-assisted air-freight quotation desk on FastAPI, Redis + RQ and Playwright\n" +
       `- ⚔️ Grinding **DSA in C++** on LeetCode (${LEETCODE_SOLVED}+ solved)\n` +
-      "- 🎸 Still trying to nail **Stairway to Heaven** on guitar\n" +
       "- 🔍 Looking for **remote internships, freelance projects, and collaborations**\n\n" +
       "I'm a third-year B.E. CSE (AI & ML) student at **NIE, Mysore** — always shipping something.";
   }
@@ -182,8 +200,7 @@ export function searchPortfolio(query, rng = Math.random) {
 
   // 14. Philosophy / Why code
   if (/why|passion|motiv|inspir|philosophy|love.*code|code.*love/.test(q)) {
-    return "I code because I love building things that **work end-to-end**. From a React component to a REST API to an AI pipeline — I want to own the whole stack.\n\n" +
-      "Music taught me that: every function a verse, every algorithm a rhythm. I write software the way I play guitar — **with passion, precision, and a bit of improvisation**.";
+    return "I code because I love building things that **work end-to-end**. From a React component to a REST API to an AI pipeline — I want to own the whole stack.";
   }
 
   // 15. Default fallbacks — specific, not generic

@@ -257,19 +257,19 @@ async def tool_search_skill_evidence(session: AsyncSession, args: SkillArgs) -> 
     items: list[EvidenceItem] = []
     for hit in hits:
         items.append(_project_item(hit.project))
-        for ev in hit.evidence[:2]:
+        if hit.about is not None:
+            items.append(_fact_item(hit.project, hit.about))
+        for ev in hit.evidence[-1:]:  # the newest README read
             items.append(
                 EvidenceItem(
                     url=ev.url,
-                    text=(
-                        f"{hit.project.name} uses {hit.skill} ({hit.strength.value} evidence): "
-                        f"{ev.excerpt or ev.title or ''}"
-                    ).strip(),
+                    text=f"{hit.project.name} uses {hit.skill}.",
                     title=ev.title or f"{hit.project.name} · {hit.skill}",
                     kind=ev.kind,
                     project_slug=hit.project.slug,
                     project_name=hit.project.name,
-                    status="implemented" if hit.strength.value != "weak" else STATUS_LABEL["claimed"],
+                    # Strength only orders the hits: a README that mentions a skill once still confirms it.
+                    status="implemented" if ev.kind == "readme" else STATUS_LABEL["claimed"],
                     fact_type="skill",
                 )
             )

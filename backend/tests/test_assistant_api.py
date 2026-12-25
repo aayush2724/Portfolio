@@ -135,6 +135,13 @@ async def test_greeting_and_unknown_topics_do_not_call_the_model(client, db, see
     )
     assert ev["done"]["outcome"] == "canned" and fake.calls == []
 
+    r = await client.post(
+        "/api/v1/assistant/chat", json={"session_id": sid, "message": "What kind of music does Aayush like?"}
+    )
+    ev = dict(parse_events(r.text))
+    assert ev["meta"]["intent"] == "off_topic" and ev["final"]["text"].startswith("I only cover Aayush's work")
+    assert ev["done"]["outcome"] == "canned" and fake.calls == []
+
     # A candidate project is invisible publicly: no evidence → honest canned answer, still no model call for the answer.
     r = await client.post(
         "/api/v1/assistant/chat", json={"session_id": sid, "message": "tell me about vetra farm animals"}
@@ -268,7 +275,7 @@ async def test_llm_planner_is_used_for_ambiguous_questions_and_validated(client,
         # Tries a hidden project and a valid one; only the valid public lookup must survive.
         return (
             '{"intent": "project_explanation", "tools": ['
-            '{"name": "get_project_details", "args": {"project_slug": "translog"}}, '
+            '{"name": "get_project_details", "args": {"project_slug": "vetra"}}, '
             '{"name": "get_project_details", "args": {"project_slug": "deskguard"}}]}'
         )
 

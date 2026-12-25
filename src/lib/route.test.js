@@ -10,8 +10,9 @@ afterEach(() => {
 })
 
 it("reads every kind of address", () => {
-  expect(parseRoute(at("/"))).toEqual({ name: "island" })
+  expect(parseRoute(at("/"))).toEqual({ name: "home", anchor: "hero" })
   expect(parseRoute(at("/#world"))).toEqual({ name: "island" })
+  expect(parseRoute(at("/#world/projects"))).toEqual({ name: "island", place: "projects" })
   expect(parseRoute(at("/#projects"))).toEqual({ name: "home", anchor: "projects" })
   expect(parseRoute(at("/#github"))).toEqual({ name: "home", anchor: "stats" })
   expect(parseRoute(at("/work/deskguard"))).toEqual({ name: "work", id: "deskguard" })

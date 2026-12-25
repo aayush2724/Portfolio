@@ -5,7 +5,7 @@ FastAPI service behind the portfolio's AI assistant and GitHub intelligence. Des
 ## What exists after Milestone 1
 
 - A PostgreSQL **knowledge base**: projects, evidence sources, typed facts with a truth status (`implemented` / `partial` / `planned` / `claimed`), append-only fact versions, per-project skills.
-- **Seeding** from the site's own project copy (`node scripts/export-seed.mjs` at the repo root → `seeds/projects.seed.json`); every statement is stored as `claimed` with a link to the data file it came from.
+- **Seeding** from the site's own project copy (`node scripts/export-seed.mjs` at the repo root → `seeds/projects.seed.json`); every statement is stored as `claimed` with a link to the data file it came from. Statements the site has dropped lose that link: visitors stop seeing them, and their history stays.
 - **README ingestion** from GitHub: one evidence source per README section with a permalink at the exact commit, deterministic extraction of technologies / features / planned items / architecture text, and promotion of portfolio claims the README confirms.
 - Read-only public API: `GET /healthz`, `GET /api/v1/projects`, `GET /api/v1/projects/{slug}`, `GET /api/v1/projects/{slug}/knowledge?type=&status=`.
 
@@ -34,7 +34,7 @@ cd backend && uv sync --all-groups
 
 # 3. Configuration — copy the backend section of ../.env.example to backend/.env
 #    (DATABASE_URL defaults to the container above; GITHUB_TOKEN raises the
-#    rate limit and is required for the private Translog repository)
+#    rate limit from 60 to 5,000 requests an hour)
 
 # 4. Schema
 uv run alembic upgrade head
@@ -85,7 +85,7 @@ app/
   knowledge/
     readme.py         deterministic README processing (sections, anchors, technologies…)
     facts.py          versioned fact upsert
-    seed.py           portfolio copy → claimed facts
+    seed.py           portfolio copy → claimed facts, loaded at start when it changed
     ingest.py         README → evidence + facts, claim promotion
     retrieval.py      SQL + full-text retrieval used by the API and (later) the assistant
     schemas.py        read models
@@ -97,4 +97,4 @@ tests/                pytest, real PostgreSQL, mocked GitHub
 
 ## Deployment (Render)
 
-The `Dockerfile` runs `alembic upgrade head` and then uvicorn with proxy headers on `$PORT`. Full deployment steps, environment variables and the external sync trigger for the free instance are documented in `../docs/IMPLEMENTATION_PLAN.md` (M6) and `../.env.example`.
+The `Dockerfile` runs `alembic upgrade head` and then uvicorn with proxy headers on `$PORT`. It also sets `SEED_ON_START=1`: when `seeds/projects.seed.json` differs from what was loaded last, the app loads it in the background after starting (one query when nothing changed). So after changing project text on the site, run the exporter, commit the seed and deploy. Full deployment steps, environment variables and the external sync trigger for the free instance are documented in `../docs/IMPLEMENTATION_PLAN.md` (M6) and `../.env.example`.

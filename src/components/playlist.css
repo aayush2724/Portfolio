@@ -1,0 +1,82 @@
+.drive-mix .mix-cover {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  line-height: 1.35;
+  margin: 14px 0 4px;
+  padding: 18px;
+  background: linear-gradient(90deg, #080c16ed, #080c1644), url(/city/bridge.webp) center 61% / cover;
+  color: white;
+  border-radius: var(--r-s, 10px);
+}
+.mix-cover strong {
+  font-size: 1.25rem;
+}
+.drive-mix small {
+  display: block;
+  opacity: .8;
+}
+.drive-mix > small {
+  margin-top: 14px;
+  line-height: 1.5;
+}
+.drive-mix label {
+  display: block;
+  margin-top: 16px;
+  font-size: .875rem;
+}
+.drive-mix input,
+.drive-mix audio {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.drive-mix input::file-selector-button {
+  padding: 9px 12px;
+  margin-right: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s, 8px);
+  background: rgb(var(--accent-rgb) / .12);
+  color: inherit;
+  cursor: pointer;
+}
+#drive-playlist {
+  margin: auto;
+  width: min(92vw, 420px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l, 18px);
+  color: var(--fg);
+  background: var(--sheet, var(--surface));
+}
+#drive-playlist::backdrop {
+  background: rgb(0 0 0 / .62);
+}
+#drive-playlist form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#drive-playlist h2 {
+  font: 600 1.65rem var(--display);
+}
+#drive-playlist button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s, 10px);
+}
+.drive-mix select {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  color: var(--fg);
+  background: var(--surface);
+}

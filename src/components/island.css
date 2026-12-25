@@ -1,744 +1,1298 @@
-@font-face {
-  font-family: Lilita;
-  src: url(/lilita.woff2) format("woff2");
-  font-display: swap;
-}
+/* The city's own look: dark glass over the picture, warm white type and the amber of its street lamps. */
 .island {
-  --ink: #24162f;
-  --paper: #fff3db;
+  --ink: #0c0e12;
+  --glass: rgb(12 14 18 / 0.68);
+  --glass-2: rgb(12 14 18 / 0.86);
+  --edge: rgb(255 246 230 / 0.12);
+  --fg: #f5f2ea;
+  --fg-rgb: 245 242 234;
+  --muted: #b9b6ae;
+  --line: rgb(255 246 230 / 0.12);
+  --surface: #16191f;
+  --accent: #ffb43a;
+  --accent-rgb: 255 180 58;
+  --accent-ink: #1a1204;
   position: fixed;
   inset: 0;
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(ellipse at 70% 45%, #694992 0, #3b285a 38%, #231832 80%);
-  color: var(--paper);
+  background: #0f1319 url(/world-wide.webp) center / cover;
+  color: var(--fg);
   font:
-    600 16px/1.5 Inter,
+    400 15px/1.6 Inter,
     sans-serif;
 }
-.island :is(button, a, strong) {
+.island :is(h1, h2, h3, summary) {
+  font-family: "Clash Display", Inter, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.island :is(button, .text-link) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--glass);
+  color: var(--fg);
+  font:
+    500 14px/1.2 Inter,
+    sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s,
+    border-color 0.16s,
+    transform 0.1s;
 }
-.island button,
-.island strong {
-  color: var(--ink);
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  box-shadow: 0 4px var(--ink);
-  border-radius: 40px;
-  padding: 9px 16px;
-  font-weight: 800;
-  transition: transform 0.15s;
-}
-.island button:hover {
-  transform: translateY(-3px);
+.island :is(button, .text-link):hover {
+  background: rgb(38 42 50 / 0.9);
+  border-color: rgb(255 246 230 / 0.26);
 }
 .island button:active {
-  transform: translateY(3px);
-  box-shadow: none;
+  transform: scale(0.97);
 }
-.island a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.island button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
-.sky,
-.world {
-  overflow: hidden;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.island :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
-.sky span {
-  position: absolute;
-  color: #ffe3b7;
-  opacity: 0.65;
-}
-.world {
-  left: 38%;
-  bottom: 4%;
-  pointer-events: auto;
-}
-.driving .world {
-  inset: 0;
-}
-.splash {
-  position: absolute;
-  left: 6%;
-  top: 47%;
-  transform: translateY(-50%);
-  text-align: center;
-  width: 34%;
-  max-width: 540px;
-}
-.eyebrow {
-  color: #ffcf72;
-  font-size: clamp(11px, 1vw, 16px);
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.splash h1 {
-  font:
-    normal min(9.4vw, 15vh, 146px)/0.85 Lilita,
-    sans-serif;
-  color: #ff733d;
-  -webkit-text-stroke: 0.05em var(--ink);
-  paint-order: stroke fill;
-  text-shadow: 0 0.063em var(--ink);
-  transform: rotate(-4deg);
-  margin: 0.16em 0 0.24em;
-}
-.splash h1 span {
-  display: block;
-  color: #bc93ff;
-}
-.island h2,
-.island .go,
-.island .visit,
-.island .pin {
-  font:
-    normal 26px/1.1 Lilita,
-    sans-serif;
-}
-.splash p {
-  max-width: 365px;
-  margin: 14px auto 24px;
-  color: #ebdef6;
-  font-weight: 500;
+.island button[aria-pressed="true"]:not(.actions button) {
+  border-color: var(--accent);
+  background: rgb(255 180 58 / 0.16);
 }
 .island .go {
-  background: #ffb632;
-  width: min(100%, 340px);
-  padding: 15px;
-  box-shadow:
-    0 6px var(--ink),
-    inset 0 4px #ffdc7f;
+  min-height: 52px;
+  padding: 12px 26px;
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 17px;
+  font-weight: 600;
 }
-.options,
-.guide,
-.hud,
-.pad {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 22px;
-}
-.options {
-  margin-top: 24px;
-  font-size: 14px;
-}
-.options button {
-  background: #59dfc8;
-}
-.guide,
-.hud,
-.pad,
-.island .visit {
-  position: absolute;
-  left: 50%;
-  translate: -50%;
-  bottom: 5%;
-  white-space: nowrap;
-  z-index: 5;
-}
-.guide {
-  font-size: 14px;
-  gap: 26px;
+.island .go:hover {
+  background: #ffc466;
 }
 .island kbd {
   display: inline-block;
-  background: var(--paper);
-  color: var(--ink);
-  margin-right: 2px;
-  min-width: 26px;
-  padding: 1px 5px;
-  text-align: center;
+  min-width: 22px;
+  padding: 2px 6px;
+  margin-right: 3px;
+  border: 1px solid rgb(255 246 230 / 0.24);
+  border-bottom-width: 2px;
   border-radius: 6px;
-  box-shadow: 0 3px #bb99c4;
+  background: rgb(12 14 18 / 0.5);
+  color: var(--fg);
   font:
-    bold 15px/1.5 Inter,
+    500 11px/1.5 Inter,
     sans-serif;
-}
-.hud {
-  top: 22px;
-  bottom: auto;
-  width: 94%;
-  gap: 10px;
-}
-.hud strong {
-  margin-right: auto;
-}
-.island .pin {
-  font-size: 18px;
-  padding: 6px 14px;
-}
-.island .visit {
-  background: #ffbb32;
-  bottom: 16%;
-  font-size: 21px;
-}
-.driving .guide {
-  background: var(--ink);
-  border-radius: 40px;
-  padding: 12px 22px;
-}
-.pad {
-  display: none;
-}
-.island dialog {
-  margin: auto;
-  background: var(--paper);
-  color: var(--ink);
-  border: 4px solid;
-  border-radius: 25px;
-  box-shadow: 0 8px var(--ink);
-  width: min(92vw, 480px);
-  max-height: 82dvh;
-  padding: 30px;
-  overscroll-behavior: contain;
-}
-.island dialog::backdrop {
-  background: #211634ae;
-}
-.island dialog h2 {
-  font-size: 36px;
-  margin: 0 0 20px;
-}
-.island dialog p {
-  font-weight: 500;
-  margin: 8px 0 18px;
-}
-.island dialog a,
-.island dialog button {
-  display: flex;
-  width: 100%;
-  margin: 12px 0;
-}
-.island dialog a {
-  color: #602dab;
-  justify-content: flex-start;
-}
-.island dialog .dismiss {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  margin: 0;
-  width: auto;
-  padding: 6px;
-}
-.stops {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.stops button {
-  border-radius: 14px;
-  border-top-width: 12px;
-  min-height: 80px;
-}
-.no-game {
-  position: absolute;
-  z-index: 8;
-  background: var(--ink);
-  padding: 16px;
-  width: 100%;
   text-align: center;
 }
-@media (pointer: coarse), (max-width: 800px) {
-  .guide,
-  .visit kbd {
-    display: none;
-  }
-  .pad {
-    display: flex;
-    width: min(96%, 560px);
-    gap: 12px;
-    pointer-events: none;
-  }
-  .pad button {
-    pointer-events: auto;
-    touch-action: none;
-    user-select: none;
-    width: 68px;
-    height: 68px;
-    padding: 16px;
-    font-size: 22px;
-  }
-  .pad button:nth-child(2) {
-    margin-right: auto;
-  }
-}
-@media (max-aspect-ratio: 1/1) {
-  .island:not(.driving) {
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 4vh 0;
-  }
-  .splash {
-    position: static;
-    transform: none;
-    width: 92%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .splash h1 {
-    font-size: min(16vw, 9vh);
-    margin-bottom: 0.32em;
-  }
-  .splash h1 span {
-    display: inline;
-  }
-  .splash h2 {
-    font-size: 21px;
-  }
-  .splash p {
-    font-size: 14px;
-    margin: 8px auto 14px;
-  }
-  .island:not(.driving) .world {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    min-height: 0;
-    flex: 1 0 33vh;
-    order: 1;
-  }
-  .options {
-    margin-top: 18px;
-  }
-  .island:not(.driving) .guide {
-    display: none;
-  }
-}
-@media (min-aspect-ratio: 1/1) and (max-height: 620px) {
-  .splash {
-    top: 50%;
-    left: 3%;
-    width: 40%;
-  }
-  .splash h1 {
-    font-size: 13vh;
-  }
-  .splash p,
-  .guide {
-    display: none;
-  }
-  .options {
-    margin-top: 12px;
-    font-size: 12px;
-    gap: 10px;
-  }
-  .island .go {
-    padding: 8px;
-    margin-top: 12px;
-    font-size: 20px;
-  }
-}
-.island .speech {
-  width: min(222px, 52vw);
-  white-space: normal;
-  padding: 12px 15px;
-  line-height: 1.3;
-  font-size: 14px;
-  border-radius: 20px;
-  background: #fff9e8;
-}
-.speech:after {
-  content: "";
-  width: 16px;
-  height: 16px;
-  background: #fff9e8;
-  transform: rotate(45deg);
+
+/* ── The picture ───────────────────────────────────────────────────────────── */
+.world,
+.stage {
   position: absolute;
-  bottom: -6px;
+  inset: 0;
+  overflow: hidden;
 }
-.island .speech {
-  position: relative;
+.world {
+  touch-action: none;
 }
-.island .pin {
-  font-size: 16px;
-}
-.guide[hidden] {
-  display: none;
-}
-.selection h1 {
-  margin: 0.3em 0;
-}
-.roster,
-.answers,
-.chords {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-.roster {
-  margin: 20px auto 26px;
-}
-.roster button {
-  font: 21px Lilita;
-  padding: 12px 16px;
-}
-.roster button[aria-pressed="true"] {
-  outline: 3px solid white;
-  outline-offset: 3px;
-}
-.island .back {
-  display: block;
-  margin: 18px auto;
-  background: none;
-  box-shadow: none;
-  border: none;
-  color: var(--paper);
-  text-decoration: underline;
-}
-.island dialog .mission {
-  background: #ffdf93;
-  padding: 18px;
-  border: 2px solid;
-  border-radius: 18px;
-  margin-bottom: 20px;
-}
-.mission small {
-  display: block;
-  margin-top: 6px;
-}
-.island dialog details {
-  border-top: 2px solid #ddcbbd;
-  padding: 14px 0;
-}
-.island summary {
-  cursor: pointer;
-  font: 21px Lilita;
-}
-.island dialog article {
-  font-weight: 400;
-  overflow-wrap: anywhere;
-  --fg: var(--ink);
-  --fg-rgb: 36 22 47;
-  --surface: #fffaf0;
-  --line: #24162f55;
-  --muted: #473650;
-  --accent: #5925ad;
-}
-.island dialog article a {
-  display: inline;
-}
-.island dialog article pre {
-  overflow: auto;
-}
-.island dialog .stops {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-}
-.island dialog .stops button {
-  padding: 5px 1px;
-  margin: 4px 0;
-  font-size: 14px;
-}
-.stops small {
-  display: block;
-  font-weight: 500;
-}
-@media (max-width: 600px) {
-  .island dialog {
-    padding: 18px;
-  }
-  .island .hud {
-    gap: 5px;
-  }
-  .hud button,
-  .hud strong {
-    padding: 8px 10px;
-    font-size: 14px;
-    min-height: 44px;
-  }
-  .island .speech {
-    font-size: 12px;
-    padding: 8px 10px;
-  }
-  .island .pin {
-    font-size: 14px;
-    padding: 4px 8px;
-  }
-  .island .visit {
-    bottom: max(16%, 106px);
-  }
-}
-@media (max-height: 620px) and (orientation: landscape) {
-  .roster {
-    margin: 10px auto 14px;
-  }
-  .roster button {
-    font-size: 16px;
-    padding: 6px 10px;
-  }
-  .island .back {
-    margin: 5px auto;
-    padding: 3px;
-  }
-}
-.island .speech {
-  translate: 0 -55%;
-}
-@media (max-height: 510px) and (orientation: landscape) {
-  .island .speech {
-    font-size: 12px;
-    padding: 6px 10px;
-  }
-  .island .visit {
-    bottom: 7%;
-  }
-}
-.island:not(.garage) .world {
+.stage canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  order: 0;
+  opacity: 0;
+  transition: opacity 0.9s;
 }
-.island:not(.garage, .driving) .world:after {
+.ready .stage canvas {
+  opacity: 1;
+}
+.garage .world {
+  cursor: grab;
+}
+.garage .world:active {
+  cursor: grabbing;
+}
+/* The words sit on their own shade, so they stay readable over any shot of the film. */
+.title .world::after,
+.garage .world::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, #11192bf7, #172135be 29%, transparent 66%),
-    linear-gradient(0deg, #0b12208c, transparent 20%);
+  background: linear-gradient(90deg, rgb(8 10 14 / 0.86), rgb(8 10 14 / 0.5) 34%, transparent 62%);
   pointer-events: none;
 }
-.island .roster {
+.no-game {
+  position: absolute;
+  z-index: 8;
+  inset: 0 0 auto;
+  margin: 0;
+  padding: 14px;
+  background: var(--glass-2);
+  text-align: center;
+}
+/* Nothing to drive yet, or after the graphics chip was reset. */
+.driving:not(.ready) :is(.pad, .visit, .corner, .dial, .next-stop, .drift, .race, .count) {
+  visibility: hidden;
+}
+/* Without 3D there is nothing to wait for and nothing to drive. */
+.island:has(.no-game) .loader,
+.title:has(.no-game) .actions button {
+  display: none;
+}
+.stage :is(.pin, .speech) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: background-color 0.16s;
+  will-change: transform;
+}
+.stage [hidden] {
+  display: none;
+}
+.island .pin {
+  min-height: 28px;
+  padding: 4px 10px;
+  gap: 6px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.pin small {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.island .speech {
+  max-width: min(260px, 60vw);
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px 14px 14px 4px;
+  background: #fbf7ee;
+  color: #15171b;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+}
+.island .speech:hover {
+  background: #fff;
+}
+
+/* ── Loading ───────────────────────────────────────────────────────────────── */
+.loader {
+  position: absolute;
+  z-index: 6;
+  right: 32px;
+  bottom: 32px;
+  width: min(280px, 60vw);
+  color: var(--muted);
+  font-size: 13px;
+}
+.loader i {
+  display: block;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 / calc(var(--share, 0) * 100%) 100% rgb(255 246 230 / 0.16);
+}
+
+/* ── Title ─────────────────────────────────────────────────────────────────── */
+.splash {
+  position: absolute;
+  left: clamp(20px, 6vw, 96px);
+  bottom: clamp(28px, 9vh, 96px);
+  max-width: 620px;
+}
+.splash h1 {
+  margin: 0;
+  font-size: clamp(56px, 9.4vw, 148px);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+}
+/* My name, here and in the text version: the letters rise from below their line. The padding keeps the tail of the y. */
+.name {
+  view-transition-name: name;
+}
+.name span {
+  display: block;
+  overflow: hidden;
+  margin-bottom: -0.2em;
+  padding-bottom: 0.2em;
+}
+.name i {
+  display: inline-block;
+  font-style: normal;
+  animation: letter 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--ago) + var(--n) * 40ms + 100ms) both;
+}
+.splash > :not(h1),
+.hero-copy > :not(h1),
+.hero-foot {
+  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--ago) + 520ms) both;
+}
+:is(.splash, .hero-copy) > p {
+  animation-delay: calc(var(--ago) + 600ms);
+}
+:is(.splash > .actions, .hero-copy > .ways, .hero-foot) {
+  animation-delay: calc(var(--ago) + 680ms);
+}
+@keyframes letter {
+  from {
+    transform: translateY(112%) rotate(7deg);
+  }
+}
+.splash h2 {
+  margin: 20px 0 0;
+  color: var(--accent);
+  font-size: clamp(18px, 1.7vw, 24px);
+  font-weight: 500;
+}
+.splash p {
+  max-width: 420px;
+  margin: 8px 0 28px;
+  color: #dcd8ce;
+  font-size: 16px;
+}
+.actions {
+  display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  align-items: center;
+  gap: 10px;
+}
+.actions :is(button, .text-link):not(.go) {
+  min-height: 52px;
+}
+.splash .text-link {
+  padding-inline: 22px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.island .back {
+  padding-inline: 10px;
+  border-color: transparent;
+  background: none;
+}
+
+/* ── Garage ────────────────────────────────────────────────────────────────── */
+.selection {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, 460px);
+  padding: 24px clamp(20px, 3vw, 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.selection h1 {
+  margin: 0 0 16px;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.1;
+}
+.roster {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 .island .roster button {
-  font-size: 18px;
-  padding: 10px 13px;
-}
-.island .calendars {
-  grid-template-columns: minmax(0, 1fr);
-  --fg: #fff4e5;
-  --fg-rgb: 255 244 229;
-  --surface: #291e3f;
-  --line: #483562;
-  --muted: #d1c7df;
-  --accent-rgb: 90 223 180;
-  display: grid;
+  justify-content: flex-start;
+  min-height: 56px;
   gap: 12px;
-  margin: 16px 0;
+  text-align: left;
 }
-.island dialog[data-stop="Skills"] {
-  width: min(94vw, 940px);
+.roster i,
+.places i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
-.island .hud a {
+.roster small,
+.places small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.player-name {
+  display: grid;
+  gap: 6px;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.player-name input {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--glass);
+  color: var(--fg);
+  font:
+    500 16px Inter,
+    sans-serif;
+}
+.player-name input::placeholder {
+  color: #8d8a83;
+}
+.name-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 24px;
+}
+.island .name-ideas button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.spec {
+  position: absolute;
+  right: clamp(20px, 4vw, 64px);
+  bottom: clamp(20px, 6vh, 64px);
+  width: 312px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--glass);
+}
+.spec h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.spec p {
+  margin: 4px 0 12px;
+  color: #dcd8ce;
   font-size: 14px;
-  border-radius: 32px;
-  background: #24162fea;
-  padding: 10px 15px;
-  color: white;
 }
-@media (max-aspect-ratio: 1/1) {
-  .island:not(.garage, .driving) .world:after {
-    background: linear-gradient(#13172ae6, #11182b99 48%, transparent 88%);
-  }
-  .island:not(.garage) .splash {
-    position: relative;
-    z-index: 1;
-  }
+.spec dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.spec dl div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 13px;
+}
+.spec dt {
+  color: #dcd8ce;
+}
+.spec dd {
+  display: contents;
+  font-variant-numeric: tabular-nums;
+}
+.spec dd::after {
+  content: "";
+  grid-column: 1 / -1;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 / calc(var(--share) * 100%) 100% rgb(255 246 230 / 0.2);
+}
+
+/* ── Driving ───────────────────────────────────────────────────────────────── */
+.hud {
+  position: absolute;
+  z-index: 5;
+  top: max(16px, env(safe-area-inset-top));
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hud strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--glass);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.hud strong svg {
+  color: var(--accent);
+}
+.hud strong span {
+  margin-left: 6px;
+}
+.island .hud button[aria-label] {
+  width: 40px;
+  padding: 0;
+}
+.next-stop {
+  position: absolute;
+  z-index: 5;
+  top: max(16px, env(safe-area-inset-top));
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--glass);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.next-stop b {
+  font-weight: 500;
+}
+.next-stop i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.next-stop span {
+  color: var(--muted);
+}
+.island [hidden] {
+  display: none;
+}
+.corner {
+  position: absolute;
+  z-index: 5;
+  left: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: clamp(176px, 17vw, 256px);
+}
+.corner p {
+  width: fit-content;
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--glass);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .island .radar {
   display: block;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  padding: 0;
+  overflow: hidden;
+  border-color: rgb(255 246 230 / 0.28);
+  border-radius: 14px;
+}
+.radar canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dial {
+  position: absolute;
+  z-index: 4;
+  right: 20px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: clamp(168px, 17vw, 248px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.drift {
   position: absolute;
   z-index: 5;
-  left: 3%;
-  bottom: 5%;
+  top: 14%;
+  left: 50%;
+  margin: 0;
+  translate: -50%;
+  color: var(--fg);
+  font:
+    600 20px/1 "Clash Display",
+    sans-serif;
+  text-align: center;
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.6);
+  transition: opacity 0.3s;
+}
+.drift b {
+  display: block;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 52px;
+  font-weight: 600;
+}
+.drift[data-live="false"] {
+  opacity: 0.75;
+}
+/* A race: your place, the lap, the clock and the order of the field. */
+.race {
+  position: absolute;
+  z-index: 5;
+  top: max(20px, env(safe-area-inset-top));
+  left: 28px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.65);
+}
+.race p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.race .place {
+  font:
+    600 34px/1 "Clash Display",
+    sans-serif;
+  margin-bottom: 8px;
+}
+.race .place b {
+  font-size: 84px;
+  font-weight: 600;
+}
+.race ol {
+  width: 148px;
+  margin: 14px 0 0;
   padding: 0;
-  width: clamp(105px, 12vw, 176px);
-  border: 3px solid #fff3dc;
-  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 3px 0 2px #24162f;
+  border-radius: 10px;
+  counter-reset: place;
+  list-style: none;
+  text-shadow: none;
 }
-@media (pointer: coarse), (max-width: 980px) {
-  .island .radar {
-    top: 84px;
-    bottom: auto;
-    width: 88px;
+.race li {
+  padding: 5px 12px;
+  background: var(--glass);
+  font-size: 14px;
+  counter-increment: place;
+}
+.race li::before {
+  content: counter(place);
+  display: inline-block;
+  width: 20px;
+  color: var(--muted);
+}
+.race li[data-me="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.race li[data-me="true"]::before {
+  color: inherit;
+}
+.count {
+  position: absolute;
+  z-index: 6;
+  top: 22%;
+  left: 50%;
+  margin: 0;
+  translate: -50%;
+  color: #fff;
+  font:
+    600 clamp(110px, 17vw, 220px) / 1 "Clash Display",
+    sans-serif;
+  text-align: center;
+  text-shadow: 0 6px 40px rgb(0 0 0 / 0.55);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.count[data-wrong="true"] {
+  top: 26%;
+  color: #ff5a40;
+  font-size: clamp(38px, 5vw, 64px);
+}
+/* The name of the race stands in the dark while the grid fills up. */
+.card {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0 clamp(20px, 6vw, 96px) clamp(48px, 13vh, 140px);
+  background: transparent;
+  color: #dcd8ce;
+  font-size: 17px;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.7);
+  transition:
+    opacity 0.4s,
+    background-color 0.7s;
+  pointer-events: none;
+}
+.card[data-stage="dark"] {
+  background: #000;
+}
+.card b {
+  display: block;
+  margin-bottom: 6px;
+  color: #fff;
+  font:
+    600 clamp(40px, 6vw, 88px) / 1 "Clash Display",
+    sans-serif;
+}
+.card[data-stage="gone"] {
+  opacity: 0;
+}
+.hud[data-racing] :is(.hud-free, .hud-extra, .text-link, [aria-label="City map"]) {
+  display: none;
+}
+.news {
+  position: absolute;
+  z-index: 6;
+  top: 84px;
+  left: 50%;
+  margin: 0;
+  padding: 10px 18px;
+  translate: -50%;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--glass-2);
+  font-weight: 500;
+  white-space: nowrap;
+  animation: rise 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
-@media (max-height: 480px) {
-  .island .radar {
-    display: none;
-  }
+.visit {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 84px;
+  display: flex;
+  gap: 8px;
+  translate: -50%;
 }
-@media (max-aspect-ratio: 1/1) {
-  .island:not(.garage) .splash {
-    left: auto;
-    top: auto;
-  }
-  .island:not(.garage, .driving) .world:after {
-    background: linear-gradient(#13172af0, #13172ac4 40%, transparent 84%);
-  }
+.island .visit button {
+  min-height: 48px;
+  padding: 10px 20px;
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 16px;
+  font-weight: 600;
 }
-.island .pin {
+.island .visit button:hover {
+  background: #ffc466;
+}
+.island .visit kbd {
+  margin: 0 0 0 4px;
+  border-color: rgb(26 18 4 / 0.4);
+  background: none;
+  color: inherit;
+}
+.dock-walking {
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+}
+.guide {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 24px;
+  display: flex;
+  gap: 14px;
+  padding: 6px 12px;
+  translate: -50%;
+  border-radius: 10px;
+  background: var(--glass);
+  font-size: 13px;
   white-space: nowrap;
 }
-.island dialog h3 {
-  font: 26px Lilita;
-  margin: 18px 0;
+.pad {
+  display: none;
 }
-.island dialog button:disabled {
-  background: #85e3b5;
+
+/* ── Panels ────────────────────────────────────────────────────────────────── */
+.island dialog {
+  width: min(94vw, 560px);
+  max-height: min(86dvh, 900px);
+  margin: auto;
+  padding: 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: #101318;
+  color: var(--fg);
+}
+.island dialog::backdrop {
+  background: rgb(6 8 12 / 0.6);
+}
+.island dialog[data-stop="City map"] {
+  width: min(96vw, 980px);
+}
+.island dialog[data-stop="Skills"] {
+  width: min(96vw, 940px);
+}
+.island dialog h2 {
+  margin: 0 44px 16px 0;
+  font-size: 32px;
+  line-height: 1.1;
+}
+.island dialog h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 8px;
+  font-size: 18px;
+}
+.island dialog p {
+  margin: 8px 0 16px;
+  color: #d6d2c8;
+}
+.island dialog b {
+  font-weight: 600;
+}
+.island dialog a:not(.text-link) {
+  display: block;
+  width: fit-content;
+  margin: 12px 0;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.island dialog .dismiss {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  padding: 0;
+}
+.island dialog > button:not(.dismiss, .go) {
+  margin: 0 8px 8px 0;
+}
+.island dialog .go {
+  width: 100%;
+}
+.switch {
+  display: flex;
+  gap: 6px;
+}
+.switch button {
+  flex: 1;
+  padding-inline: 8px;
+}
+.sliders label {
+  display: grid;
+  grid-template-columns: 72px 1fr 48px;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.sliders input {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.sliders output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  margin-top: 24px;
+}
+.courses {
+  display: grid;
+  gap: 8px;
+}
+.island .courses button {
+  justify-content: flex-start;
+  gap: 20px;
+  padding: 14px 18px;
+  color: #d6d2c8;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+}
+.courses svg {
+  flex: none;
+  width: 84px;
+  height: 84px;
+}
+.courses polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.courses circle {
+  fill: #fff;
+}
+.courses b {
+  display: block;
+  color: var(--fg);
+  font:
+    600 20px/1.3 "Clash Display",
+    sans-serif;
+}
+.courses small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.island dialog .verdict {
+  color: var(--muted);
+}
+.island dialog .verdict b {
+  display: block;
+  color: var(--fg);
+  font:
+    600 56px/1.1 "Clash Display",
+    sans-serif;
+}
+.verdict svg {
+  color: var(--accent);
+}
+.island dialog table {
+  width: 100%;
+  margin: 4px 0 24px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.island dialog :is(td, th) {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+}
+.island dialog td:last-child {
+  text-align: right;
+}
+.island dialog td:not(:last-child) {
+  color: var(--muted);
+}
+.island dialog tr[data-me] :is(td, th) {
+  background: rgb(255 180 58 / 0.14);
+  color: var(--fg);
+  font-weight: 600;
+}
+.island dialog .actions .go {
+  width: auto;
+  min-height: 48px;
+  font-size: 16px;
+}
+.island dialog .actions button:not(.go) {
+  min-height: 48px;
+}
+.island dialog .keys {
+  margin-top: 20px;
+  font-size: 13px;
+}
+.island dialog .mission {
+  margin-bottom: 20px;
+  padding: 18px;
+  border: 1px solid rgb(255 180 58 / 0.36);
+  border-radius: 14px;
+  background: rgb(255 180 58 / 0.08);
+}
+.answers,
+.chords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mission small {
+  display: block;
+  margin-top: 10px;
+  color: var(--accent);
+}
+.island dialog details {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.island summary {
+  font-size: 18px;
+  cursor: pointer;
 }
 .island dialog article {
-  line-height: 1.65;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.island dialog article a {
+  display: inline;
 }
 .island dialog article ul {
   padding-left: 1.3em;
   list-style: disc;
 }
 .island dialog article pre {
-  padding: 10px;
-  border-radius: 12px;
-  background: #261b39;
-  color: white;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: #07090c;
 }
-.island dialog summary {
-  margin-top: 20px;
-}
-
-.garage .world {
-  cursor: grab;
-  touch-action: pan-y;
-}
-.garage .world:active { cursor: grabbing; }
-.turn-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  font-size: 13px;
-  margin-bottom: 20px;
-}
-.turn-controls button {
-  padding: 8px;
-  background: #ffda83;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .island:not(.driving) .sky span:nth-child(4n + 1) {
-    animation: twinkle 3s ease-in-out infinite alternate;
-  }
-  .island:not(.driving) .sky span:nth-child(8n + 1) {
-    animation-delay: -2s;
-  }
-  @keyframes twinkle {
-    from { opacity: .28; transform: scale(.8); }
-    to { opacity: .95; transform: scale(1.2); }
-  }
-}
-.player-name {
-  display: grid;
-  gap: 6px;
-  width: min(100%, 320px);
-  margin: 0 auto;
-  font: 700 12px "JetBrains Mono", monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: left;
-}
-.player-name input {
-  padding: 10px 14px;
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  background: var(--paper);
-  color: var(--ink);
-  font: 22px Lilita;
-  letter-spacing: 0.02em;
-  text-transform: none;
-}
-.player-name input:focus-visible {
-  outline: 3px solid #ffdc58;
-  outline-offset: 2px;
-}
-.name-ideas {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 12px auto 18px;
-}
-.name-ideas button {
-  padding: 6px 12px;
-  font: 16px Lilita;
-  background: var(--paper);
-  color: var(--ink);
-}
-.name-ideas button[aria-pressed="true"] {
-  background: #ffdc58;
-}
-
 .island dialog textarea {
   display: block;
   width: 100%;
   margin: 12px 0;
   padding: 12px;
-  color: #392745;
-  background: #fff8e7;
-  border: 2px solid #b87946;
+  border: 1px solid var(--edge);
   border-radius: 10px;
+  background: #07090c;
+  color: var(--fg);
   font: inherit;
   resize: vertical;
 }
-.island .world-badges section { border-bottom: 1px solid #b8794660; padding: 8px 0; }
-.island dialog button:disabled { opacity: 0.5; cursor: default; }
-.island .hud { flex-wrap: wrap; justify-content: flex-end; }
-/* Small screens keep one row of controls; the pause menu holds the rest. */
-@media (max-width: 980px) {
-  .island .hud a { display: none; }
+.island dialog ol {
+  padding-left: 1.4em;
+  list-style: decimal;
 }
-@media (max-width: 600px) {
-  .hud .hud-name,
-  .island .hud .hud-extra { display: none; }
-  /* Room for the selected driver's outline at the screen edge. */
-  .island .roster { padding-inline: 8px; }
+.island .calendars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 16px 0;
+  --accent-rgb: 90 223 180;
 }
-/* Where the driver form scrolls, the way in stays in view. */
-@media (max-aspect-ratio: 1/1), (max-height: 720px) {
-  .garage .go {
-    position: sticky;
-    bottom: 10px;
-    z-index: 1;
-  }
+.island dialog[data-stop="Coffee shop"] > :is(strong, label, small) {
+  display: block;
+  margin-bottom: 12px;
 }
-/* Short screens: the driver form is taller than the viewport, so it scrolls. */
-@media (min-aspect-ratio: 1/1) and (max-height: 720px) {
-  .garage .splash {
-    top: 0;
-    transform: none;
-    max-height: 100%;
-    padding: 12px 8px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
+.island dialog[data-stop="Coffee shop"] > label {
+  margin-top: 16px;
 }
-
-.island .marina-boarding {
-  display: flex;
-  gap: 8px;
-  padding: 0;
-  background: transparent;
+.world-badges section {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.world-badges section:last-child {
   border: 0;
 }
-.island .marina-boarding button { font: 400 21px/1.2 Lilita, sans-serif; }
-.island .dock-walking {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  background: transparent;
-  font-size: clamp(12px, 3vw, 18px);
+.island .world-badges h3 {
+  margin-top: 12px;
+}
+/* The map takes the height that is left, and the list beside it scrolls on its own. */
+.atlas {
+  --tall: max(340px, calc(min(86dvh, 900px) - 218px));
+  display: grid;
+  grid-template-columns: calc(var(--tall) * 0.872) minmax(220px, 1fr);
+  gap: 20px;
+  margin-top: 14px;
+}
+.chart {
+  position: relative;
+  align-self: start;
+}
+.chart canvas {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+.island .chart button {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  translate: -50% -50%;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.island .chart button:hover {
+  scale: 1.15;
+}
+.places {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  max-height: var(--tall);
+  padding: 3px;
+  overflow-y: auto;
+}
+.island .places button {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 48px;
+  gap: 12px;
+  text-align: left;
+  white-space: normal;
+}
+.places button svg {
+  flex: none;
+  margin-left: auto;
+  color: #58f0a7;
+}
+.places details button {
+  margin-top: 6px;
+}
+
+/* ── Smaller screens and thumbs ────────────────────────────────────────────── */
+/* The keys sit between the radar and the dial, so they lose the last ones first. */
+@media (max-width: 1360px) {
+  .guide span:nth-child(n + 8) {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .hud .text-link {
+    width: 40px;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .guide span:nth-child(n + 6) {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .island .hud .hud-extra {
+    display: none;
+  }
+  .hud {
+    right: 10px;
+    gap: 4px;
+  }
+  .hud strong {
+    padding: 0 10px;
+  }
+  .island .hud .hud-free:not([aria-label]) {
+    padding-inline: 10px;
+  }
+  .hud .hud-music {
+    position: absolute;
+    top: 50px;
+    right: 0;
+  }
+  .hud strong span {
+    display: none;
+  }
+  .next-stop {
+    top: calc(max(16px, env(safe-area-inset-top)) + 50px);
+    left: 12px;
+    min-height: 34px;
+    font-size: 13px;
+  }
+  .spec {
+    display: none;
+  }
+  .atlas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .places {
+    max-height: none;
+  }
+  .island dialog {
+    padding: 20px;
+  }
+  .loader {
+    right: 20px;
+    bottom: 12px;
+  }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .guide,
+  .island dialog .keys {
+    display: none;
+  }
+  .menu button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .visit kbd {
+    display: none;
+  }
+  .corner {
+    top: calc(max(16px, env(safe-area-inset-top)) + 94px);
+    bottom: auto;
+    left: 12px;
+    width: 124px;
+  }
+  .corner p {
+    font-size: 12px;
+  }
+  .race {
+    top: max(12px, env(safe-area-inset-top));
+    left: 14px;
+  }
+  .race .place {
+    margin-bottom: 2px;
+    font-size: 20px;
+  }
+  .race .place b {
+    font-size: 48px;
+  }
+  .race p {
+    font-size: 14px;
+  }
+  .race ol {
+    display: none;
+  }
+  .dial {
+    top: calc(max(16px, env(safe-area-inset-top)) + 50px);
+    right: 8px;
+    bottom: auto;
+    width: 132px;
+  }
+  .visit {
+    bottom: 232px;
+  }
+  .pad {
+    position: absolute;
+    z-index: 5;
+    inset: auto 16px max(22px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template: ". . . n z" 68px "a d . s w" 68px / 68px 68px 1fr 68px 68px;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .island .pad button {
+    height: 68px;
+    padding: 0;
+    border-radius: 18px;
+    background: rgb(12 14 18 / 0.46);
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .pad [aria-label="Turn left"] {
+    grid-area: a;
+  }
+  .pad [aria-label="Turn right"] {
+    grid-area: d;
+  }
+  .pad [aria-label="Reverse"] {
+    grid-area: s;
+  }
+  .pad [aria-label="Accelerate"] {
+    grid-area: w;
+  }
+  .pad [aria-label="Nitro"] {
+    grid-area: z;
+    color: #5fd0ff;
+  }
+  .pad .drift-key {
+    grid-area: n;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .island {
+    background-image: url(/world-tall.webp);
+  }
+  .title .world::after {
+    background: linear-gradient(0deg, rgb(8 10 14 / 0.92), rgb(8 10 14 / 0.6) 42%, transparent 72%);
+  }
+  .garage .world::after {
+    background: linear-gradient(0deg, rgb(8 10 14 / 0.95) 48%, transparent 66%);
+  }
+  .splash {
+    right: 20px;
+    bottom: 48px;
+  }
+  .splash h1 {
+    font-size: min(21vw, 13vh);
+  }
+  .selection {
+    inset: auto 0 0;
+    justify-content: flex-start;
+    width: auto;
+    max-height: 62%;
+    padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+  }
+}
+/* The way in stays in view while the form above it scrolls. */
+@media (max-aspect-ratio: 1/1), (max-height: 720px) {
+  .garage .actions {
+    position: sticky;
+    bottom: calc(-1 * max(20px, env(safe-area-inset-bottom)));
+    margin: 0 -8px;
+    padding: 14px 8px max(20px, env(safe-area-inset-bottom));
+    isolation: isolate;
+  }
+  /* Hides the form scrolling underneath, and fades out where the scene begins. */
+  .garage .actions::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 -20px;
+    background: #0a0c10;
+    mask-image: linear-gradient(transparent, #000 14px), linear-gradient(90deg, #000 72%, transparent);
+    mask-composite: intersect;
+  }
+  .garage .go {
+    flex: 1;
+  }
+  .garage .actions .text-link {
+    display: none;
+  }
+}
+/* Short screens: the driver form is taller than the window, so it scrolls. */
+@media (max-height: 720px) and (min-aspect-ratio: 1/1) {
+  .selection {
+    justify-content: flex-start;
+  }
+  .island .roster button {
+    min-height: 44px;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .splash {
+    bottom: 20px;
+  }
+  .splash h1 {
+    font-size: 21vh;
+  }
+  .splash p {
+    display: none;
+  }
+  .splash h2 {
+    margin: 10px 0 14px;
+  }
+  .spec {
+    display: none;
+  }
+  .visit {
+    bottom: 24px;
+  }
+  .corner {
+    top: 64px;
+  }
+  .race:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 14px;
+  }
+  .race .place {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+  .race p {
+    line-height: 1.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .news {
+    animation: none;
+  }
+  .stage canvas {
+    transition: none;
+  }
 }

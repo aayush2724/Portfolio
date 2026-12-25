@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 
 import structlog
@@ -12,9 +13,19 @@ from app.api.errors import register_error_handlers
 from app.api.v1.public import assistant, health, projects
 from app.assistant.service import AssistantService
 from app.config import get_settings
-from app.db.session import dispose_engine
+from app.db.session import dispose_engine, get_sessionmaker
+from app.knowledge.seed import load_seed, seed_if_changed
 from app.llm.provider import OpenAICompatibleProvider
 from app.observability.logging import RequestContextMiddleware, configure_logging
+
+
+async def load_shipped_facts(seed_file: str) -> None:
+    """Bring the database up to date with the project copy this build ships."""
+    try:
+        async with get_sessionmaker()() as session:
+            await seed_if_changed(session, load_seed(seed_file))
+    except Exception:  # yesterday's facts are better than no assistant
+        structlog.get_logger("app").exception("seed_on_start_failed")
 
 
 @asynccontextmanager
@@ -31,7 +42,12 @@ async def lifespan(app: FastAPI):
         version=settings.app_version,
         assistant="live" if settings.llm_configured else "offline",
     )
+    # In the background: a changed seed takes many small queries, and visitors are waiting for the wake-up.
+    seeding = asyncio.create_task(load_shipped_facts(settings.seed_file)) if settings.seed_on_start else None
     yield
+    if seeding is not None:
+        seeding.cancel()
+        await asyncio.gather(seeding, return_exceptions=True)
     provider = getattr(app.state.assistant, "provider", None)
     if provider is not None:
         await provider.aclose()

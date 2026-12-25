@@ -4,11 +4,13 @@
 at the repository root. Every statement in it is portfolio copy, so it is
 stored as a `claimed` fact citing the data file it came from. README and
 source ingestion later promote the claims that evidence confirms; the rest
-stay `claimed` and surface in the admin claims review.
+stay `claimed` and surface in the admin claims review. A statement the site
+has dropped loses its portfolio evidence and keeps its history.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -19,10 +21,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import (
     Attribution,
+    AuditLog,
     FactStatus,
     FactType,
     ProducedBy,
     Project,
+    ProjectKnowledge,
     ProjectSkill,
     ProjectSource,
     ProjectStatus,
@@ -101,6 +105,7 @@ async def seed_project(session: AsyncSession, seed: dict[str, Any], record: dict
     if not project.summary:
         project.summary = pj.get("desc") or ft.get("description") or (cs.get("approach") or {}).get("description")
     await session.flush()
+    asserted: set[tuple[FactType, str]] = set()
 
     async def claim(
         fact_type: FactType,
@@ -110,6 +115,7 @@ async def seed_project(session: AsyncSession, seed: dict[str, Any], record: dict
         excerpt: str | None = None,
         confidence: float = 0.4,
     ) -> None:
+        asserted.add((fact_type, key[:160]))
         source = await _ensure_source(session, project, seed, relpath, slug)
         ev = [evidence_item(source.url, title=source.title, excerpt=excerpt, kind="portfolio_copy")]
         _, changed = await upsert_fact(
@@ -222,7 +228,34 @@ async def seed_project(session: AsyncSession, seed: dict[str, Any], record: dict
         )
         await ensure_skill(session, project, name, SkillStrength.weak, [])
 
+    if asserted:  # a project without copy on the site (archived, not published yet) has nothing to compare
+        counts["facts_changed"] += await _retire_unstated(session, project, asserted)
     return counts
+
+
+async def _retire_unstated(session: AsyncSession, project: Project, asserted: set[tuple[FactType, str]]) -> int:
+    """Take the portfolio evidence away from facts the site no longer states. Nothing is deleted: a fact the
+    README also states stays, and one that nothing states any more is hidden from visitors by retrieval."""
+    result = await session.execute(select(ProjectKnowledge).where(ProjectKnowledge.project_id == project.id))
+    retired = 0
+    for fact in result.scalars().all():
+        if (fact.fact_type, fact.key) in asserted or "portfolio_copy" not in {e.get("kind") for e in fact.evidence}:
+            continue
+        await upsert_fact(
+            session,
+            project,
+            fact.fact_type,
+            fact.key,
+            fact.value,
+            status=fact.status,
+            confidence=float(fact.confidence),
+            evidence=[],
+            produced_by=ProducedBy.seed,
+            note="no longer stated on the site",
+            replace_evidence_kinds=("portfolio_copy",),
+        )
+        retired += 1
+    return retired
 
 
 async def ensure_skill(
@@ -243,12 +276,30 @@ async def ensure_skill(
             row.evidence = [*(row.evidence or []), *[e for e in evidence if e.get("url") not in urls]][-12:]
 
 
+def _digest(seed: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(seed["projects"], sort_keys=True).encode()).hexdigest()
+
+
+async def seed_if_changed(session: AsyncSession, seed: dict[str, Any]) -> bool:
+    """Load the seed unless it is what was loaded last. This runs at every start, so no change costs one query."""
+    last = await session.execute(
+        select(AuditLog.target_id).where(AuditLog.action == "seed").order_by(AuditLog.created_at.desc()).limit(1)
+    )
+    if last.scalar_one_or_none() == _digest(seed):
+        return False
+    await seed_all(session, seed)
+    return True
+
+
 async def seed_all(session: AsyncSession, seed: dict[str, Any]) -> dict[str, int]:
     totals = {"projects": 0, "facts_changed": 0}
     for record in seed["projects"]:
         counts = await seed_project(session, seed, record)
         totals["projects"] += 1
         totals["facts_changed"] += counts["facts_changed"]
+    session.add(
+        AuditLog(actor="system", action="seed", target_type="knowledge", target_id=_digest(seed), after=dict(totals))
+    )
     await session.commit()
     log.info("seed_complete", **totals)
     return totals

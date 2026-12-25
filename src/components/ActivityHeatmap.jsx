@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useInView } from "framer-motion"
 import { buildGrid } from "../data/contributions"
 
 /** Five-step scale from space-separated "r g b" channels (or a var() holding
@@ -20,8 +21,8 @@ const MIN_CELL = 10
 const MAX_CELL = 20
 const MIN_GAP = 3
 const MAX_GAP = 5
-const MONTH_ROW = 16
-const RAIL_W = 32 // weekday labels + their gap to the grid
+const MONTH_ROW = 20
+const RAIL_W = 36 // weekday labels + their gap to the grid
 
 const formatDate = (iso) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
@@ -44,7 +45,7 @@ const formatDate = (iso) =>
 export default function ActivityHeatmap({
   title,
   unit,
-  color = "var(--accent-rgb)",
+  color = "var(--heat)", // its own colour, not the page's, so the two calendars always differ
   note,
   calendar,
   fallbackTotal = 0,
@@ -52,6 +53,7 @@ export default function ActivityHeatmap({
   const [hovered, setHovered] = useState(null)
   const [width, setWidth] = useState(0)
   const measureRef = useRef(null)
+  const seen = useInView(measureRef, { once: true, amount: 0.4 })
 
   const { weeks, total, hasData } = useMemo(() => buildGrid(calendar), [calendar])
   const levels = useMemo(() => levelsFor(color), [color])
@@ -106,19 +108,11 @@ export default function ActivityHeatmap({
   const legendCell = Math.min(cell, 14)
 
   return (
-    <div
-      className="rounded-3xl border p-6 md:p-8"
-      style={{ borderColor: "var(--line)", background: "var(--surface)" }}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mb-5">
-        <div className="flex items-center gap-3">
-          <span className="h-2.5 w-2.5 rounded-[2px]" aria-hidden="true" style={{ background: `rgb(${color})` }} />
-          <span className="font-display text-sm uppercase tracking-wider" style={{ color: "var(--fg)" }}>
-            {title}
-          </span>
-        </div>
-        <span className="font-mono text-xs" style={{ color: "var(--muted)" }}>
-          {headline.toLocaleString()} {plural(headline)} in the last year
+    <div className="panel heat" data-seen={seen}>
+      <div className="heat-line">
+        <b>{title}</b>
+        <span>
+          {headline.toLocaleString("en-US")} {plural(headline)} in the last year
         </span>
       </div>
 
@@ -128,8 +122,8 @@ export default function ActivityHeatmap({
           {/* Weekday rail */}
           <div
             aria-hidden="true"
-            className="flex flex-col shrink-0 font-mono text-[10px]"
-            style={{ width: RAIL_W, paddingTop: MONTH_ROW, gap, color: "var(--muted)", opacity: 0.95 }}
+            className="heat-label flex shrink-0 flex-col"
+            style={{ width: RAIL_W, paddingTop: MONTH_ROW, gap }}
           >
             {DAY_LABELS.map((label, i) => (
               <span key={i} className="leading-none" style={{ height: cell }}>
@@ -139,7 +133,7 @@ export default function ActivityHeatmap({
           </div>
 
           <div className="relative" style={{ width: gridWidth }}>
-            <div className="relative font-mono text-[10px]" style={{ height: MONTH_ROW, color: "var(--muted)", opacity: 0.95 }}>
+            <div className="heat-label relative" style={{ height: MONTH_ROW }}>
               {monthLabels.map((m) => (
                 <span key={m.col} className="absolute top-0 leading-none" style={{ left: m.col * step }}>
                   {m.label}
@@ -149,7 +143,7 @@ export default function ActivityHeatmap({
 
             <div className="flex" style={{ gap }}>
               {visible.map((week, wi) => (
-                <div key={week.find(Boolean)?.date ?? wi} className="flex flex-col" style={{ gap }}>
+                <div key={week.find(Boolean)?.date ?? wi} className="heat-week flex flex-col" style={{ gap, "--n": wi }}>
                   {week.map((day, di) =>
                     day ? (
                       /* The whole grid is one role="img" with a text summary;
@@ -158,7 +152,7 @@ export default function ActivityHeatmap({
                       // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
                       <div
                         key={day.date}
-                        className="transition-transform duration-150 hover:scale-150 hover:z-10 relative"
+                        className="heat-day"
                         style={{ width: cell, height: cell, borderRadius: radius, background: levels[day.level] }}
                         onMouseEnter={() => setHovered({ w: wi, d: di, day })}
                         onClick={() =>
@@ -175,11 +169,8 @@ export default function ActivityHeatmap({
 
             {hovered && (
               <div
-                className="absolute z-20 px-3 py-2 rounded-lg border font-mono text-xs whitespace-nowrap pointer-events-none"
+                className="heat-tip"
                 style={{
-                  background: "var(--surface)",
-                  borderColor: "var(--line)",
-                  color: "var(--fg)",
                   top: MONTH_ROW + hovered.d * step - 8,
                   // Keep the bubble inside the card at either edge.
                   ...(hovered.w < visible.length * 0.2
@@ -189,7 +180,7 @@ export default function ActivityHeatmap({
                       : { left: hovered.w * step + cell / 2, transform: "translate(-50%, -100%)" }),
                 }}
               >
-                <span style={{ color: `rgb(${color})` }}>{hovered.day.count}</span>
+                <b>{hovered.day.count}</b>
                 {` ${plural(hovered.day.count)}`} on {formatDate(hovered.day.date)}
               </div>
             )}
@@ -197,17 +188,15 @@ export default function ActivityHeatmap({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mt-4">
-        <span className="font-mono text-[10px]" style={{ color: "var(--muted)", opacity: 0.95 }}>
-          {[note, truncated && `last ${visible.length} weeks`].filter(Boolean).join(" · ")}
-        </span>
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[10px]" style={{ color: "var(--muted)", opacity: 0.95 }}>Less</span>
+      <div className="heat-line">
+        <span>{[note, truncated && `last ${visible.length} weeks`].filter(Boolean).join(", ")}</span>
+        <span className="flex items-center gap-1.5">
+          Less
           {levels.map((bg, i) => (
-            <div key={i} className="rounded-[2px]" style={{ width: legendCell, height: legendCell, background: bg }} />
+            <i key={i} style={{ width: legendCell, height: legendCell, background: bg }} />
           ))}
-          <span className="font-mono text-[10px]" style={{ color: "var(--muted)", opacity: 0.95 }}>More</span>
-        </div>
+          More
+        </span>
       </div>
     </div>
   )

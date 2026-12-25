@@ -11,6 +11,7 @@ from app.db.models import (
     ProjectSource,
     SourceKind,
 )
+from app.knowledge import retrieval
 from app.knowledge.ingest import ingest_readme
 from app.knowledge.seed import seed_all
 from tests.conftest import mock_repo, readme_payload
@@ -165,6 +166,10 @@ async def test_changed_readme_appends_versions_records_planned_items_and_demotes
     # Kubernetes is no longer stated: it falls back to claimed, with its history intact.
     await db.refresh(k8s)
     assert k8s.status == FactStatus.claimed and k8s.current_version == 2
+    # Visitors no longer see it, and what the README only plans is not listed as a technology in use.
+    detail = await retrieval.get_project(db, "auralis")
+    assert "Kubernetes" not in detail.technologies
+    assert all(f.status == FactStatus.planned or f.evidence for facts in detail.facts.values() for f in facts)
     # Old-SHA README sources are replaced, not accumulated; README evidence is replaced, not stacked.
     sources = (
         (

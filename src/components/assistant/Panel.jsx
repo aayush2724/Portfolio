@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react"
+import { ArrowUp, RotateCcw, X } from "lucide-react"
 import Message from "./Message"
+import { useIstClock } from "../../context/useIstClock"
 
 const STATUS = {
   live: { dot: "var(--ok)", text: "live · grounded in the repositories" },
@@ -8,14 +10,15 @@ const STATUS = {
 }
 
 /**
- * The chat panel. Non-modal (the page stays usable), closes on Escape, and
- * scrolls its own log: min-h-0 lets the flex item shrink, data-lenis-prevent
+ * The chat, on a phone that slides up from the corner. Non-modal (the page
+ * stays usable), closes on Escape, and scrolls its own log: data-lenis-prevent
  * keeps the wheel on the log instead of the page behind it.
  */
 export default function Panel({ open, onClose, messages, busy, waking, mode, greeting, suggestions, projectName, onClearProject, onSend, onClear }) {
   const [input, setInput] = useState("")
   const inputRef = useRef(null)
   const endRef = useRef(null)
+  const time = useIstClock()
 
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 100)
@@ -47,83 +50,64 @@ export default function Panel({ open, onClose, messages, busy, waking, mode, gre
   const status = waking ? { dot: "var(--ember)", text: "waking the assistant up (free hosting naps)…" } : STATUS[mode] || STATUS.unknown
 
   return (
-    <div
-      id="portfolio-assistant"
-      role="dialog"
-      aria-label="Portfolio assistant"
-      className="fixed right-5 w-[400px] max-w-[92vw] z-[120] rounded-2xl border border-white/8 bg-[var(--bg)] shadow-2xl shadow-black/60 overflow-hidden flex flex-col"
-      style={{ maxHeight: "min(600px, 80vh)", bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
-    >
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/6 bg-white/[0.02] flex-shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "var(--accent)" }}>
-            <span className="text-[10px] font-bold" style={{ color: "var(--accent-ink)" }}>{">_"}</span>
-          </div>
-          <div className="min-w-0">
-            <div className="font-display text-sm font-semibold" style={{ color: "var(--fg)" }}>Portfolio Assistant</div>
-            <div className="font-mono text-[9px] flex items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap" style={{ color: "var(--muted)" }} data-testid="assistant-status">
-              <span className="w-1 h-1 rounded-full animate-pulse flex-shrink-0" style={{ background: status.dot }} />
-              {status.text}
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <button aria-label="Clear conversation" onClick={() => { onClear(); setInput("") }} className="font-mono text-[10px] hover:opacity-70 transition-opacity px-2 py-1 rounded border border-white/6" style={{ color: "var(--muted)" }}>
-            clear
-          </button>
-          {/* Close from where you are: on desktop the launcher is gone (the
-              dock opens the panel), so the panel carries its own way out. */}
-          <button
-            aria-label="Hide the assistant panel"
-            onClick={onClose}
-            className="flex h-6 w-6 items-center justify-center rounded border border-white/6 transition-colors hover:text-[var(--fg)]"
-            style={{ color: "var(--muted)" }}
-          >
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      {projectName && (
-        <div className="flex items-center gap-2 px-4 py-2 border-b border-white/6 flex-shrink-0" data-testid="project-context">
-          <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--muted)" }}>talking about</span>
-          <span className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style={{ background: "rgb(var(--accent-rgb) / 0.12)", color: "var(--accent)", border: "1px solid rgb(var(--accent-rgb) / 0.3)" }}>
-            {projectName}
+    <div id="portfolio-assistant" role="dialog" aria-label="Portfolio assistant" className="phone">
+      <div className="phone-screen">
+        <div className="phone-status">
+          <span aria-hidden="true">{time}</span>
+          <span data-testid="assistant-status">
+            <i className="dot" style={{ background: status.dot }} />
+            {status.text}
           </span>
-          <button onClick={onClearProject} aria-label={`Stop focusing on ${projectName}`} className="ml-auto font-mono text-[10px] hover:opacity-70" style={{ color: "var(--muted)" }}>
-            ×
+        </div>
+        <div className="phone-top">
+          <h2>Ask about my work</h2>
+          <button
+            type="button"
+            className="btn icon"
+            aria-label="Clear conversation"
+            title="Clear conversation"
+            onClick={() => {
+              onClear()
+              setInput("")
+            }}
+          >
+            <RotateCcw size={18} strokeWidth={1.75} />
+          </button>
+          <button type="button" className="btn icon" aria-label="Hide the assistant panel" onClick={onClose}>
+            <X size={20} strokeWidth={1.75} />
           </button>
         </div>
-      )}
 
-      <div role="log" aria-live="polite" data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 font-body" style={{ scrollbarWidth: "thin" }}>
-        {messages.length === 0 && (
-          <div className="py-3">
-            <p className="text-sm leading-relaxed" style={{ color: "var(--fg)" }}>{greeting}</p>
+        {projectName && (
+          <div className="phone-topic" data-testid="project-context">
+            <span>
+              Talking about <b>{projectName}</b>
+            </span>
+            <button type="button" onClick={onClearProject} aria-label={`Stop focusing on ${projectName}`}>
+              <X size={16} strokeWidth={1.75} />
+            </button>
           </div>
         )}
-        {messages.map((m) => (
-          <Message key={m.id} message={m} />
-        ))}
-        <div ref={endRef} />
-      </div>
 
-      {messages.length === 0 && (
-        <div className="px-4 pb-3 flex-shrink-0">
-          <div className="flex flex-wrap gap-1.5">
+        <div role="log" aria-live="polite" data-lenis-prevent="" className="phone-log">
+          {messages.length === 0 && <p className="bubble">{greeting}</p>}
+          {messages.map((m) => (
+            <Message key={m.id} message={m} />
+          ))}
+          <div ref={endRef} />
+        </div>
+
+        {messages.length === 0 && (
+          <div className="phone-ideas">
             {suggestions.map((s) => (
-              <button key={s} onClick={() => onSend(s)} disabled={connecting} className="font-mono text-[10px] px-2.5 py-1 rounded-full transition-all hover:border-[var(--accent)] disabled:opacity-40 disabled:cursor-wait" style={{ border: "1px solid rgba(255,255,255,0.08)", color: "var(--muted)" }}>
+              <button key={s} type="button" onClick={() => onSend(s)} disabled={connecting}>
                 {s}
               </button>
             ))}
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="px-3 pb-3 flex-shrink-0 border-t pt-3" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
-        <div className="flex gap-2 items-center rounded-xl px-3 py-2 transition-all" style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div className="phone-input">
           <input
             ref={inputRef}
             aria-label="Ask the portfolio assistant a question"
@@ -137,13 +121,11 @@ export default function Panel({ open, onClose, messages, busy, waking, mode, gre
                 submit()
               }
             }}
-            placeholder={projectName ? `Ask about ${projectName}…` : "Ask about a project, a decision, a technology…"}
+            placeholder={projectName ? `Ask about ${projectName}` : "Ask about a project or a technology"}
             disabled={busy}
-            className="flex-1 bg-transparent font-body text-sm outline-none placeholder:opacity-60 disabled:opacity-50"
-            style={{ color: "var(--fg)" }}
           />
-          <button aria-label="Send message" onClick={submit} disabled={busy || connecting || !input.trim()} className="flex-shrink-0 w-7 h-7 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-colors flex items-center justify-center" style={{ background: "rgba(255,255,255,0.1)" }}>
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 6L11 6M6 1L11 6L6 11" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <button type="button" className="btn go icon" aria-label="Send message" onClick={submit} disabled={busy || connecting || !input.trim()}>
+            <ArrowUp size={20} strokeWidth={1.75} />
           </button>
         </div>
       </div>

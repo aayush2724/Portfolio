@@ -79,6 +79,7 @@ async def test_skill_evidence_prefers_readme_backed_projects(db, seed_data, gith
     hits = await retrieval.search_skill_evidence(db, "fastapi")
     assert hits and hits[0].project.slug == "auralis" and hits[0].strength.value == "medium"
     assert hits[0].evidence and "README.md" in hits[0].evidence[0].url
+    assert hits[0].about is not None and hits[0].about.key == "portfolio.approach"
 
 
 async def test_compare(db, seed_data):

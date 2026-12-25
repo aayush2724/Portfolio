@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
+import { RotateCcw } from "lucide-react"
 import Reveal from "./Reveal"
-import CommandLabel from "./CommandLabel"
-import AnimatedHeading from "./AnimatedHeading"
+import SectionHead from "./SectionHead"
+import { usePrefersReducedMotion } from "../context/motion"
 import { LADDER, SIZE, WIN_LEVEL, canMove, maxLevel, move, newBoard, spawn, valueOf } from "../data/stack2048"
 
 // Board geometry, in % of the board's width: SIZE cells with GAP between and around them.
@@ -11,21 +12,10 @@ const CELL = (100 - GAP * (SIZE + 1)) / SIZE
 // A tile is CELL wide, so one step of (CELL + GAP) is this % of its own width.
 const STEP = ((CELL + GAP) / CELL) * 100
 
-/** Opaque tile colours keep labels readable in the portfolio's light theme. */
-const STYLE = [
-  null,
-  { bg: "#f3dfbd", fg: "#281736" },
-  { bg: "#ffe39a", fg: "#281736" },
-  { bg: "#ffca80", fg: "#281736" },
-  { bg: "#ffad93", fg: "#281736" },
-  { bg: "#ff9fbd", fg: "#281736" },
-  { bg: "#dfb2ef", fg: "#281736" },
-  { bg: "#bdb7ff", fg: "#281736" },
-  { bg: "#8be3fa", fg: "#281736" },
-  { bg: "#88e3bc", fg: "#281736" },
-  { bg: "#802176", fg: "#fffaf0" },
-  { bg: "#ffda39", fg: "#281736", glow: "0 0 24px #ffda3966" },
-]
+/** From a street at night to the sun over the bay. The first six carry light letters, the rest dark ones. */
+const STYLE = [null, "#232831", "#2c3442", "#3a4560", "#55508a", "#7c5aa0", "#a04f86", "#dd5f6b", "#f0774a", "#ffa03a", "#ffc24a", "#ffe39a"].map(
+  (bg, level) => bg && { background: bg, color: level < 7 ? "#f5f2ea" : "#1a1204" },
+)
 
 const KEYS = {
   ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
@@ -77,7 +67,7 @@ export default function Stack2048() {
   const boardRef = useRef(null)
   const hovered = useRef(false)
   const swipe = useRef(null)
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
 
   const live = game.tiles.filter((t) => !t.dying)
   const level = maxLevel(game.tiles)
@@ -164,46 +154,17 @@ export default function Stack2048() {
   const slide = reduce ? { duration: 0 } : { type: "tween", ease: "easeOut", duration: 0.12 }
 
   return (
-    <section id="play" className="relative py-32 px-6 md:px-16">
-      <div className="mx-auto max-w-6xl 2xl:max-w-[88vw]">
+    <section id="play" className="scene">
+      <SectionHead id="play" title="Ship it" aside="2048, but every merge climbs the stack I build with, from HTML all the way to Shipped. Hover the board and use the arrow keys, or swipe." />
+      <div className="column">
         <Reveal>
-          <CommandLabel className="mb-6">npx stack-2048</CommandLabel>
-        </Reveal>
-
-        <Reveal>
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between mb-12">
+          <div className="game">
             <div>
-              <p className="text-xs tracking-[0.3em] uppercase mb-3" style={{ color: "var(--accent)" }}>
-                Mini game
-              </p>
-              <AnimatedHeading
-                text="Ship It"
-                decode
-                as="h2"
-                className="font-display text-5xl md:text-7xl uppercase leading-none"
-              />
-            </div>
-            <p className="max-w-xl text-sm md:text-base leading-relaxed" style={{ color: "var(--muted)" }}>
-              2048, but every merge climbs the stack I build with — from HTML all the way to Shipped 🚀.
-              Hover the board and use the arrow keys, or swipe.
-            </p>
-          </div>
-        </Reveal>
-
-        <Reveal>
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,460px)_1fr] lg:items-start">
-            {/* Board */}
-            <div className="mx-auto w-full max-w-[460px]">
-              <div className="flex items-stretch gap-3 mb-4 font-mono">
+              <div className="game-top">
                 <Score label="Score" value={game.score} gained={game.gained} />
                 <Score label="Best" value={best} />
-                <button
-                  type="button"
-                  onClick={restart}
-                  className="ml-auto rounded-2xl border px-4 text-xs uppercase tracking-widest transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  style={{ borderColor: "var(--line)", color: "var(--muted)" }}
-                >
-                  New game
+                <button type="button" onClick={restart} className="btn">
+                  <RotateCcw size={18} strokeWidth={1.75} /> New game
                 </button>
               </div>
 
@@ -221,26 +182,18 @@ export default function Stack2048() {
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}
                 onPointerCancel={() => (swipe.current = null)}
-                className="relative isolate aspect-square w-full select-none rounded-3xl border focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
-                style={{
-                  borderColor: "var(--line)",
-                  background: "var(--surface)",
-                  touchAction: "none",
-                  containerType: "inline-size",
-                }}
+                className="game-board"
               >
                 {/* Empty slots */}
                 {Array.from({ length: SIZE * SIZE }, (_, i) => (
                   <div
                     key={i}
-                    className="absolute rounded-xl"
+                    className="game-slot"
                     style={{
                       left: `${GAP + (i % SIZE) * (CELL + GAP)}%`,
                       top: `${GAP + Math.floor(i / SIZE) * (CELL + GAP)}%`,
                       width: `${CELL}%`,
                       height: `${CELL}%`,
-                      background: "#ece3d3",
-                      border: "1px solid #28173622",
                     }}
                   />
                 ))}
@@ -248,7 +201,7 @@ export default function Stack2048() {
                 {/* Tiles */}
                 {game.tiles.map((t) => {
                   const s = STYLE[t.level] ?? STYLE[WIN_LEVEL]
-                  const name = LADDER[t.level]?.name ?? "Shipped 🚀"
+                  const name = LADDER[t.level]?.name ?? "Shipped"
                   return (
                     <motion.div
                       key={t.id}
@@ -263,18 +216,11 @@ export default function Stack2048() {
                         initial={t.merged && !reduce ? { scale: 1.18 } : false}
                         animate={{ scale: 1 }}
                         transition={{ type: "spring", stiffness: 500, damping: 18 }}
-                        className="relative flex h-full w-full items-center justify-center rounded-xl text-center"
-                        style={{ background: s.bg, color: s.fg, boxShadow: s.glow }}
+                        className="game-tile"
+                        style={s}
                       >
-                        <span
-                          className="absolute left-[8%] top-[6%] font-mono opacity-60"
-                          style={{ fontSize: "2.1cqw" }}
-                        >
-                          {valueOf(t.level)}
-                        </span>
-                        <span className="font-display leading-none px-1" style={{ fontSize: `${fontFor(name)}cqw` }}>
-                          {name}
-                        </span>
+                        <small>{valueOf(t.level)}</small>
+                        <b style={{ fontSize: `${fontFor(name)}cqw` }}>{name}</b>
                       </motion.div>
                     </motion.div>
                   )
@@ -287,18 +233,15 @@ export default function Stack2048() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 rounded-3xl p-6 text-center"
-                      style={{ background: "var(--surface)" }}
+                      className="game-over"
                     >
-                      <p className="font-display text-3xl md:text-4xl uppercase" style={{ color: over ? "var(--fg)" : "var(--accent)" }}>
-                        {over ? "Build failed" : "Shipped 🚀"}
-                      </p>
-                      <p className="font-mono text-xs max-w-[28ch]" style={{ color: "var(--muted)" }}>
+                      <h3>{over ? "Build failed" : "Shipped"}</h3>
+                      <p>
                         {over
                           ? `No moves left. You got as far as ${LADDER[level]?.name ?? "Shipped"} with ${game.score.toLocaleString()} points.`
                           : "You merged your way to production. Keep going for a higher score?"}
                       </p>
-                      <div className="flex gap-3">
+                      <div className="ways">
                         {!over && (
                           <button
                             type="button"
@@ -306,8 +249,7 @@ export default function Stack2048() {
                               setGame((g) => ({ ...g, keepGoing: true }))
                               boardRef.current?.focus({ preventScroll: true })
                             }}
-                            className="rounded-full border px-5 py-2.5 text-sm"
-                            style={{ borderColor: "var(--line)", color: "var(--fg)" }}
+                            className="btn"
                           >
                             Keep going
                           </button>
@@ -315,8 +257,7 @@ export default function Stack2048() {
                         <button
                           type="button"
                           onClick={restart}
-                          className="rounded-full px-5 py-2.5 text-sm font-semibold"
-                          style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+                          className="btn go"
                         >
                           {over ? "Try again" : "New game"}
                         </button>
@@ -326,48 +267,29 @@ export default function Stack2048() {
                 </AnimatePresence>
               </div>
 
-              <p className="mt-3 font-mono text-[11px] text-center" style={{ color: "var(--muted)" }}>
-                <span className="hidden md:inline">hover the board · ← ↑ → ↓ or WASD</span>
-                <span className="md:hidden">swipe on the board</span>
-              </p>
               <p id="stack2048-status" role="status" aria-live="polite" className="sr-only">
                 {announce} Highest tile: {LADDER[level]?.name}. {live.length} tiles on the board.
               </p>
             </div>
 
             {/* The ladder: what you've unlocked, and a teaser of what's next */}
-            <div className="rounded-3xl border p-6 md:p-8" style={{ borderColor: "var(--line)", background: "rgba(255,255,255,0.02)" }}>
-              <p className="font-mono text-xs uppercase tracking-widest mb-1" style={{ color: "var(--muted)" }}>
-                Your stack
-              </p>
-              <p className="text-sm mb-6" style={{ color: "var(--muted)" }}>
+            <div className="panel game-ladder">
+              <h3>Your stack</h3>
+              <p className="muted">
                 {top >= WIN_LEVEL
                   ? "You've shipped. Now chase the high score."
-                  : `${Math.max(top, 1)}/${WIN_LEVEL} unlocked — merge two ${LADDER[Math.max(top, 1)].name} tiles to find out what's next.`}
+                  : `${Math.max(top, 1)} of ${WIN_LEVEL} unlocked. Merge two ${LADDER[Math.max(top, 1)].name} tiles to find out what's next.`}
               </p>
-              <ol className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
+              <ol>
                 {LADDER.slice(1).map((step, i) => {
                   const lvl = i + 1
                   const unlocked = lvl <= Math.max(top, level)
                   const isNext = lvl === Math.max(top, level) + 1
-                  const s = STYLE[lvl]
                   return (
-                    <li
-                      key={step.name}
-                      className="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 font-mono text-xs transition-colors"
-                      style={{
-                        borderColor: isNext ? "var(--accent)" : "var(--line)",
-                        borderStyle: isNext ? "dashed" : "solid",
-                        color: unlocked ? "var(--fg)" : "var(--muted)",
-                      }}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="h-4 w-4 shrink-0 rounded"
-                        style={{ background: unlocked ? s.bg : "rgb(var(--fg-rgb) / 0.08)", boxShadow: unlocked ? s.glow : undefined }}
-                      />
-                      <span className="truncate">{unlocked ? step.name : isNext ? "next: ???" : "???"}</span>
-                      <span className="ml-auto opacity-50">{valueOf(lvl)}</span>
+                    <li key={step.name} data-state={unlocked ? "open" : isNext ? "next" : undefined}>
+                      <i aria-hidden="true" style={unlocked ? STYLE[lvl] : undefined} />
+                      {unlocked ? step.name : isNext ? "Next" : "Locked"}
+                      <span>{valueOf(lvl)}</span>
                     </li>
                   )
                 })}
@@ -382,21 +304,12 @@ export default function Stack2048() {
 
 function Score({ label, value, gained }) {
   return (
-    <div className="relative min-w-[96px] rounded-2xl border px-4 py-2.5" style={{ borderColor: "var(--line)" }}>
-      <div className="text-[10px] uppercase tracking-widest" style={{ color: "var(--muted)" }}>{label}</div>
-      <div className="font-display text-2xl" style={{ color: "var(--fg)" }}>{value.toLocaleString()}</div>
+    <div className="game-score">
+      <small>{label}</small>
+      <strong>{value.toLocaleString("en-US")}</strong>
       <AnimatePresence>
         {gained && (
-          <motion.span
-            key={gained.key}
-            initial={{ opacity: 1, y: 0 }}
-            animate={{ opacity: 0, y: -28 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.7 }}
-            className="pointer-events-none absolute right-3 top-2 font-mono text-sm font-bold"
-            style={{ color: "var(--accent)" }}
-            aria-hidden="true"
-          >
+          <motion.span key={gained.key} initial={{ opacity: 1, y: 0 }} animate={{ opacity: 0, y: -28 }} exit={{ opacity: 0 }} transition={{ duration: 0.7 }} aria-hidden="true">
             +{gained.points}
           </motion.span>
         )}

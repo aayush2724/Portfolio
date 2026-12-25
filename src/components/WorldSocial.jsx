@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
+import { Lock, Trophy } from "lucide-react"
 import { badges, wallet } from "../three/drive"
+import { COURSES, lapTime } from "../world/play/race"
 
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback }
@@ -7,7 +9,7 @@ function read(key, fallback) {
 function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* Keep session state if storage is unavailable. */ }
 }
-export default function WorldSocial({ panel, name, xp, found, active }) {
+export default function WorldSocial({ panel, name, xp, found, active, records = {} }) {
   const [coffees, setCoffees] = useState(() => {
     const value = read("island-coffees", 0)
     return Number.isSafeInteger(value) && value >= 0 ? value : 0
@@ -26,16 +28,16 @@ export default function WorldSocial({ panel, name, xp, found, active }) {
       return next
     })
   }, [name, xp, active])
-  const coins = wallet(found, coffees)
+  const coins = wallet(found, coffees), courses = Object.entries(COURSES), won = courses.filter(([id]) => records.races?.[id]?.place === 1).length
   if (panel === "Coffee shop") return <>
     <p>Welcome to Pixel Café. Earn 1 coin per 10 XP, including collected stars. Your XP and achievements stay yours when you spend.</p>
-    <strong aria-live="polite">{coins} coins · {coffees} coffees enjoyed</strong>
+    <strong aria-live="polite">{coins} coins · {coffees} {coffees === 1 ? "coffee" : "coffees"} enjoyed</strong>
     <button disabled={coins < 5} onClick={() => setCoffees((count) => {
       if (wallet(found, count) < 5) return count
       save("island-coffees", count + 1)
       return count + 1
-    })}>☕ Buy a virtual coffee · 5 coins</button>
-    {coffees > 0 && <p role="status">Your coffee is ready. Take a seat and enjoy the sea breeze!</p>}
+    })}>Buy a virtual coffee · 5 coins</button>
+    {coffees > 0 && <p role="status">Your coffee is ready. Take a seat and enjoy the sea breeze.</p>}
     <label htmlFor="cafe-suggestion">What could I improve about my work or portfolio?</label>
     <textarea id="cafe-suggestion" maxLength={1500} rows={5} value={suggestion} onChange={(event) => setSuggestion(event.target.value)} />
     <button disabled={!suggestion.trim()} onClick={() => {
@@ -43,7 +45,12 @@ export default function WorldSocial({ panel, name, xp, found, active }) {
     }}>Prepare suggestion email ↗</button>
     <small>Opens your email app; send the email there to deliver your suggestion.</small>
   </>
-  if (panel === "Achievements") return <div className="world-badges">{badges(found).map((badge) => <section key={badge.name}><h3>{badge.earned ? "🏆" : "🔒"} {badge.name}</h3><p>{badge.detail} · {badge.earned ? "Unlocked!" : "In progress"}</p></section>)}</div>
+  if (panel === "Achievements") return <div className="world-badges">
+    {badges(found).map((badge) => <section key={badge.name}><h3>{badge.earned ? <Trophy size={18} /> : <Lock size={18} />} {badge.name}</h3><p>{badge.detail} · {badge.earned ? "Unlocked" : "In progress"}</p></section>)}
+    <section><h3>{won === courses.length ? <Trophy size={18} /> : <Lock size={18} />} Street racer</h3><p>Win every race · {won}/{courses.length} won</p></section>
+    {records.drift > 0 && <section><h3>Best drift</h3><p>{records.drift.toLocaleString("en-US")} points</p></section>}
+    {courses.filter(([id]) => records.races?.[id]).map(([id, { name }]) => <section key={id}><h3>{name}</h3><p>Best time {lapTime(records.races[id].time)}</p></section>)}
+  </div>
   if (panel === "Leaderboard") return <><p>Top performers on this browser · ranked by lifetime XP. Choose a different player name in the garage to play another profile. World exploration progress is shared on this device.</p><ol>{leaders.map((row) => <li key={row.name}><strong>{row.name}</strong> · {row.xp} XP</li>)}</ol><small>Scores are saved on this device, not shared across visitors.</small></>
   return null
 }

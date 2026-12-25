@@ -46,13 +46,13 @@ function init() {
     cmd: "text-fg",
     out: "text-muted",
     err: "text-ember",
-    muted: "text-muted/60 italic",
+    muted: "text-muted/70",
     win: "text-accent",
   }
 
   panel.classList.remove("hidden")
   bestEl.textContent = best ? `${best} moves` : "—"
-  if (best > 0) cta.textContent = "Take the shortcut home →"
+  if (best > 0) cta.textContent = "Take the shortcut home"
 
   /* ── log ────────────────────────────────────────────────────────────── */
   function print(kind, text) {
@@ -100,7 +100,7 @@ function init() {
       ...[...fixed, ...entries].map((c) => {
         const b = document.createElement("button")
         b.type = "button"
-        b.className = "rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-accent"
+        b.className = "min-h-[36px] rounded-lg border border-line px-3 font-mono text-[0.8125rem] text-muted transition-colors hover:border-accent hover:text-accent"
         b.textContent = c.label
         // A chip tap must not pop the soft keyboard: refocus the input only on desktop.
         b.addEventListener("click", () => submit(c.cmd, !touch))
@@ -146,10 +146,10 @@ function init() {
       bestEl.textContent = `${best} moves`
       print("muted", "new personal best")
     }
-    print("muted", "type `again` to reset, or take the shortcut home above")
+    print("muted", "type `again` to reset, or take the shortcut home")
     unlockEl.textContent = "Page located. It still doesn't exist, but now that's official."
     unlockEl.classList.remove("hidden")
-    cta.textContent = "Take the shortcut home →"
+    cta.textContent = "Take the shortcut home"
     cta.classList.add("nf-pulse")
   }
 

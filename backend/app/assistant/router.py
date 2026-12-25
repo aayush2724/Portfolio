@@ -16,6 +16,18 @@ GREETING = re.compile(
     re.I,
 )
 THANKS = re.compile(r"^\s*(thanks?|thank you|cheers|great|cool|nice|ok(ay)?|got it)\b[\s!.]*$", re.I)
+# The owner keeps the assistant to work, skills and technology (2026-12-24). A named project wins, because Beatzy
+# is about music. The prompts tell the model to decline whatever these words miss.
+_LEISURE = r"(music|musicians?|songs?|bands?|singers?|artists?|genres?|instruments?|movies?|films?|books?|food|sports?)"
+PERSONAL = re.compile(
+    r"\b(hobb(y|ies)(?! project)|(his|your|aayush(['’]s)?) personality|as a person|(plays?|played|playing|his|your)( the)? guitar|guitarist|music(al)? taste|taste in music|do for fun"
+    r"|(do|spend)( in| on| with)?( his| your)? ((free|spare) time|weekends)"
+    r"|(do|like|life) outside (of )?(work|cod(e|ing))"
+    rf"|favou?rite {_LEISURE}|{_LEISURE} (do|does|is|are) (he|you|aayush)|(he|you|aayush) (like|love|enjoy|into) {_LEISURE}"
+    r"|(what|who) (do|does|is|are) (he|you|aayush) listen(ing)? to|what(['’]s| is) (he|aayush) like(?=\W*$)"
+    r"|girlfriend|boyfriend|married|dating|siblings?|(his|your) (family|parents)|how old (is|are) (he|you|aayush)|birthday)\b",
+    re.I,
+)
 COMPARE = re.compile(r"\b(compare|comparison|versus|vs\.?|difference(s)? between|differ)\b", re.I)
 REPO = re.compile(
     r"\b(github|repo(sitory)?|source( code)?|code link|link to|where is the code|live demo|demo link)\b", re.I
@@ -37,7 +49,7 @@ TECH = re.compile(
     re.I,
 )
 PROFILE = re.compile(
-    r"\b(who (are|is) (you|aayush|he)|about (you|aayush|him|yourself)|background|contact|email|hire|hiring|resume|cv|linkedin|hackathon|owasp|college|university|student|degree|education|leetcode|guitar|intern(ship)?|experience\b(?! with)|where (is|does) (he|aayush))\b",
+    r"\b(who (are|is) (you|aayush|he)|about (you|aayush|him|yourself)|background|contact|email|hire|hiring|resume|cv|linkedin|hackathon|owasp|college|university|student|degree|education|leetcode|intern(ship)?s?|freelanc\w*|availab\w*|open to|(he|you|aayush) looking for|experience\b(?! with)|where (is|does) (he|aayush))\b",
     re.I,
 )
 EXPLORE = re.compile(
@@ -49,8 +61,8 @@ SKILL_AFTER = re.compile(
     re.I,
 )
 
-# Translog, Sunwai and Argus are not in the knowledge base (owner decision 2026-11-09 on Translog); questions
-# about them are answered from the site's own public description via the profile tool.
+# The profile says more about the internship work and Argus than their short project pages do, so questions
+# about them always bring it. Sunwai has no project page at all.
 TRANSLOG = re.compile(
     r"\b(translog|sunwai|argus|hsh( technologies)?|air[- ]freight|quotation desk|internship|intern)\b", re.I
 )
@@ -58,9 +70,12 @@ TRANSLOG = re.compile(
 # AI work has no single technology to search for, so the profile lists it.
 AI_ML = re.compile(r"\b(ai|ml|machine learning|deep learning|artificial intelligence|llms?|gen ?ai)\b", re.I)
 
+# Backend work spans two stacks, and the profile adds the internship.
+BACKEND = re.compile(r"\bback[- ]?end\b", re.I)
+BACKEND_SKILLS = ("FastAPI", "Express")
+
 CATEGORY_SKILLS = {
     "rag": "FAISS",
-    "backend": "FastAPI",
     "frontend": "React",
     "full-stack": "React",
     "fullstack": "React",
@@ -71,8 +86,8 @@ CATEGORY_SKILLS = {
     "security": "JWT",
     "real-time": "WebSockets",
     "realtime": "WebSockets",
-    "audio": "Web Audio API",
-    "music": "Web Audio API",
+    "audio": "librosa",
+    "music": "librosa",
     "mobile": "Android",
     "data": "pandas",
     "cloud": "Docker",
@@ -129,6 +144,8 @@ class IntentRouter:
             return Plan(intent=Intent.smalltalk, tools=[], source="rules")
 
         mentioned = self.mentions(text)
+        if PERSONAL.search(text) and not mentioned:
+            return Plan(intent=Intent.off_topic)
         if TRANSLOG.search(text):
             others = [slug for slug in mentioned if slug in self.slugs][:2]
             calls = [ToolCall(name=ToolName.get_profile, args={})]
@@ -140,6 +157,9 @@ class IntentRouter:
         if AI_ML.search(text) and not mentioned and (ctx is None or re.search(r"\bprojects\b", text, re.I)):
             return Plan(intent=Intent.profile_question, tools=[ToolCall(name=ToolName.get_profile, args={})])
         subjects = mentioned or ([ctx] if ctx else [])
+        if BACKEND.search(text) and not subjects:
+            calls = [ToolCall(name=ToolName.search_skill_evidence, args={"skill": skill}) for skill in BACKEND_SKILLS]
+            return Plan(intent=Intent.skill_evidence, tools=[ToolCall(name=ToolName.get_profile, args={}), *calls])
         tools: list[ToolCall] = []
 
         if COMPARE.search(text) and len(set(mentioned + ([ctx] if ctx else []))) >= 2:
@@ -181,6 +201,7 @@ class IntentRouter:
 
         if TECH.search(text):
             tools.append(ToolCall(name=ToolName.list_projects, args={}))
+            tools.append(ToolCall(name=ToolName.get_profile, args={}))  # skills no project page lists, such as C++
             return Plan(intent=Intent.technology_question, tools=tools)
 
         if EXPLORE.search(text):

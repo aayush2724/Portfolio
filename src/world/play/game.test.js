@@ -1,0 +1,30 @@
+import { expect, it } from "vitest"
+import Game from "./game"
+
+/** Runs only the speed rule: `cost(scale)` is how many milliseconds a frame takes at that resolution. */
+const settle = (cost, seconds = 60) => {
+  const game = { scale: 1, slow: { time: 0, frames: 0, bad: 0, before: 0 }, engine: { pipeline: { options: { ao: true, rays: true } } }, sharpen(s) { this.scale = s } }
+  for (let t = 0; t < seconds; ) { const dt = cost(game.scale, game) / 1000; Game.prototype.pace.call(game, dt); t += dt }
+  return game
+}
+
+it("keeps full sharpness while frames are on time", () => {
+  expect(settle(() => 16.7).scale).toBe(1)
+})
+it("gives up only as much sharpness as 60 frames a second needs", () => {
+  const { scale } = settle((s) => Math.max(16.7, 25 * s * s))
+  expect(scale).toBeGreaterThan(0.75)
+  expect(scale).toBeLessThan(0.9)
+})
+it("takes a step back that did not help, and does not try it again", () => {
+  expect(settle(() => 21).scale).toBe(1)
+})
+it("goes further when the game hardly runs, and drops the soft shadows last", () => {
+  const game = settle(() => 60, 120)
+  expect(game.scale).toBeCloseTo(0.42, 1)
+  expect(game.engine.pipeline.options).toEqual({ ao: false, rays: false })
+})
+it("ignores the pause after a hidden tab", () => {
+  let n = 0
+  expect(settle(() => (n++ % 50 ? 16.7 : 4000), 200).scale).toBe(1)
+})

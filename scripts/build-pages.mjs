@@ -81,7 +81,6 @@ export function pageHtml(template, page) {
 
   let html = swap(template, /<title>[^<]*<\/title>/, `<title>${title}</title>`)
   html = swap(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`)
-  html = swap(html, /<link rel="preload" href="\/lilita\.woff2"[^>]*>/, "") // the city's title font
   html = swap(
     html,
     /<noscript>\s*<main[\s\S]*?<\/noscript>/, // a comment above also says <noscript>

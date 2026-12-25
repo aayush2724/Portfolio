@@ -1,93 +1,80 @@
-import Reveal, { Stagger, StaggerItem } from "./Reveal"
+import { useRef } from "react"
+import { useInView } from "framer-motion"
+import { ArrowRight } from "lucide-react"
+import Reveal from "./Reveal"
 import SectionHead from "./SectionHead"
 import { MD_CTX, renderMarkdown } from "./GithubReadme"
 import { NOW, POSTS } from "../data/posts"
+import { BLOG_SCENARIOS } from "../data/blogScenarios"
 import { formatDate } from "../data/content"
 
-/**
- * Now — what I'm doing at the moment, from src/content/now.md, plus the
- * latest blog posts. Each `## Heading` in now.md becomes a card, except
- * Listening: the live ListenBrainz card is Beyond Code's, and showing it twice
- * made two sections do one job.
- */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-const CARD_STYLE = { borderColor: "var(--line)", background: "var(--journal-paper)" }
-
-function NowCard({ title, children }) {
+/** The year as the scale of a radio, tuned to the day this section was last changed. */
+function Tuner({ date }) {
+  const ref = useRef(null), seen = useInView(ref, { once: true, amount: 0.6 })
+  const [year, month, day] = date.split("-").map(Number)
+  const share = (month - 1 + (day - 1) / new Date(year, month, 0).getDate()) / 12
   return (
-    <div className="h-full rounded-3xl border p-6 transition-colors duration-300 hover:border-[var(--accent)]" style={CARD_STYLE}>
-      <h3 className="mb-3 font-display text-xl" style={{ color: "var(--fg)" }}>
-        {title}
-      </h3>
-      {children}
+    <div className="tuner" ref={ref} data-seen={seen}>
+      <ol aria-hidden="true">
+        {MONTHS.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ol>
+      <p style={{ "--at": share * 100 + "%" }} data-late={share > 0.7}>
+        <span>Updated {formatDate(date)}</span>
+      </p>
     </div>
   )
 }
 
+/**
+ * Now: what I'm doing at the moment, from src/content/now.md, plus the latest
+ * posts. Each `## Heading` in now.md becomes a row, except Listening: the live
+ * ListenBrainz card is Beyond code's, and showing it twice made two sections do
+ * one job.
+ */
 export default function NowSection() {
   const latest = POSTS.slice(0, 3)
   return (
-    <section id="now" className="relative py-32 px-6 md:px-16">
-      <div className="mx-auto max-w-6xl 2xl:max-w-[88vw]">
-        <SectionHead
-          id="now"
-          path="~/now.md"
-          meta={`updated ${formatDate(NOW.updated)}`}
-          metaOnPhones
-          title="Now"
-          aside="What I'm actually doing at the moment, not a bio."
-        />
-
-        {/* Listening is left out here: the live card lives in Beyond Code (#life). */}
-        <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <section id="now" className="scene">
+      <SectionHead id="now" title="Now" aside="What I'm actually doing at the moment, not a bio." />
+      <div className="column">
+        {NOW.updated && <Tuner date={NOW.updated} />}
+        <div className="now-rows">
           {NOW.sections
             .filter((s) => !/^listening$/i.test(s.title))
             .map((s) => (
-              <StaggerItem key={s.title}>
-                <NowCard title={s.title}>
-                  <div className="now-card">{renderMarkdown(s.body, MD_CTX)}</div>
-                </NowCard>
-              </StaggerItem>
+              <Reveal key={s.title}>
+                <h3>{s.title}</h3>
+                <div className="now-card">{renderMarkdown(s.body, MD_CTX)}</div>
+              </Reveal>
             ))}
-        </Stagger>
+        </div>
 
         {latest.length > 0 && (
-          <Reveal>
-            <div className="mt-6 rounded-3xl border p-6 md:p-8" style={CARD_STYLE}>
-              <div className="mb-2 flex items-center justify-between gap-4">
-                <h3 className="font-display text-2xl uppercase" style={{ color: "var(--fg)" }}>
-                  Recent writing
-                </h3>
-                <a
-                  href="/blog"
-                  className="font-mono text-xs uppercase tracking-widest transition-colors hover:text-[var(--accent)]"
-                >
-                  <span style={{ color: "var(--muted)" }}>all posts →</span>
-                </a>
-              </div>
-              <ol className="divide-y divide-[var(--line)]">
-                {latest.map((p) => (
-                  <li key={p.slug}>
-                    <a href={`/blog/${p.slug}`} className="group flex flex-col gap-1 py-4 md:flex-row md:items-baseline md:gap-6">
-                      <span className="flex-shrink-0 font-mono text-xs md:w-28" style={{ color: "var(--muted)" }}>
-                        {formatDate(p.date)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-display text-lg transition-colors group-hover:text-[var(--accent)]" style={{ color: "var(--fg)" }}>
-                          {p.title}
-                        </span>
-                        <span className="block text-sm" style={{ color: "var(--muted)" }}>
-                          {p.summary}
-                        </span>
-                      </span>
-                      <span className="font-mono text-xs" style={{ color: "var(--muted)" }}>
-                        {p.minutes} min
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
+          <Reveal className="latest">
+            <div>
+              <h3>Recent writing</h3>
+              <a href="/blog" className="quiet-link">
+                All posts <ArrowRight size={18} strokeWidth={1.75} />
+              </a>
             </div>
+            <ol>
+              {latest.map((p) => (
+                <li key={p.slug}>
+                  <a href={`/blog/${p.slug}`}>
+                    {BLOG_SCENARIOS[p.slug] && <img src={`/blog/${BLOG_SCENARIOS[p.slug].cover}-small.webp`} alt="" loading="lazy" decoding="async" />}
+                    <small>
+                      {formatDate(p.date)}, {p.minutes} min
+                    </small>
+                    <b>{p.title}</b>
+                    <span>{p.summary}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
           </Reveal>
         )}
       </div>

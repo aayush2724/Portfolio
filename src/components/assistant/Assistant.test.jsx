@@ -238,6 +238,24 @@ describe("cold start and offline context", () => {
     await userEvent.type(screen.getByRole("textbox"), "how does it work?{Enter}")
     expect(await screen.findByText("DeskGuard", {}, { timeout: 3000 })).toBeTruthy()
   })
+
+  it("answers the suggested questions about the whole portfolio, also on a project's page", async () => {
+    vi.stubEnv("VITE_API_URL", "http://api.test")
+    const fetchMock = vi.fn(async (url) =>
+      String(url).endsWith("/status") ? json({ live: true }) : sseResponse([["error", { code: "llm_rate_limited" }]]),
+    )
+    vi.stubGlobal("fetch", fetchMock)
+    const Assistant = await loadAssistant()
+    render(<Assistant />)
+    act(() => {
+      window.dispatchEvent(new CustomEvent("assistant:open", { detail: { projectSlug: "deskguard" } }))
+    })
+    await screen.findByText(/live · grounded/)
+    await userEvent.click(screen.getByRole("button", { name: "Explain my backend engineering work." }))
+    expect(await screen.findByText(/My backend work/, {}, { timeout: 3000 })).toBeTruthy()
+    const chat = fetchMock.mock.calls.find((c) => String(c[0]).endsWith("/chat"))
+    expect(JSON.parse(chat[1].body).project_slug).toBeNull()
+  })
 })
 
 describe("free-tier refusals", () => {

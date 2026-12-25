@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { usePrefersReducedMotion } from "../context/motion"
 
 /**
  * Desktop cursor, inverting-blob technique.
@@ -23,14 +24,8 @@ export default function AccentCursor() {
   const dotRef = useRef(null)
   const blobRef = useRef(null)
   const textRef = useRef(null)
-  // Resolved on first render so the cursor layers are never mounted on a phone
-  // or for visitors who asked for reduced motion.
-  const [enabled] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      !("ontouchstart" in window || navigator.maxTouchPoints > 0) &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
+  const still = usePrefersReducedMotion()
+  const enabled = !still && !("ontouchstart" in window || navigator.maxTouchPoints > 0)
   const [text, setText] = useState("")
   // Mirror `text` into a ref so the rAF loop can read it without being torn
   // down and restarted on every change.
@@ -57,7 +52,7 @@ export default function AccentCursor() {
     }
     const onOver = (e) => {
       const t = e.target
-      st.native = !!t.closest('input, textarea, select, [contenteditable="true"], iframe')
+      st.native = !!t.closest('input, textarea, select, [contenteditable="true"], iframe, dialog[open]')
       const labelEl = t.closest("[data-cursor]")
       st.hover = !labelEl && !!t.closest('a, button, [role="button"], .coverflow-card')
       const next = labelEl ? labelEl.getAttribute("data-cursor") || "" : st.external

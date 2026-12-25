@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber"
+import { tokenColor } from "./tokens"
 
-const ACCENT = "#d5f878"
 const COLORS = {
   music: "#4eb8a4",
   mail: "#60a7c9",
@@ -31,7 +31,7 @@ function Box({ size, at = [0, 0, 0], color, rotation }) {
 }
 
 function Prop({ kind, color }) {
-  const dark = "#253832"
+  const dark = "#23272f"
   const paper = "#f0e9c6"
 
   if (kind === "cargo") return (
@@ -106,6 +106,7 @@ function Prop({ kind, color }) {
 }
 
 export default function BlogScenarioModel({ model, selected, angle, fallback }) {
+  const accent = tokenColor("--accent-rgb", "#ffb43a")
   return (
     <Canvas
       fallback={fallback}
@@ -116,18 +117,18 @@ export default function BlogScenarioModel({ model, selected, angle, fallback }) 
     >
       <ambientLight intensity={1.1} />
       <directionalLight position={[3, 5, 4]} intensity={2.1} color="#fff5d8" />
-      <directionalLight position={[-3, 0, -4]} intensity={1.2} color="#8ce7cf" />
+      <directionalLight position={[-3, 0, -4]} intensity={1.2} color="#5fd0ff" />
       <group rotation={[0, angle, 0]}>
-        <Box size={[4.85, 0.14, 1.58]} at={[0, -0.29, 0]} color="#243b36" />
-        <Box size={[4.55, 0.02, 0.045]} at={[0, -0.21, 0.62]} color="#50756a" />
+        <Box size={[4.85, 0.14, 1.58]} at={[0, -0.29, 0]} color="#262a33" />
+        <Box size={[4.55, 0.02, 0.045]} at={[0, -0.21, 0.62]} color="#d9a441" />
         {PROPS[model].map((kind, index) => {
           const active = index === selected
           const x = (index - 1) * 1.49
           return (
             <group key={index} position={[x, active ? 0.13 : -0.08, 0]}>
-              <Box size={[1.28, 0.24, 1.28]} at={[0, -0.12, 0]} color={active ? ACCENT : "#46665d"} />
-              <Box size={[1.15, 0.035, 1.15]} at={[0, 0.012, 0]} color={active ? "#72934c" : "#2d4640"} />
-              <Prop kind={kind} color={active ? ACCENT : COLORS[model]} />
+              <Box size={[1.28, 0.24, 1.28]} at={[0, -0.12, 0]} color={active ? accent : "#454b57"} />
+              <Box size={[1.15, 0.035, 1.15]} at={[0, 0.012, 0]} color={active ? "#5a4a2c" : "#2d313b"} />
+              <Prop kind={kind} color={active ? accent : COLORS[model]} />
             </group>
           )
         })}

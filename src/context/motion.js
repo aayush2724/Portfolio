@@ -1,23 +1,20 @@
 import { useEffect, useState } from "react"
 
-/**
- * True when the device is a touch/phone-class device.
- * Evaluated synchronously on first render so heavy effects are never mounted
- * and then torn down (mounting them for one frame is what caused the jank).
- */
-export const coarsePointer = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(pointer: coarse)").matches
+const asks = (query) => typeof window !== "undefined" && window.matchMedia(query).matches
+
+/** What the visitor chose for the text version: "full", "calm" or "off" (lib/look.js). Undefined anywhere else. */
+const chosen = () => (typeof document === "undefined" ? undefined : document.documentElement.dataset.motion)
+
+/** True when the device is a touch/phone-class device. */
+export const coarsePointer = () => asks("(pointer: coarse)")
 
 // Read the media query rather than innerWidth: when the viewport changes, the
 // query's change event can fire before innerWidth reflects the new size, and
 // a hook that re-reads innerWidth there sticks on the stale answer.
-const smallScreen = () =>
-  typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+const smallScreen = () => asks("(max-width: 767px)")
 
-export const reducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+/** Nothing should move: the visitor said so here, or else their device does. */
+export const reducedMotion = () => (chosen() ? chosen() === "off" : asks("(prefers-reduced-motion: reduce)"))
 
 /**
  * Weak hardware: <=4 logical cores or <=4GB RAM. Both hints are advisory and
@@ -31,45 +28,33 @@ const weakHardware = () => {
 }
 
 /** The same answer as useLowPower(), read once, for code outside React. */
-export const lowPowerNow = () => coarsePointer() || smallScreen() || reducedMotion() || weakHardware()
+export const lowPowerNow = () => chosen() === "calm" || coarsePointer() || smallScreen() || reducedMotion() || weakHardware()
+
+const WATCHED = ["(pointer: coarse)", "(prefers-reduced-motion: reduce)", "(max-width: 767px)"]
+
+/** Keeps one of the answers above current while the screen, the device or the visitor's choice changes. */
+function useAnswer(read) {
+  const [answer, setAnswer] = useState(read)
+  useEffect(() => {
+    const update = () => setAnswer(read())
+    const queries = WATCHED.map((query) => window.matchMedia(query))
+    update()
+    queries.forEach((mq) => mq.addEventListener("change", update))
+    window.addEventListener("look", update)
+    return () => {
+      queries.forEach((mq) => mq.removeEventListener("change", update))
+      window.removeEventListener("look", update)
+    }
+  }, [read])
+  return answer
+}
+
+/** Returns true if nothing should move. Use to disable heavy effects. */
+export const usePrefersReducedMotion = () => useAnswer(reducedMotion)
 
 /**
  * Single switch for "strip the expensive candy".
  * Gates scroll-linked transforms, infinite loops, blurs and blend modes that
  * a phone GPU cannot composite at 60fps.
  */
-export function useLowPower() {
-  const [low, setLow] = useState(
-    () => coarsePointer() || smallScreen() || reducedMotion() || weakHardware()
-  )
-
-  useEffect(() => {
-    const mqs = [
-      window.matchMedia("(pointer: coarse)"),
-      window.matchMedia("(prefers-reduced-motion: reduce)"),
-      window.matchMedia("(max-width: 767px)"),
-    ]
-    const update = () =>
-      setLow(coarsePointer() || smallScreen() || reducedMotion() || weakHardware())
-
-    mqs.forEach((mq) => mq.addEventListener("change", update))
-    return () => mqs.forEach((mq) => mq.removeEventListener("change", update))
-  }, [])
-
-  return low
-}
-
-/** Returns true if the user prefers reduced motion. Use to disable heavy effects. */
-export function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(reducedMotion)
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReduced(mq.matches)
-    const handler = (e) => setReduced(e.matches)
-    mq.addEventListener("change", handler)
-    return () => mq.removeEventListener("change", handler)
-  }, [])
-
-  return reduced
-}
+export const useLowPower = () => useAnswer(lowPowerNow)

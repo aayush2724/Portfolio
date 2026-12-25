@@ -5,8 +5,9 @@ functions the visitor assistant's tools call.
 Visibility (`public=True`, the default): candidate projects (on GitHub but
 not published on the site) and archived ones are invisible, and projects whose repository is
 private expose only descriptions and technology names, never README section
-text or permalinks into the private repository. Admin callers pass
-`public=False` for the full view.
+text or permalinks into the private repository. Facts left without evidence
+(neither the site nor the README states them any more) are hidden too. Admin
+callers pass `public=False` for the full view.
 """
 
 from __future__ import annotations
@@ -37,12 +38,17 @@ COMPARE_DIMENSIONS = ["description", "architecture", "technology", "feature", "a
 PRIVATE_PUBLIC_FACT_TYPES = {FactType.description, FactType.technology}
 PRIVATE_PUBLIC_EVIDENCE_KINDS = {"portfolio_copy", "manual"}
 
+# Something (the site or the README) still states the fact.
+_STATED = func.jsonb_array_length(ProjectKnowledge.evidence) > 0
+
 
 def _redact(project: Project, public: bool) -> bool:
     return public and project.repo_is_private
 
 
-def _fact_visible(row: ProjectKnowledge, redact: bool) -> bool:
+def _fact_visible(row: ProjectKnowledge, public: bool, redact: bool) -> bool:
+    if public and not row.evidence:
+        return False
     return not redact or row.fact_type in PRIVATE_PUBLIC_FACT_TYPES
 
 
@@ -94,11 +100,17 @@ def _visible(stmt, public: bool):
 
 
 async def _technologies(session: AsyncSession, project_ids: list) -> dict:
+    """Technologies in use per project: stated by the site or the README, and not only planned."""
     if not project_ids:
         return {}
     rows = await session.execute(
         select(ProjectKnowledge.project_id, ProjectKnowledge.value, ProjectKnowledge.status)
-        .where(ProjectKnowledge.project_id.in_(project_ids), ProjectKnowledge.fact_type == FactType.technology)
+        .where(
+            ProjectKnowledge.project_id.in_(project_ids),
+            ProjectKnowledge.fact_type == FactType.technology,
+            ProjectKnowledge.status != FactStatus.planned,
+            _STATED,
+        )
         .order_by(ProjectKnowledge.status, ProjectKnowledge.key)
     )
     out: dict = defaultdict(list)
@@ -138,17 +150,12 @@ async def get_project(session: AsyncSession, slug: str, *, public: bool = True) 
         .all()
     )
     grouped: dict[str, list[Fact]] = defaultdict(list)
-    technologies: list[str] = []
     for row in rows:
-        if row.fact_type == FactType.technology:
-            name = (row.value or {}).get("name")
-            if name and name not in technologies:
-                technologies.append(name)
-        if not _fact_visible(row, redact):
+        if not _fact_visible(row, public, redact):
             continue
         if len(grouped[row.fact_type.value]) < FACT_LIMIT_PER_TYPE:
             grouped[row.fact_type.value].append(_fact(row, redact=redact))
-    summary = _summary(project, technologies)
+    summary = _summary(project, (await _technologies(session, [project.id])).get(project.id, []))
     return ProjectDetail(
         **summary.model_dump(),
         summary=project.summary,
@@ -176,7 +183,7 @@ async def get_facts(
         stmt = stmt.where(ProjectKnowledge.status == status)
     stmt = stmt.order_by(ProjectKnowledge.fact_type, ProjectKnowledge.status, ProjectKnowledge.key).limit(400)
     rows = (await session.execute(stmt)).scalars().all()
-    facts = [_fact(r, redact=redact) for r in rows if _fact_visible(r, redact)]
+    facts = [_fact(r, redact=redact) for r in rows if _fact_visible(r, public, redact)]
     return FactList(slug=slug, count=len(facts), facts=facts)
 
 
@@ -206,7 +213,7 @@ async def search_projects(session: AsyncSession, query: str, *, limit: int = 5, 
     for fact, r, project in fact_rows:
         projects[project.id] = project
         redact = _redact(project, public)
-        if not _fact_visible(fact, redact):
+        if not _fact_visible(fact, public, redact):
             continue
         scores[fact.project_id] += float(r) * (1.5 if fact.status == FactStatus.implemented else 1.0)
         if len(matched[fact.project_id]) < 6:
@@ -242,21 +249,34 @@ async def search_skill_evidence(
         .limit(limit * 3)
     )
     rows = (await session.execute(_visible(stmt, public))).scalars().all()
-    techs = await _technologies(session, [r.project_id for r in rows])
+    ids = [r.project_id for r in rows]
+    techs = await _technologies(session, ids)
+    # A technology name explains little, so each hit brings the site's own account of how the project works.
+    about_stmt = select(ProjectKnowledge).where(
+        ProjectKnowledge.project_id.in_(ids),
+        ProjectKnowledge.key.in_(["portfolio.approach", "portfolio.summary"]),
+        _STATED,
+    )
+    about = {
+        f.project_id: f
+        for f in (await session.execute(about_stmt.order_by(ProjectKnowledge.key.desc()))).scalars().all()
+    }  # "approach" sorts last, so it wins over "summary"
     hits: list[SkillEvidenceHit] = []
     seen: set = set()
     order = {"strong": 0, "medium": 1, "weak": 2}
     for row in sorted(rows, key=lambda r: (order[r.strength.value], r.project.sort_order)):
-        if row.project_id in seen:
+        if row.project_id in seen or row.skill not in techs.get(row.project_id, []):
             continue
         seen.add(row.project_id)
         redact = _redact(row.project, public)
+        account = about.get(row.project_id)
         hits.append(
             SkillEvidenceHit(
                 project=_summary(row.project, techs.get(row.project_id, [])),
                 skill=row.skill,
                 strength=row.strength,
                 evidence=_evidence(row.evidence, redact),
+                about=_fact(account, redact=redact) if account and _fact_visible(account, public, redact) else None,
             )
         )
         if len(hits) >= limit:

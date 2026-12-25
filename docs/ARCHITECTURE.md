@@ -14,13 +14,50 @@ Last updated: 2026-11-08. Reviewed by the advisor subagent (Opus) on 2026-11-08;
 | Framework | React 18.2 + Vite 5.4, plain JSX (no TypeScript). `"type": "module"`. |
 | Styling | Tailwind 3.4 + PostCSS/autoprefixer; design tokens as CSS custom properties in `src/index.css`. |
 | Motion | framer-motion 11; Lenis smooth scroll on fine-pointer devices (`src/context/motion.js`); shared easing/duration vocabulary in `src/context/ease.js`. |
-| 3D | three + @react-three/fiber + drei, lazy-loaded only (`CinemaStage`, `LazyDevPage`). |
-| Routing | Hand-rolled router in `src/lib/route.js`: `/work/:id` (case study page), `/blog[/:slug]`, otherwise the city (`/`) or a home section (`/#projects`). No router library. Old `/#/work/…` and `/#/blog/…` links forward. `scripts/build-pages.mjs` writes an HTML file per page (title, description, share image) and the sitemap at build time; a new post needs a `<cover>-share.jpg` beside its cover. |
+| 3D | The city at `/` is plain three.js (`src/world/`, below). The text portfolio’s smaller scenes use @react-three/fiber + drei. All of it is lazy-loaded (`Island`, `BlogScenario`, `LazyDevPage`). |
+| Routing | Hand-rolled router in `src/lib/route.js`: `/work/:id` (case study page), `/blog[/:slug]`, otherwise the city (`/#world`), the text portfolio (`/`) or a home section (`/#projects`). No router library. Old `/#/work/…` and `/#/blog/…` links forward. `scripts/build-pages.mjs` writes an HTML file per page (title, description, share image) and the sitemap at build time; a new post needs a `<cover>-share.jpg` beside its cover. |
 | Entry points | `index.html` (app), `404.html` (terminal treasure hunt), `privacy.html`; all three are Vite inputs (`vite.config.js`). |
 | Lazy loading | Below-the-fold sections and `PortfolioBot`, `CaseStudyPage`, `BlogPage` are `React.lazy`. |
 | Tests | Vitest, `environment: "node"`, `include: ["src/**/*.test.js"]`; 7 files / 61 tests, all passing. No jsdom, no Testing Library. |
 | Lint | ESLint 9 flat config with react, react-hooks, jsx-a11y; 0 errors / 4 warnings today. |
-| Build | `npm run check` = lint + test + build; build ~10 s; main chunk 137 KB gzip, three.js chunk 217 KB gzip (lazy). |
+| Build | `npm run check` = lint + test + build; build ~10 s; three.js chunk 174 KB gzip and the city 168 KB gzip (both lazy). |
+
+#### The 3D city
+
+`Island.jsx` owns the page: menus, panels, quizzes and saved progress. `DriveWorld.jsx` runs the game inside it and React never draws a frame. Every model, texture, sign and sound is made in the browser while the page loads, so nothing but code and fonts is downloaded (0.71 MB in all before the first drive).
+
+| Where | What |
+|---|---|
+| `src/world/gfx` | The renderer: light, sky and clouds, shadows, reflections, painted surfaces. `solid.js` turns distance functions into meshes. |
+| `src/world/city` | The city as plain data (`plan`, `land`, `places`, `furnish`, `things`) and the files that draw it. |
+| `src/world/cars` | Bodies, paint, wheels, dents and dirt, and the lighter cars used for traffic. |
+| `src/world/play` | `game.js` runs one frame; beside it driving, traffic, people, boats, races, cameras and instruments. |
+| `src/three/drive.js` | The rules: stops, stars, points and badges. |
+
+- **Pictures and collisions read the same data.** Move a building, lamp or road in `plan.js`, `land.js`, `places.js` or `things.js`, and both follow. The tests drive a car to every stop and star, up every ramp and round every race.
+- **Three levels of graphics** (`TIERS` in `engine.js`). `level.js` times the graphics chip to pick one, and visitors can change it in the pause menu. If frames still run late, `Game.pace` lowers the resolution.
+- **Check changes with `npm run build` and `vite preview`.** It sends the same security headers as Vercel, which forbid WebAssembly and `eval`; the dev server does not.
+- **Never share one material between a `Mesh` and an `InstancedMesh`.** This version of three checks its program again at every switch, which costs several milliseconds a frame.
+- **Draw into half floats only.** Older iPhones cannot draw into 32-bit float targets. No shader may use more than 16 textures either, the limit on iPhones and Macs.
+- **The graphics chip can be reset at any time**, and phones do it to pages in the background. `DriveWorld.jsx` then builds the city again and the car stays where it was.
+- Where the city cannot run, the page keeps `public/world-wide.webp` as its backdrop and points to the text version. `scripts/og/README.md` says how that picture is made.
+
+#### The text version
+
+`TextPortfolio.jsx` holds every page that is not the city: the home sections, `/work/:id` and `/blog`. Each section opens with a picture of its place in the city, and the radar, the map and the car on the timeline follow the reader. It imports nothing from `src/world`, so a reader never downloads the city.
+
+| Where | What |
+|---|---|
+| `src/components/text.css`, `pages.css` | How it looks. Only the tokens at the top of `text.css` know about the visitor's choices. |
+| `src/lib/look.js` | Those choices: page colour, car paint, background, day or night, weather, letters, corners, text size and motion. `wear()` puts them on `<html>` and `strip()` takes them off. `LookPanel.jsx` is the Customize panel. |
+| `src/components/SectionHead.jsx`, `Shot.jsx` | How a section opens, and a picture that can move. |
+| `src/data/places.js` | The place of each section: name, colour, position on the map. |
+| `public/city` | Pictures and short films of the city, by night and by day. |
+
+- **Motion has one switch.** Components ask `usePrefersReducedMotion()` or `useLowPower()` in `src/context/motion.js`; the visitor's choice counts before the device's. Only `transform` and `opacity` move.
+- **Films rest while the page scrolls** (`Shot.jsx`), because many machines decode them on the processor.
+- **No `:has()` with a wide reach.** One on `<html>` made the browser restyle the whole page whenever an element was added, 43 ms each time.
+- **Text on a picture needs its contrast checked** on a dark and a light background, by night and by day.
 
 ### 2. Existing components the agent will build on
 
@@ -29,9 +66,9 @@ Last updated: 2026-11-08. Reviewed by the advisor subagent (Opus) on 2026-11-08;
 | `src/components/PortfolioBot.jsx` (405 lines) | A **scripted regex chatbot** with a floating launcher (bottom-right, `fixed`, safe-area aware), a mobile "tuck" that hides the launcher while the 3D room (`#hq`) fills the phone screen, a dialog panel with `role="dialog"`, `aria-live` log, suggestion chips, typing indicator, clear action, focus hand-back to the launcher. Labelled "scripted guide · not a live AI". Mounted on the **home route only**. This is the shell the live assistant grows into. |
 | `src/components/GithubReadme.jsx` → `renderMarkdown(md, ctx)` | Safe-subset Markdown → React: headings, fenced code with language label, GFM tables, lists/task lists, blockquotes, inline code/bold/italic/strike, links and images through `src/lib/safeUrl.js` (protocol allow-list), no `innerHTML`. Also used by the blog and Now section. **Reusable for assistant replies** with one addition (see §7.4: an `images: false` / link allow-list context flag). |
 | `src/components/ProjectStage.jsx` | The project card: one project on a lit stage; **action row under the artwork** with "Description" and "Live Demo" buttons — the natural home for a third **Ask AI** action. |
-| `src/components/CaseStudyBody.jsx` | Header (name, badge, tags, **View Source / Live Demo action row**) + live README. Used by both `CaseStudyModal` and the `/work/:id` page, so one edit adds "Ask about this project" to both. |
+| `src/components/CaseStudyPage.jsx` | The `/work/:id` page: picture, name, badge, buttons (**Live demo / Source / Ask AI**), facts and the live README. `CaseStudyModal` shows the README of a project that has no case study. |
 | `src/components/Shell.jsx` | ⌘K terminal with `ls/cd/cat/open/whoami/stats/socials/blog/sudo`. Optional `ask <question>` command = third entry point. |
-| `src/context/useFocusTrap.js`, `src/context/overlay.js`, `src/context/motion.js` | Focus trap with focus return, overlay counter that pauses the WebGL room, low-power gate. The assistant panel and admin dialogs reuse all three. |
+| `src/context/useFocusTrap.js`, `src/context/motion.js` | Focus trap with focus return, low-power gate. The assistant panel and admin dialogs reuse both. |
 
 ### 3. Project data (the knowledge the assistant must ground on)
 
@@ -66,11 +103,11 @@ Strict CSP and security headers at the edge; self-hosted fonts; README links/ima
 
 ### 6. Design system assessment (what the new UI must obey)
 
-- **Tokens** (`:root` in `src/index.css`): `--bg #09090b`, `--surface #131316`, `--fg #f3f3f5`, `--muted #92929c`, `--line rgb(243 243 245 / .10)`, `--accent #d4ff3f` (acid lime), `--accent-ink #09090b`, `--ember #ff9900` (hot secondary, used sparingly), `--ok #52d273` (status dots only). `*-rgb` twins enable `/alpha` tints. Tailwind maps these to `bg-bg`, `text-fg`, `text-muted`, `border-line`, `bg-accent/10`, etc.
-- **Type:** Clash Display (uppercase display headings, tight tracking), Inter (body), JetBrains Mono (metadata, labels, terminal), Instrument Serif italic as a single-word accent. Section eyebrows are `CommandLabel` shell commands (`ls ~/projects`).
+- **Tokens** (`:root` in `src/index.css`): `--bg #0c0e12`, `--surface #16191f`, `--fg #f5f2ea`, `--muted #b9b6ae`, `--line rgb(255 246 230 / .12)`, `--accent #ffb43a` (street-lamp amber), `--accent-ink #1a1204`, `--ember #5fd0ff` (the second series in a chart), `--ok #58f0a7` (status dots only). `*-rgb` twins enable `/alpha` tints. Tailwind maps these to `bg-bg`, `text-fg`, `text-muted`, `border-line`, `bg-accent/10`, etc. The text version sets them again from the visitor's look.
+- **Type:** Clash Display (titles, weight 600), Inter (text), JetBrains Mono (code and the shell). Sentence case. Visitors can pick other letters for the titles.
 - **Motion:** `EASE.ENTER [0.16,1,0.3,1]`, `EASE.EXIT`, `EASE.SHARP`, `DUR.enter 0.62 / exit 0.3 / sharp 0.18`. Exits shorter than entrances. `prefers-reduced-motion` collapses animation globally. Low-power gate strips blur/blend on phones.
-- **Surfaces:** cards are planes lifted off the page (`bg-[var(--surface)]`, `border-[var(--line)]`, `rounded-xl/2xl`), terminal windows with traffic-light dots, pills for CTAs. Accent is reserved for prompts/carets/active states, not decoration.
-- **Constraints:** CSP `style-src 'self'` → no `<style>` tags or inline style attributes in HTML (React `style={{}}` via CSSOM is fine, as used today); no `backdrop-filter` reliance (stripped on phones); dialogs use `useFocusTrap` + `useOverlay` + `data-lenis-prevent` for inner scroll; z-index ladder: shell backdrop 90/95, case-study modal 100/101, bot launcher 50, loader 9999.
+- **Surfaces:** dark glass over pictures (`--glass`, a 1px `--line`, corners from `--r-s` to `--r-l`), solid `--surface` cards elsewhere. The accent marks the main action and the active state, not decoration.
+- **Constraints:** CSP `style-src 'self'` → no `<style>` tags or inline style attributes in HTML (React `style={{}}` via CSSOM is fine, as used today); no `backdrop-filter` reliance (stripped on phones); dialogs are native `<dialog>` elements or use `useFocusTrap`, with `data-lenis-prevent` for inner scroll; z-index ladder of the text version: game bar and assistant button 40, top bar 50, progress line 60, menu 70, Customize 80, shell 90/95, assistant 120, custom cursor 9999.
 - **Verification widths:** 390, 768, 1440, 1920 (the launcher's mobile tuck and the third card button must be checked at each).
 
 ---
@@ -83,7 +120,7 @@ Strict CSP and security headers at the edge; self-hosted fonts; README links/ima
                  ┌────────────────────────────── Vercel (static) ──────────────────────────────┐
                  │  Existing Vite SPA                                                          │
  Visitor ───────▶│  • PortfolioBot → live assistant (SSE client, renderMarkdown, fallback)      │
-                 │  • Ask AI on ProjectStage / CaseStudyBody / Shell `ask`                     │
+                 │  • Ask AI on ProjectStage / CaseStudyPage / Shell `ask`                     │
  Owner ─────────▶│  • #/admin lazy route (login, repos, sync runs, changes, suggestions, audit) │
                  └───────────────┬───────────────────────────────────────┬─────────────────────┘
                                  │ HTTPS (CORS pinned, CSP connect-src)  │ Bearer JWT
@@ -164,7 +201,7 @@ Checkpointing: LangGraph's Postgres checkpointer, keyed by `github_events.id`, s
 |---|---|---|
 | Live assistant | `src/components/PortfolioBot.jsx` → split into `src/components/assistant/{Assistant.jsx, Launcher.jsx, Panel.jsx, Message.jsx, Sources.jsx}` + `src/lib/assistantClient.js` (SSE) + `src/lib/portfolioScript.js` (the **existing regex engine extracted first and unit-tested**, kept as offline fallback) | Keep launcher position/tuck, dialog semantics, focus hand-back. Label switches to "live · grounded in the repos" only when the API is configured and healthy. Mount on **all** text routes in `TextPortfolio.jsx`. |
 | Markdown rendering | `src/components/GithubReadme.jsx` `renderMarkdown` gets ctx `{ images: false, linkHosts: [...] }` | Assistant replies and admin views render **no images** (CSP `img-src https:` would otherwise allow tracking pixels) and only links to github.com / the portfolio / project demo hosts from the evidence set. |
-| Ask AI on cards | `src/components/ProjectStage.jsx` action row (3rd button), `src/components/CaseStudyBody.jsx` action row | Dispatch `window` event `assistant:open` with `{ projectSlug }`; the assistant listens. Check 390/768/1440/1920. |
+| Ask AI on cards | `src/components/ProjectStage.jsx` action row (3rd button), `src/components/CaseStudyPage.jsx` action row | Dispatch `window` event `assistant:open` with `{ projectSlug }`; the assistant listens. Check 390/768/1440/1920. |
 | Shell | `src/components/Shell.jsx` `ask <question>` | Opens the assistant with the question pre-filled. |
 | Slug map | `src/data/projectSlugs.js` (new) | Canonical slug ↔ caseStudies id ↔ projects.js name ↔ featuredProjects id ↔ repo. Exported for the assistant and the overlay. |
 | Overlay | `src/data/published/projects.published.json` (new, agent-maintained) + `src/data/published.js` (new, applies it) | Applied **inside** `caseStudies.js`, `projects.js`, `featuredProjects.js` exports so no component changes. Schema-tested. The JSON is imported with `with { type: "json" }` and the data modules use explicit `.js` extensions so plain Node can load them (seed exporter, data-sync script). **Shipped in M1.** |
@@ -252,7 +289,7 @@ structlog JSON to stdout (Railway captures); request id per call; `llm_calls` (w
 | A9 | Admin inside the SPA at `#/admin` | Proposed | One deploy; authz server-side |
 | A10 | Visitor transcripts not stored by default; metrics only; `STORE_CONVERSATIONS` opt-in with privacy-page update | Proposed (advisor) | Privacy page is unreviewed; minimise data |
 | A11 | Assistant Markdown renders no images; links allow-listed | Proposed (advisor) | `img-src https:` is an exfiltration channel |
-| A12 | **Translog excluded for now** (owner, 2026-11-09, revising the 2026-11-08 decision to ingest it): public repositories only, `INCLUDE_PRIVATE_REPOS=false`; private repos are neither ingested nor analysed. The assistant answers Translog questions from the site's public copy only (profile entry), and says the repository is private | Decided | Owner decision |
+| A12 | **Translog: site copy only** (owner, 2026-11-09, revising the 2026-11-08 decision to ingest it): public repositories only, `INCLUDE_PRIVATE_REPOS=false`; private repos are neither ingested nor analysed. The assistant answers Translog questions from the site's public copy only. Its repository is public now and the site has its page (added 2026-12-19), so the seed includes the site's copy of it; its README has not been ingested yet. | Decided | Owner decision |
 | A14 | **OpenRouter** as LLM provider (owner decision 2026-11-08); OpenAI-compatible adapter; model ids chosen in M2 | Decided | Owner has the key |
 | A15 | The `CheckMate` repository is the **Visitor Management** system (verified from its README); `visitor-management` → `aayush2724/CheckMate`; the chess "CheckMate" entries have no repository and are kept as `claimed` pending the owner's call | Decided (evidence) | Resolves D4 |
 | A13 | Existing scripted engine extracted to a tested module and kept as fallback | Shipped (M1/M2) | Preserve behaviour; offline mode |

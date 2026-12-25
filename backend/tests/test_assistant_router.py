@@ -1,3 +1,4 @@
+from app.assistant.profile import PROFILE_ITEMS
 from app.assistant.router import IntentRouter
 from app.assistant.schemas import Intent, ToolName
 from app.db.models import ProjectStatus
@@ -39,6 +40,35 @@ def test_greetings_are_smalltalk_without_tools():
         assert p.intent == Intent.smalltalk and p.tools == []
 
 
+def test_personal_questions_are_declined_without_blocking_work_questions():
+    for text in (
+        "What kind of music does Aayush like?",
+        "What’s his favourite band?",
+        "What is Aayush like as a person?",
+        "What are his hobbies outside coding?",
+        "What does he do in his free time?",
+        "Does he play guitar?",
+    ):
+        for ctx in (None, "auralis"):
+            p = plan(text, ctx)
+            assert p.intent == Intent.off_topic and p.tools == [], text
+    for text in (
+        "Which projects involve music?",
+        "What is he like to work with?",
+        "What is his favourite programming language?",
+        "What did he build in his free time?",
+        "What are his hobby projects?",
+        "How do you listen to server events?",
+        "Does Auralis have a personality?",
+    ):
+        assert plan(text).intent != Intent.off_topic, text
+    for text in ("Is he open to internships?", "Is he available for freelance work?", "How can I contact him?"):
+        assert plan(text).intent == Intent.profile_question, text
+    for text in ("Can it detect guitar chords?", "Does it have a personality?"):  # asked on a project's page
+        assert plan(text, "auralis").intent != Intent.off_topic, text
+    assert not any("guitar" in i["text"].lower() for i in PROFILE_ITEMS)
+
+
 def test_project_mentions_and_architecture():
     p = plan("Explain the architecture of Auralis")
     assert p.intent == Intent.architecture_explanation
@@ -75,10 +105,15 @@ def test_skill_and_technology_questions():
     p = plan("Which projects use FastAPI?")
     assert p.intent == Intent.skill_evidence
     assert p.tools[0].name == ToolName.search_skill_evidence and p.tools[0].args["skill"] == "FastAPI"
-    p = plan("Explain my backend engineering work.")
-    assert p.intent == Intent.skill_evidence and p.tools[0].args["skill"] == "FastAPI"
+    for text in ("Explain my backend engineering work.", "Which projects show back-end engineering?"):
+        p = plan(text)
+        assert p.intent == Intent.skill_evidence and p.tools[0].name == ToolName.get_profile
+        assert [t.args["skill"] for t in p.tools[1:]] == ["FastAPI", "Express"]
+    assert plan("What does the backend do?", ctx="deskguard").project_slugs == ["deskguard"]
     p = plan("What technologies have I worked with?")
-    assert p.intent == Intent.technology_question and p.tools[0].name == ToolName.list_projects
+    assert p.intent == Intent.technology_question
+    assert [t.name for t in p.tools] == [ToolName.list_projects, ToolName.get_profile]
+    assert any("C++" in i["text"] for i in PROFILE_ITEMS)
     p = plan("Explore my GitHub repositories.")
     assert p.tools[0].name == ToolName.list_projects
 
@@ -114,8 +149,6 @@ def test_translog_questions_use_the_public_site_copy():
 
 
 def test_ai_questions_list_every_ai_project_from_the_profile():
-    from app.assistant.profile import PROFILE_ITEMS
-
     for text, ctx in (
         ("Explore my AI/ML projects.", None),
         ("Explore my AI/ML projects.", "deskguard"),
@@ -134,8 +167,6 @@ def test_ai_questions_list_every_ai_project_from_the_profile():
 
 
 def test_translog_profile_entry_is_site_copy_and_names_the_public_repo():
-    from app.assistant.profile import PROFILE_ITEMS
-
     entry = next(i for i in PROFILE_ITEMS if i["title"].startswith("Translog"))
     assert "github.com/aayush2724/Translog" in entry["text"] and "private" not in entry["text"]
     assert entry["url"].endswith("#journey")

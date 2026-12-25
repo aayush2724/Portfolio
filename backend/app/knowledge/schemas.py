@@ -69,6 +69,7 @@ class SkillEvidenceHit(BaseModel):
     skill: str
     strength: SkillStrength
     evidence: list[Evidence]
+    about: Fact | None = None  # the site's own account of how the project works
 
 
 class Comparison(BaseModel):

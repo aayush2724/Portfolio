@@ -7,6 +7,8 @@ import { navigate } from "../lib/route"
 import { EASE, DUR } from "../context/ease"
 import useFocusTrap from "../context/useFocusTrap"
 import { openAssistant } from "../lib/assistantEvents"
+import { lookNamed, LOOKS, NORMAL, setLook } from "../lib/look"
+import { Terminal } from "lucide-react"
 
 /**
  * The shell — the site's signature interface.
@@ -87,7 +89,9 @@ function makeCommands({ close }) {
       "  cd <section>       jump to a section (try: cd projects)",
       "  cat <file>         same as cd — cat about.md, cat skills.txt",
       "  open <project>     open a case study (try: open " + caseStudies[0].id + ")",
-      "  whoami             who is this guy",
+      "  city               drive the 3D city",
+      "  look [name]        change how this page looks (try: look neon)",
+      "  whoami             who I am",
       "  stats              live LeetCode / GitHub numbers",
       "  socials            github · linkedin",
       "  blog               open the blog (cat now.md for what I'm up to)",
@@ -132,6 +136,24 @@ function makeCommands({ close }) {
         "→ cd stats for the full dashboard",
       ]
     },
+    city: () => {
+      close()
+      navigate("/#world")
+      return null
+    },
+    look: (arg) => {
+      const wanted = arg.toLowerCase(), names = Object.keys(LOOKS).join("  ").toLowerCase()
+      if (!wanted) return [names, "", "→ look <name>, `look custom` for every setting, `look normal` to go back"]
+      if (wanted === "custom") {
+        close()
+        window.dispatchEvent(new Event("open-look"))
+        return null
+      }
+      const name = Object.keys(LOOKS).find((n) => n.toLowerCase() === wanted)
+      if (!name && wanted !== "normal") return [`look: no look called ${arg}`, "→ " + names]
+      setLook(name ? lookNamed(name) : NORMAL)
+      return [`The page now wears ${name || "its normal look"}`]
+    },
     blog: () => {
       close()
       navigate("/blog")
@@ -164,7 +186,7 @@ function makeCommands({ close }) {
 
 export default function Shell({ isOpen, onClose }) {
   const [lines, setLines] = useState(() => [
-    { type: "out", text: "aayush-portfolio shell — type `help` to start" },
+    { type: "out", text: "aayush-portfolio shell. Type `help` to start" },
   ])
   const [input, setInput] = useState("")
   const [history, setHistory] = useState([])
@@ -307,14 +329,12 @@ export default function Shell({ isOpen, onClose }) {
               {/* Title bar */}
               <div className="flex flex-shrink-0 items-center justify-between border-b border-[var(--line)] bg-white/[0.02] px-4 py-2.5">
                 <div className="flex items-center gap-3">
-                  <div className="flex gap-1.5" aria-hidden="true">
-                    <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
-                    <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
-                    <span className="h-3 w-3 rounded-full bg-[#27c93f]" />
-                  </div>
-                  <span className="text-xs text-[var(--muted)]">aayush@portfolio — zsh</span>
+                  <Terminal size={18} strokeWidth={1.75} className="text-[var(--accent)]" />
+                  <span>aayush@portfolio</span>
                 </div>
-                <span className="text-[10px] text-[var(--muted)]">esc to close</span>
+                <button type="button" className="text-[var(--muted)] hover:text-[var(--fg)]" onClick={onClose}>
+                  Close <kbd className="kbd">Esc</kbd>
+                </button>
               </div>
 
               {/* Scrollback */}
@@ -348,7 +368,7 @@ export default function Shell({ isOpen, onClose }) {
                   autoComplete="off"
                   aria-label="Shell command input"
                   placeholder="help"
-                  className="min-w-0 flex-grow bg-transparent text-[var(--fg)] caret-[var(--accent)] outline-none placeholder:text-[var(--muted)]/70"
+                  className="shell-input min-w-0 flex-grow bg-transparent text-[var(--fg)] caret-[var(--accent)] outline-none placeholder:text-[var(--muted)]/70"
                 />
               </div>
             </motion.div>

@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react"
-import { motion, AnimatePresence, useReducedMotion, useSpring } from "framer-motion"
-import ProjectDevice from "./ProjectDevice"
-import { useLowPower } from "../context/motion"
+import { useEffect, useRef, useState } from "react"
+import { motion, AnimatePresence, useSpring } from "framer-motion"
+import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react"
+import { useLowPower, usePrefersReducedMotion } from "../context/motion"
 import { openAssistant } from "../lib/assistantEvents"
 import { slugForFeaturedId } from "../data/projectSlugs"
 
@@ -16,147 +16,143 @@ export function webpSrcSet(src) {
   return `${at(400)} 400w, ${at(800)} 800w`
 }
 
-function gradientFrom(earthy) {
-  const c = earthy?.match(/#(?:[0-9a-fA-F]{3}){1,2}/g) || []
-  return `linear-gradient(135deg, ${c[0] || "#1f2937"} 0%, ${c[1] || "#000000"} 100%)`
+const EASE = [0.3, 0.65, 0.3, 1]
+const copy = {
+  enter: { y: 12, opacity: 0 },
+  center: { y: 0, opacity: 1, transition: { duration: 0.6, delay: 0.1, ease: EASE } },
+  exit: { opacity: 0, pointerEvents: "none", transition: { duration: 0.18 } },
 }
 
-const settle = { duration: 0.9, ease: [0.3, 0.65, 0.3, 1] }
-const caption = {
-  enter: dir => ({ y: dir * 16, opacity: 0 }),
-  center: { y: 0, opacity: 1, transition: settle },
-  exit: { opacity: 0, pointerEvents: "none", transition: { duration: 0.24 } },
+function Cover({ project }) {
+  const srcSet = webpSrcSet(project.image || "")
+  return (
+    <picture>
+      {srcSet && <source type="image/webp" srcSet={srcSet} sizes="(min-width: 1024px) 46vw, 90vw" />}
+      <img src={project.image} alt="" decoding="async" draggable="false" />
+    </picture>
+  )
 }
 
-export default function ProjectStage({
-  project,
-  projectIndex,
-  total,
-  direction,
-  onStep,
-  onViewDescription,
-  onViewDemo,
-}) {
+const SLATS = 16
+
+/** Changes the poster the way a roadside board does: it is cut into upright slats, and each turns a quarter to show its share of the next one. */
+function Poster({ project, direction, still }) {
+  const [shown, setShown] = useState(project)
+  if (still || shown === project) return <Cover project={project} />
+  return (
+    <span key={project.id} className="slats" style={{ "--way": direction }} onAnimationEnd={(e) => e.target.matches(direction > 0 ? ".slat:last-child" : ".slat:first-child") && setShown(project)}>
+      {Array.from({ length: SLATS }, (_, i) => (
+        <span key={i} className="slat" style={{ "--n": i, "--turn": direction > 0 ? i : SLATS - 1 - i }}>
+          {[shown, project].map((p, side) => (
+            <span key={side}>
+              <Cover project={p} />
+            </span>
+          ))}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** One project on a billboard by a wet street, like the ones around the Design lab, with its description beside it. */
+export default function ProjectStage({ project, total, direction, onStep, onViewDescription, onViewDemo }) {
   const lowPower = useLowPower()
-  const reduced = useReducedMotion()
-  const finish = gradientFrom(project.earthy)
-  const stageRef = useRef(null)
+  const reduced = usePrefersReducedMotion()
+  const stage = useRef(null)
+  const pitch = useSpring(0, { stiffness: 160, damping: 24 })
+  const yaw = useSpring(-9, { stiffness: 160, damping: 24 })
 
-  const pitch = useSpring(0, { stiffness: 180, damping: 25 })
-  const yaw = useSpring(0, { stiffness: 180, damping: 25 })
-
+  // A sideways swipe on a trackpad changes the poster. Scrolling down the page stays the page's.
   useEffect(() => {
-    const stage = stageRef.current
-    if (!stage) return undefined
-
-    let previousTime = -Infinity
-    let previousDirection = 0
-    const browseByWheel = (event) => {
-      if (event.ctrlKey) return
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+    const el = stage.current
+    let previousTime = -Infinity, previousDirection = 0
+    const browse = (event) => {
+      if (event.ctrlKey || total < 2 || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
       event.preventDefault()
       event.stopPropagation()
-      if (!delta || total < 2) return
-      const dir = Math.sign(delta)
-      const now = performance.now()
-      const newGesture = now - previousTime > 110 || dir !== previousDirection
+      const dir = Math.sign(event.deltaX), now = performance.now()
+      const fresh = now - previousTime > 110 || dir !== previousDirection
       previousTime = now
       previousDirection = dir
-      if (newGesture) onStep(dir)
+      if (fresh) onStep(dir)
     }
-
-    stage.addEventListener("wheel", browseByWheel, { capture: true, passive: false })
-    return () => stage.removeEventListener("wheel", browseByWheel, true)
+    el.addEventListener("wheel", browse, { capture: true, passive: false })
+    return () => el.removeEventListener("wheel", browse, true)
   }, [onStep, total])
 
-  function tilt(event) {
+  function look(event) {
     if (reduced || lowPower || event.pointerType !== "mouse") return
     const box = event.currentTarget.getBoundingClientRect()
-    pitch.set((0.5 - (event.clientY - box.top) / box.height) * 6)
-    yaw.set(((event.clientX - box.left) / box.width - 0.5) * 7)
+    pitch.set((0.5 - (event.clientY - box.top) / box.height) * 5)
+    yaw.set(-9 + ((event.clientX - box.left) / box.width - 0.5) * 9)
   }
 
   return (
-    <div ref={stageRef} data-lenis-prevent-wheel className="project-perspective" onPointerMove={tilt} onPointerLeave={() => {
-      pitch.set(0)
-      yaw.set(0)
-    }}>
-      <motion.div className="project-shell" style={lowPower ? undefined : { rotateX: pitch, rotateY: yaw }}>
+    <motion.div
+      ref={stage}
+      className="project-stage"
+      data-cursor="Drag"
+      drag={total > 1 ? "x" : false}
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.12}
+      onDragEnd={(_, info) => {
+        if (Math.abs(info.offset.x) > 70) onStep(info.offset.x < 0 ? 1 : -1)
+      }}
+      onPointerMove={look}
+      onPointerLeave={() => {
+        pitch.set(0)
+        yaw.set(-9)
+      }}
+    >
+      <button type="button" className="board" aria-label={`Open the case study for ${project.title}`} onClick={() => onViewDescription(project)}>
+        <motion.span className="board-face" style={lowPower ? undefined : { rotateX: pitch, rotateY: yaw }}>
+          <span className="board-screen" style={{ viewTransitionName: "project-cover" }}>
+            <Poster project={project} direction={direction} still={reduced} />
+          </span>
+          <span className="board-legs" />
+          {/* The street is wet, so the board is in it a second time. */}
+          <span className="board-wet">
+            <Cover project={project} />
+          </span>
+        </motion.span>
+      </button>
 
-        <motion.div
-          drag={total > 1 ? "x" : false}
-          style={{ touchAction: "pan-y", perspective: "1400px" }}
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.14}
-          onDragEnd={(_, info) => {
-            if (info.offset.x < -70) onStep(1)
-            else if (info.offset.x > 70) onStep(-1)
-          }}
-          data-cursor="Drag"
-          className="relative flex w-full items-center"
-        >
-          <div className="project-layout mx-auto flex h-full w-full flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-stretch">
-              <ProjectDevice
-                direction={direction}
-                reduced={reduced}
-                project={project}
-                srcSet={webpSrcSet(project.image || "")}
-                background={finish}
-                onOpen={() => onViewDescription(project)}
-              />
-
-            <div className="relative grid min-w-0 lg:order-1">
-              <AnimatePresence initial={false} custom={direction}>
-              <motion.div key={project.id} custom={direction} variants={reduced ? undefined : caption} initial="enter" animate="center" exit="exit" className="project-copy col-start-1 row-start-1 flex min-w-0 flex-col justify-center">
-                <span className="project-edition">{String(projectIndex + 1).padStart(2, "0")} <span aria-hidden="true">/</span> {project.badge}</span>
-                <h3 className="project-title">
-                  {project.title}
-                </h3>
-                <p className="mt-4 max-w-prose text-base leading-relaxed text-white/75 md:text-lg">
-                  {project.description}
-                </p>
-                <ul aria-label="Technologies" className="project-tags">
-                  {project.tags.map(tag => <li key={tag}>{tag}</li>)}
-                </ul>
-
-                {/* One primary action, two quiet ones; the row wraps rather
-                    than spilling out of a narrow column. */}
-                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-7">
-                  {!project.demo && project.link ? (
-                    <a href={project.link} target="_blank" rel="noopener noreferrer"
-                      aria-label={`View ${project.title} on GitHub`} className="project-action project-action-primary">
-                      GitHub ↗
-                    </a>
-                  ) : (
-                    <button
-                      onClick={() => onViewDemo(project)}
-                      aria-label={`Open the live demo of ${project.title}`}
-                      className="project-action project-action-primary"
-                    >
-                      Live demo ↗
-                    </button>
-                  )}
-                  <button
-                    onClick={() => onViewDescription(project)}
-                    aria-label={`Read the description of ${project.title}`}
-                    className="project-action project-action-secondary"
-                  >
-                    Read more →
-                  </button>
-                  <button
-                    onClick={() => openAssistant({ projectSlug: slugForFeaturedId(project.id) })}
-                    aria-label={`Ask the assistant about ${project.title}`}
-                    className="project-action project-action-secondary"
-                  >
-                    Ask AI
-                  </button>
-                </div>
-              </motion.div>
-              </AnimatePresence>
+      <div className="project-text">
+        <AnimatePresence initial={false}>
+          <motion.div key={project.id} variants={reduced ? undefined : copy} initial="enter" animate="center" exit="exit">
+            <p className="project-badge">{project.badge}</p>
+            <h3>{project.title}</h3>
+            <p>{project.description}</p>
+            <ul aria-label="Technologies" className="tags">
+              {project.tags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+            <div className="ways">
+              {!project.demo && project.link ? (
+                <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub`} className="btn go">
+                  GitHub <ArrowUpRight size={18} strokeWidth={1.75} />
+                </a>
+              ) : (
+                <button type="button" onClick={() => onViewDemo(project)} aria-label={`Open the live demo of ${project.title}`} className="btn go">
+                  Live demo <ArrowUpRight size={18} strokeWidth={1.75} />
+                </button>
+              )}
+              <button type="button" onClick={() => onViewDescription(project)} aria-label={`Read the description of ${project.title}`} className="btn">
+                Read more <ArrowRight size={18} strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={() => openAssistant({ projectSlug: slugForFeaturedId(project.id) })}
+                aria-label={`Ask the assistant about ${project.title}`}
+                className="btn"
+              >
+                <MessageCircle size={18} strokeWidth={1.75} /> Ask AI
+              </button>
             </div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </motion.div>
   )
 }

@@ -23,33 +23,31 @@ export default class ErrorBoundary extends React.Component {
           style={{ background: "var(--bg)", color: "var(--fg)" }}
         >
           <div className="text-center max-w-md">
-            <div className="font-mono text-sm mb-6" style={{ color: "var(--ember)" }}>exit code 1</div>
-            <h1 className="font-display text-3xl font-bold mb-4">
-              Something went wrong
+            <h1 className="font-display text-4xl font-semibold mb-4">
+              This page crashed
             </h1>
             <p className="text-[var(--muted)] mb-8 leading-relaxed">
-              An unexpected error occurred. Please try refreshing the page.
+              Reloading usually fixes it. If it keeps happening, please send me an email.
             </p>
-            <div className="flex gap-4 justify-center">
+            <div className="flex flex-wrap gap-3 justify-center">
               <button
                 onClick={() => window.location.reload()}
-                className="px-6 py-3 rounded-full text-sm font-semibold uppercase tracking-wider transition-all duration-300"
+                className="min-h-[48px] px-6 rounded-[10px] font-semibold"
                 style={{
                   background: "var(--accent)",
                   color: "var(--accent-ink)",
                 }}
               >
-                Reload Page
+                Reload the page
               </button>
               <a
                 href="mailto:aayush2615@gmail.com"
-                className="px-6 py-3 rounded-full text-sm font-semibold uppercase tracking-wider border transition-all duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="inline-flex min-h-[48px] items-center px-6 rounded-[10px] font-medium border transition-colors hover:border-[var(--accent)]"
                 style={{
                   borderColor: "var(--line)",
-                  color: "var(--muted)",
                 }}
               >
-                Report Issue
+                Email me
               </a>
             </div>
             {process.env.NODE_ENV === "development" && this.state.error && (

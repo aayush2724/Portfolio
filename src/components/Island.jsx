@@ -1,40 +1,44 @@
+import { PlaylistButton } from "./Playlist"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Canvas } from "@react-three/fiber"
 import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   BookOpen,
+  Camera,
+  Check,
+  CloudRain,
+  Flag,
   Map,
   Megaphone,
   Menu,
+  Music2,
   Play,
+  SlidersHorizontal,
   Star,
+  Sun,
+  Trophy,
   Volume2,
   VolumeX,
   X,
+  Zap,
 } from "lucide-react"
+import Title from "./Title"
+import WorldHud from "./WorldHud"
+import WorldMap from "./WorldMap"
+import { RaceResult, Races, rivals } from "./WorldRaces"
 import WorldSocial from "./WorldSocial"
 import DriveWorld from "../three/DriveWorld"
-import { cleanName, ding, engine, horn, jingle, noise, tone } from "../three/sfx"
-import {
-  stops,
-  stars,
-  drivers,
-  score,
-  canMove,
-  start,
-  arrival,
-  lots,
-  destinations,
-  extras,
-  maxXP,
-  pointsOfInterest,
-  services,
-  harbor,
-  worldBounds,
-} from "../three/drive"
+import { beep as signal, chime, cleanName, crash, ding, engine, horn, jingle, knock, splash, step, surroundings, thud, tone } from "../three/sfx"
+import { stops, stars, drivers, score, canMove, start, arrival, ashore, beside, destinations, maxXP, harbor } from "../three/drive"
+import { PLACES } from "../data/places"
+import { BERTH } from "../world/play/boats"
+import { FEEL, RANGE, saveFeel, savedFeel } from "../world/play/feel"
+import { COURSES, slot } from "../world/play/race"
+import { groundAt } from "../world/play/solids"
+import { RIDES } from "../world/play/vehicle"
+import { LEVELS, savedLevel, saveLevel } from "../world/level"
 import { caseStudies } from "../data/caseStudies"
 import { achievements } from "../data/storyData"
 import { MILESTONES } from "../data/milestones"
@@ -45,11 +49,23 @@ import { POSTS, NOW } from "../data/posts"
 import ActivityHeatmap from "./ActivityHeatmap"
 import { useCodingStats } from "../context/useCodingStats"
 import ErrorBoundary from "./ErrorBoundary"
-import "./island.css"
 
-const controls = { ArrowLeft: "a", ArrowUp: "w", ArrowRight: "d", ArrowDown: "s" }
+const controls = { ArrowLeft: "a", ArrowUp: "w", ArrowRight: "d", ArrowDown: "s", " ": "space" }
+const HELD = ["w", "a", "s", "d", "space", "shift"]
+const HOURS = { Morning: 8, Noon: 13, Sunset: 17.6, Night: 21.5 }
+const CLASSES = { gt: "Grand tourer", rover: "Off-roader", wedge: "Supercar", muscle: "Muscle car" }
+const STATS = [
+  ["Power", (r) => r.power, (r) => `${Math.round(r.power / 745.7)} hp`],
+  ["Top speed", (r) => r.top, (r) => `${Math.round(r.top * 3.6)} km/h`],
+  ["Grip", (r) => r.grip],
+  ["Drift", (r) => r.loose],
+]
+/** Where this car stands among the eight, from a third to a full bar. */
+const rank = (of, ride) => {
+  const all = Object.values(RIDES).map(of), low = Math.min(...all), high = Math.max(...all)
+  return 0.34 + (0.66 * (of(ride) - low)) / (high - low)
+}
 // Side lots beyond the last post only offer a stamp, so they are not counted.
-const placesWithContent = destinations.filter((s) => s.question || s.project || POSTS[s.index]).length
 const NAME_IDEAS = ["Turbo", "Pixel", "Byte", "Comet", "Nitro", "Glitch"]
 const nameKey = "aayush-island-name"
 function loadName() {
@@ -65,7 +81,7 @@ function Discovery({ stop, found, award }) {
   return (
     <>
       <button onClick={() => award(stop.name)} disabled={found.includes(stop.name)}>
-        {found.includes(stop.name) ? "✓ Stamp collected · 10 XP" : "Collect stamp · +10 XP"}
+        {found.includes(stop.name) ? <><Check size={18} /> Stamp collected</> : "Collect stamp · 10 XP"}
       </button>
       {project ? (
         <>
@@ -210,7 +226,7 @@ function Mission({ stop, done, award }) {
   return (
     <section className="mission" aria-live="polite">
       <b>
-        {stop.place} · {done ? "✓ 50 XP earned" : "50 XP"}
+        {stop.place} · {done ? "50 XP earned" : "50 XP"}
       </b>
       <p>{stop.line}</p>
       {!done && (
@@ -229,6 +245,16 @@ function Mission({ stop, done, award }) {
     </section>
   )
 }
+const recordKey = "aayush-island-records"
+function loadRecords() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(recordKey))
+    const races = Object.entries(saved?.races || {}).filter(([id, r]) => COURSES[id] && r?.time > 0 && r.place >= 1 && r.place <= 4)
+    return { drift: saved?.drift > 0 ? Number(saved.drift) : 0, races: Object.fromEntries(races) }
+  } catch {
+    return { drift: 0, races: {} }
+  }
+}
 const saveKey = "aayush-island-v1"
 function loadProgress() {
   try {
@@ -243,15 +269,38 @@ function loadProgress() {
   }
   return []
 }
-export default function Island({ visit, saveVisit }) {
-  const [vessel, setVessel] = useState(visit?.vessel ?? null)
+/** Takes the city's place where it cannot run. The controls would do nothing then, so the page goes back to its title. */
+function NoGame({ leave }) {
+  useEffect(leave, [leave])
+  return (
+    <div className="world">
+      <p className="no-game">3D is unavailable on this device. The text version has everything in it.</p>
+    </div>
+  )
+}
+/** Where a link like /#world/projects begins: in the car, at that section's place. */
+export function dropOff(section) {
+  if (!PLACES[section]) return null
+  const { place, spot: [x, z], way } = PLACES[section], stop = stops.find((s) => s.place === place), from = way?.at(-2)
+  return { x, y: groundAt(x, z, 60).y, z, angle: stop ? stop.angle : Math.atan2(from[0] - x, from[1] - z), speed: 0 }
+}
+export default function Island({ place, visit, saveVisit }) {
+  const [drop] = useState(() => dropOff(place))
+  const [vessel, setVessel] = useState((!drop && visit?.vessel) || null)
   const [garage, setGarage] = useState(false)
   const [driver, setDriver] = useState(visit?.driver ?? drivers[0])
-  const [parked, setParked] = useState(visit?.parked ?? null)
-
-  const [playing, setPlaying] = useState(visit?.playing ?? false)
+  const [parked, setParked] = useState((!drop && visit?.parked) || null)
+  const [playing, setPlaying] = useState(Boolean(drop || visit?.playing))
   const [sound, setSound] = useState(visit?.sound ?? true)
   const [playerName, setPlayerName] = useState(loadName)
+  const [ready, setReady] = useState(false)
+  const [level, setLevel] = useState(() => savedLevel() || "auto")
+  const [feel, setFeel] = useState(savedFeel)
+  const [goal, setGoal] = useState(null)
+  const [records, setRecords] = useState(loadRecords)
+  const [news, setNews] = useState(null)
+  const [race, setRace] = useState(null) // { id, rivals } while one is on
+  const [outcome, setOutcome] = useState(null)
   // The chosen look, wearing the visitor's own name when they typed one.
   const you = useMemo(() => ({ ...driver, character: driver.name, name: playerName.trim() || driver.name }), [driver, playerName])
   useEffect(() => {
@@ -263,6 +312,7 @@ export default function Island({ visit, saveVisit }) {
   }, [playerName])
   const [panel, setPanel] = useState("")
   const [found, setFound] = useState(loadProgress)
+  const done = useMemo(() => new Set(found), [found])
   const xp = score(found)
   const current = destinations.find((s) => s.name === panel)
   const completed = stops.filter((s) => found.includes(s.name)).length
@@ -275,20 +325,47 @@ export default function Island({ visit, saveVisit }) {
     }
   }, [found])
   function award(id) {
+    if (found.includes(id)) return
     play(jingle)
     setFound((list) => (list.includes(id) ? list : [...list, id]))
+    setNews(typeof id === "number" ? "Star found · 10 XP" : stops.some((s) => s.name === id) ? "Challenge complete · 50 XP" : "Stamp collected · 10 XP")
+  }
+  useEffect(() => {
+    if (!news) return
+    const id = setTimeout(() => setNews(null), 2800)
+    return () => clearTimeout(id)
+  }, [news])
+  function slide(points) {
+    if (points <= records.drift) return
+    if (points > 400) setNews(`Best drift yet · ${points.toLocaleString("en-US")}`)
+    keep({ ...records, drift: points })
+  }
+  function keep(next) {
+    setRecords(next)
+    try {
+      localStorage.setItem(recordKey, JSON.stringify(next))
+    } catch {
+      /* The record lasts for this session only. */
+    }
+  }
+  function finish(order) {
+    const { id } = race, place = order.findIndex((r) => r.me) + 1, { time } = order[place - 1], old = records.races[id], best = !old || time < old.time
+    setOutcome({ id, best, order: order.map((r) => (r.me ? { ...r, name: you.name, ride: driver.ride } : r)) })
+    keep({ ...records, races: { ...records.races, [id]: { time: best ? time : old.time, place: Math.min(place, old?.place ?? 4) } } })
+    play(jingle)
+    setPanel("Race result")
   }
   const landCar = useRef(visit?.landCar ?? null)
-  const pointer = useRef()
   const turntable = useRef(0)
+  const game = useRef(null), paint = useRef(null), hear = useRef(null), loader = useRef()
   const [near, setNear] = useState()
   const keys = useRef(new Set()),
-    car = useRef(visit ? (!visit.vessel && visit.car.z > worldBounds.front ? arrival(harbor) : { ...visit.car }) : start()),
+    car = useRef(drop || (visit && (visit.vessel || canMove(visit.car.x, visit.car.z, 0.4, visit.car.y)) ? { ...visit.car } : start())),
     audio = useRef(),
     dialog = useRef()
   const textLink = (
     <a
-      className="py-1"
+      className="text-link"
       href="#hero"
       onClick={() => saveVisit({ playing, driver, parked, vessel, landCar: landCar.current, sound, car: { ...car.current, speed: 0 } })}
     >
@@ -297,11 +374,15 @@ export default function Island({ visit, saveVisit }) {
     </a>
   )
 
-  function play(sfx) {
-    if (!sound || !window.AudioContext) return
+  function context() {
+    if (!sound || !window.AudioContext) return null
     const ctx = (audio.current ??= new AudioContext())
     if (ctx.state === "suspended") ctx.resume().catch(() => {}) // rejects if the city closes first
-    sfx(ctx)
+    return ctx
+  }
+  function play(sfx, ...rest) {
+    const ctx = context()
+    if (ctx) sfx(ctx, ...rest)
   }
   const beep = (hz) => play((ctx) => tone(ctx, hz))
   const playRef = useRef(play)
@@ -312,81 +393,131 @@ export default function Island({ visit, saveVisit }) {
     if (playing && near) playRef.current(ding)
   }, [playing, near])
 
-  // Engine while driving, footsteps while walking, a screech when braking hard.
-  const live = playing && sound && !garage && !panel
+  // The engine, the tyres, the wind and whatever the game reports: horns, crashes, splashes.
+  const live = ready && playing && sound && !garage && !panel
+  const voice = parked ? null : vessel || RIDES[driver.ride].body
   useEffect(() => {
     if (!live || !window.AudioContext) return
     const ctx = (audio.current ??= new AudioContext())
-    if (ctx.state === "suspended") ctx.resume().catch(() => {}) // rejects if the city closes first
-    const motor = parked ? null : engine(ctx)
-    let frame, last = performance.now(), step = 0, skid = 0
-    const loop = (now) => {
-      const dt = (now - last) / 1000
+    if (ctx.state === "suspended") ctx.resume().catch(() => {})
+    const motor = voice ? engine(ctx, voice) : null, air = surroundings(ctx)
+    let walked = 0, last = performance.now(), rival = null
+    hear.current = (g) => {
+      const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000), soft = g.kind === "grass" || g.kind === "sand"
       last = now
-      const speed = car.current.speed
-      if (motor) {
-        motor.set(speed / 18, keys.current.has("w") || keys.current.has("s"))
-        skid -= dt
-        if (keys.current.has("s") && speed > 9 && skid <= 0) {
-          noise(ctx, { dur: 0.35, vol: 0.06, hz: 2600, q: 6 })
-          skid = 0.5
-        }
-      } else if (Math.abs(speed) > 0.5 && (step -= dt) <= 0) {
-        noise(ctx, { dur: 0.06, vol: 0.18, hz: 500 })
-        step = 0.34
+      motor?.set(g)
+      // In a race you also hear whoever is closest.
+      if (rival && rival.body !== g.rival?.body) (rival.motor.stop()), (rival = null)
+      if (g.rival && !rival) rival = { body: g.rival.body, motor: engine(ctx, g.rival.body) }
+      rival?.motor.set({ ...g.rival, vol: 0.7 * g.rival.near ** 2 })
+      air.set({ wind: g.wind, slip: g.slip, soft, wet: g.wet, rain: g.rain, boost: g.boost, sea: g.sea, roll: motor ? Math.min(1, g.speed / 160) : 0 })
+      if (!motor && (walked += (g.speed / 3.6) * dt) > 0.78) {
+        walked = 0
+        step(ctx, soft)
       }
-      frame = requestAnimationFrame(loop)
+      for (const s of g.sounds.splice(0)) {
+        if (s.kind === "horn") horn(ctx, 0.4)
+        else if (s.kind === "crash") crash(ctx, s.force)
+        else if (s.kind === "land") thud(ctx, s.force)
+        else if (s.kind === "knock") knock(ctx, s.what)
+        else if (s.kind === "beep") signal(ctx, s.hz)
+        else if (s.kind === "gate") chime(ctx)
+        else splash(ctx)
+      }
     }
-    frame = requestAnimationFrame(loop)
     return () => {
-      cancelAnimationFrame(frame)
+      hear.current = null
       motor?.stop()
+      rival?.motor.stop()
+      air.stop()
     }
-  }, [live, parked])
+  }, [live, voice])
+  const finishRef = useRef()
+  finishRef.current = finish
+  const frame = useCallback((g) => {
+    paint.current?.(g)
+    if (g.result) {
+      finishRef.current(g.result)
+      g.result = null
+    }
+    if (hear.current) hear.current(g)
+    else g.sounds.length = 0
+  }, [])
+  // Once the city stands, the text version is fetched too, so that its button opens it at once.
+  useEffect(() => {
+    if (!ready) return
+    const id = setTimeout(() => {
+      import("../TextPortfolio")
+      new Image().src = `/city/bridge${window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "-tall" : window.innerWidth >= 2000 ? "-2560" : ""}.webp`
+    }, 1500)
+    return () => clearTimeout(id)
+  }, [ready])
+  const progress = useCallback((share, what) => {
+    setReady(share >= 1)
+    const el = loader.current
+    if (!el) return
+    el.firstChild.textContent = what || "Opening the city"
+    el.lastChild.style.setProperty("--share", share)
+    el.setAttribute("aria-valuenow", Math.round(share * 100))
+  }, [])
+
+  /** Lines you up on the grid with three rivals. */
+  function enter(id) {
+    keys.current.clear()
+    setVessel(null)
+    setParked(null)
+    setNear(null)
+    car.current = { ...slot(COURSES[id], 3), speed: 0 }
+    setRace({ id, rivals: rivals(id, driver), start: performance.now() })
+    setPanel("")
+  }
+  function leave() {
+    setRace(null)
+    setGarage(false)
+    setPlaying(false)
+    setPanel("")
+  }
+  function close() {
+    if (panel === "Race result") setRace(null)
+    setPanel("")
+  }
   function board(kind) {
     if (!["boat", "jet ski"].includes(kind)) return
     keys.current.clear()
     landCar.current = { ...(parked || car.current), speed: 0 }
     setVessel(kind)
     setParked(null)
-    car.current = { x: harbor.x, z: 174, angle: Math.PI, speed: 0 }
+    car.current = { x: BERTH[kind].x, z: BERTH[kind].z, angle: Math.PI, speed: 0 }
     setNear(null)
     setPanel("")
   }
   function travel(stop) {
+    setRace(null)
     setVessel(null)
     car.current = arrival(stop)
     setParked(null)
     setNear(stop)
+    setGoal((g) => (g === stop ? null : g))
+    setPanel("")
+  }
+  function guideTo(stop) {
+    setGoal(stop)
     setPanel("")
   }
   const changeMode = useCallback(() => {
     const c = car.current
     if (vessel) {
       keys.current.clear()
-      const parkedCar = landCar.current || { ...arrival(harbor), x: harbor.x + 4 }
-      car.current = arrival(harbor)
-      if (Math.hypot(car.current.x - parkedCar.x, car.current.z - parkedCar.z) < 3)
-        car.current.x += parkedCar.x >= car.current.x ? -3 : 3
-      setParked(parkedCar)
+      car.current = ashore()
+      setParked(landCar.current || arrival(harbor))
       setVessel(null)
       setNear(harbor)
-      return
-    }
-    if (parked) {
+    } else if (parked) {
       car.current = { ...parked }
       setParked(null)
     } else {
       setParked({ ...c, speed: 0 })
-      const [x, z] = [
-        [1.55, 0],
-        [-1.55, 0],
-        [0, 1.8],
-        [0, -1.8],
-      ]
-        .map(([dx, dz]) => [c.x + dx, c.z + dz])
-        .find(([x, z]) => canMove(x, z)) || [c.x, c.z]
-      car.current = { ...c, x, z, speed: 0 }
+      car.current = beside(c)
     }
   }, [parked, vessel])
   function open(stop) {
@@ -397,15 +528,28 @@ export default function Island({ visit, saveVisit }) {
     beep(523)
     setPanel(stop.name)
   }
-  useEffect(
-    () => () => {
-      audio.current?.close()
-    },
-    [],
-  )
   useEffect(() => {
+    // Nobody wants an engine humming from a tab they left.
+    const hush = () => (document.hidden ? audio.current?.suspend() : audio.current?.resume())?.catch(() => {})
+    document.addEventListener("visibilitychange", hush)
+    return () => {
+      document.removeEventListener("visibilitychange", hush)
+      audio.current?.close()
+    }
+  }, [])
+  useEffect(() => {
+    if (panel) keys.current.clear()
+    if (panel === "Playlist") {
+      const player = document.getElementById("drive-playlist")
+      const resume = () => setPanel("")
+      player.addEventListener("close", resume)
+      player.showModal()
+      return () => {
+        player.removeEventListener("close", resume)
+        player.close()
+      }
+    }
     if (panel) {
-      keys.current.clear()
       if (!dialog.current.open) dialog.current.showModal()
     } else dialog.current.close()
   }, [panel])
@@ -418,99 +562,132 @@ export default function Island({ visit, saveVisit }) {
         held.delete(k)
         return
       }
-      if (panel || garage || e.repeat) return
-      if (["a", "w", "s", "d"].includes(k)) {
+      if (panel === "City map" && k === "m") setPanel("")
+      if (panel || garage) return
+      // Someone moving through the buttons with Tab still presses them with Space.
+      if (k === "space" && e.target.closest?.("button, a")) return
+      if (HELD.includes(k)) {
         e.preventDefault()
         held.add(k)
       }
+      if (e.repeat) return
       if (k === "e" && near) setPanel(near.name)
-      if (k === "f") changeMode()
+      if (k === "f" && !race) changeMode()
+      if (k === "g" && !race) setPanel("Races")
       if (k === "h") playRef.current(horn)
-      if (k === "m") setPanel("City map")
+      if (k === "m" && !race) setPanel("City map")
+      if (k === "c") game.current?.chase.next()
+      if (k === "r") game.current?.rescue()
       if (k === "escape") {
         e.preventDefault()
         setPanel("Paused")
       }
     }
     const clear = () => held.clear()
+    // A mouse click leaves its button focused, and Space would press it again instead of pulling the handbrake.
+    const drop = (e) => { if (playing && !garage && e.detail) e.target.closest?.("button")?.blur() }
+    window.addEventListener("click", drop, true)
     window.addEventListener("keydown", key)
     window.addEventListener("keyup", key)
     window.addEventListener("blur", clear)
     return () => {
+      window.removeEventListener("click", drop, true)
       window.removeEventListener("keydown", key)
       window.removeEventListener("keyup", key)
       window.removeEventListener("blur", clear)
     }
-  }, [playing, panel, near, garage, changeMode])
+  }, [playing, panel, near, garage, race, changeMode])
+
+  // The keys are shown for a while whenever they change, then get out of the way.
+  const [guide, setGuide] = useState(true)
+  const way = race ? "Race" : vessel ? "Steer" : parked ? "Walk" : "Drive"
+  useEffect(() => {
+    if (!playing || garage || !ready) return
+    setGuide(true)
+    const id = setTimeout(() => setGuide(false), 14000)
+    return () => clearTimeout(id)
+  }, [playing, garage, ready, way])
+
+  const tune = (next) => {
+    setFeel(next)
+    saveFeel(next)
+  }
   const toggle = (
     <button onClick={() => setSound(!sound)} aria-pressed={sound}>
-      {sound ? <Volume2 size={19} /> : <VolumeX size={19} />}Sound {sound ? "on" : "off"}
+      {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}Sound {sound ? "on" : "off"}
     </button>
   )
+  const hold = (key) => ({
+    onPointerDown: (e) => {
+      e.currentTarget.setPointerCapture(e.pointerId)
+      keys.current.add(key)
+    },
+    onLostPointerCapture: () => keys.current.delete(key),
+    onContextMenu: (e) => e.preventDefault(),
+  })
+  const ride = RIDES[driver.ride]
   return (
-    <main className={"island " + (garage ? "garage" : playing ? "driving" : "")}>
-      <div className="sky" aria-hidden="true">
-        {Array.from({ length: 54 }, (_, i) => (
-          <span
-            key={i}
-            style={{
-              left: ((i * 73) % 101) + "%",
-              top: ((i * i * 13) % 103) + "%",
-              fontSize: 8 + (i % 5) * 4,
-            }}
-          >
-            {i % 4 ? "·" : "✦"}
-          </span>
-        ))}
-      </div>
-      <ErrorBoundary fallback={<div className="no-game">3D is unavailable. {textLink}</div>}>
+    <main className={"island " + (garage ? "garage" : playing ? "driving" : "title") + (ready ? " ready" : "")}>
+      <ErrorBoundary key={level} fallback={<NoGame leave={leave} />}>
         <div
           className="world"
-          onPointerDown={garage ? (event) => event.currentTarget.setPointerCapture(event.pointerId) : undefined}
-          onPointerMove={garage ? (event) => {
-            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-              turntable.current += event.movementX * 0.012
-            }
-          } : undefined}
+          onPointerDown={garage || playing ? (e) => e.currentTarget.setPointerCapture(e.pointerId) : undefined}
+          onPointerMove={(e) => {
+            if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) return
+            if (garage) turntable.current += e.movementX * 0.012
+            else game.current?.chase.glance(e.movementX * 0.006 * feel.look, e.movementY * 0.004 * feel.look)
+          }}
         >
-          <Canvas
-            camera={{ fov: 55, near: 0.12, far: 540 }}
-            shadows
-            flat
-            dpr={[1, 1.5]}
-            gl={{ antialias: true }}
-            fallback={textLink}
-          >
-            <DriveWorld
-              {...{ playing, garage, vessel, parked, car, keys, found, open, near, setNear, pointer, turntable, board }}
-              shoreCar={vessel ? landCar.current : null}
-              driver={you}
-              paused={!!panel}
-              collect={award}
-            />
-          </Canvas>
+          <DriveWorld
+            {...{ playing, garage, vessel, parked, car, keys, found, done, open, near, setNear, turntable, level, feel, goal, game, board, race }}
+            shoreCar={vessel ? landCar.current : null}
+            driver={you}
+            paused={!!panel}
+            collect={award}
+            arrive={() => setGoal(null)}
+            onLoad={progress}
+            onFrame={frame}
+          />
         </div>
       </ErrorBoundary>
-      {garage ? (
-        <section className="splash selection">
-          <div className="eyebrow">✦ Choose your driver ✦</div>
-          <h1 style={{ color: driver.color }}>{you.name}</h1>
+      {!ready && (
+        <div className="loader" role="progressbar" aria-label="Loading the city" aria-valuemin={0} aria-valuemax={100} ref={loader}>
+          <span>Opening the city</span>
+          <i />
+        </div>
+      )}
+      {garage && (
+        <div className="spec">
           <h2>{driver.ride}</h2>
-          <p>
-            {driver.outfit} · Driver {drivers.indexOf(driver) + 1} of {drivers.length}
-          </p>
+          <p>{CLASSES[ride.body]} · {driver.outfit}</p>
+          <dl>
+            {STATS.map(([name, of, words]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd style={{ "--share": rank(of, ride) }}>{words ? words(ride) : ["Fair", "Good", "Great", "Best"][Math.min(3, Math.floor((rank(of, ride) - 0.34) / 0.2))]}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      {garage ? (
+        <section className="selection">
+          <h1>Choose driver</h1>
           <div className="roster">
             {drivers.map((d) => (
               <button
                 key={d.name}
                 aria-pressed={driver === d}
-                style={{ background: d.color }}
                 onClick={() => {
                   turntable.current = 0
                   setDriver(d)
                 }}
               >
-                {d.name}
+                <i style={{ background: d.color }} />
+                <span>
+                  {d.name}
+                  <small>{d.ride}</small>
+                </span>
               </button>
             ))}
           </div>
@@ -531,42 +708,31 @@ export default function Island({ visit, saveVisit }) {
               </button>
             ))}
           </div>
-          <div className="turn-controls">
-            <button aria-label="Rotate driver left" onClick={() => { turntable.current -= Math.PI / 4 }}>
-              <ArrowLeft size={17} />
+          <div className="actions">
+            <button
+              className="go"
+              onClick={() => {
+                beep(392)
+                setGarage(false)
+                if (playing) return // only the driver changed: keep your place
+                setRace(null)
+                setVessel(null)
+                setPlaying(true)
+                setParked(null)
+                car.current = start()
+                setNear(null)
+              }}
+            >
+              Enter world →
             </button>
-            Drag to rotate
-            <button aria-label="Rotate driver right" onClick={() => { turntable.current += Math.PI / 4 }}>
-              <ArrowRight size={17} />
+            <button className="back" onClick={() => setGarage(false)}>
+              Back
             </button>
+            {textLink}
           </div>
-          <button
-            className="go"
-            onClick={() => {
-              beep(392)
-              setGarage(false)
-              if (playing) return // only the driver changed: keep your place
-              setVessel(null)
-              setPlaying(true)
-              setParked(null)
-              car.current = start()
-              setNear(null)
-            }}
-          >
-            Enter world →
-          </button>
-          <button className="back" onClick={() => setGarage(false)}>
-            Back
-          </button>
-          {textLink}
         </section>
       ) : !playing ? (
-        <section className="splash">
-          <h1>
-            Aayush <span>Kumar</span>
-          </h1>
-          <h2>Backend & AI Engineer</h2>
-          <p>Drive from the city to the shore. Discover my work, stories and skills at {placesWithContent} locations.</p>
+        <Title>
           <button
             className="go"
             onClick={() => {
@@ -575,137 +741,91 @@ export default function Island({ visit, saveVisit }) {
               setGarage(true)
             }}
           >
-            <Play size={24} fill="currentColor" />
+            <Play size={20} fill="currentColor" />
             Choose driver
           </button>
-          <div className="options">
-            {toggle}
-            {textLink}
-          </div>
-        </section>
+          {textLink}
+          {toggle}
+        </Title>
       ) : (
         <>
-          <div className="hud">
+          <div className="hud" data-racing={race ? true : undefined}>
             <strong aria-live="polite">
-              <Star size={18} fill="#ffbb20" />
-              <span className="hud-name">{you.name} ·</span> {starCount}/{stars.length} · {xp} XP
+              <Star size={16} fill="currentColor" />
+              {starCount}/{stars.length} <span>{xp} XP</span>
             </strong>
             {textLink}
-            <button onClick={changeMode}>{vessel ? "Dock & walk" : parked ? "Car" : "Walk"}</button>
+            <button className="hud-free" onClick={changeMode}>{vessel ? "Dock & walk" : parked ? "Car" : "Walk"}</button>
+            <button className="hud-free" aria-label="Races" onClick={() => setPanel("Races")}>
+              <Flag size={18} />
+            </button>
             <button aria-label="Horn" onClick={() => play(horn)} disabled={!sound || !!parked}>
-              <Megaphone size={19} />
+              <Megaphone size={18} />
             </button>
             <button aria-label="City map" onClick={() => setPanel("City map")}>
-              <Map size={19} aria-label="Map" />
+              <Map size={18} />
             </button>
-            <button className="hud-extra" aria-label="Achievements" onClick={() => setPanel("Achievements")}>🏆</button>
+            <button className="hud-extra" aria-label="Achievements" onClick={() => setPanel("Achievements")}>
+              <Trophy size={18} />
+            </button>
             <button className="hud-extra" onClick={() => setPanel("Leaderboard")}>Top XP</button>
+            <button className="hud-music" aria-label="Drive music" title="Playlist" aria-haspopup="dialog" onClick={() => setPanel("Playlist")}>
+              <Music2 size={18} />
+            </button>
             <button aria-label="Pause" onClick={() => setPanel("Paused")}>
-              <Menu />
+              <Menu size={18} />
             </button>
           </div>
-          <button className="radar" aria-label="Open street map" onClick={() => setPanel("City map")}>
-            <svg viewBox="-140 -140 280 456" aria-hidden="true">
-              <rect x="-140" y="-140" width="280" height="456" fill="#35576c" />
-              <rect x="-139" y="-139" width="278" height="269" fill="#343248" />
-              <rect x="-140" y="130" width="280" height="17" fill="#ffcf85" />
-              {lots.map((l) => (
-                <rect
-                  key={l.i}
-                  x={l.x - 13}
-                  y={l.z - 13}
-                  width="26"
-                  height="26"
-                  rx="3"
-                  fill={l.kind === "Pond" ? "#41bfd0" : "#778677"}
-                />
-              ))}
-              {[...destinations, ...services].map((s) => (
-                <circle
-                  key={s.name}
-                  cx={s.x}
-                  cy={s.z + 4}
-                  r={s.question ? 5 : 2.5}
-                  stroke="#fff"
-                  strokeWidth="2"
-                  fill={found.includes(s.name) ? "#5ef6ac" : s.color}
-                />
-              ))}
-              {stars.map(
-                ([x, z], i) => !found.includes(i) && <circle key={i} cx={x} cy={z} r={3.5} fill="#ffe147" />,
-              )}
-              {pointsOfInterest.map((point) => (
-                <g key={point.name}>
-                  <circle cx={point.x} cy={point.z} r="4" fill={point.color} stroke="white" strokeWidth="1.5" />
-                  <text x={point.x} y={point.z - 5} textAnchor="middle" fill="white" fontSize="5">{point.name}</text>
-                </g>
-              ))}
-              <path ref={pointer} d="M0 -11 L8 8 L0 5 L-8 8Z" stroke="#24162f" strokeWidth={2} fill="white" />
-            </svg>
-          </button>
+          <WorldHud paint={paint} done={done} race={race} onMap={() => setPanel("City map")} onDrift={slide} />
           {near === harbor && parked ? (
             <div className="visit dock-walking">
               <span role="status">On foot · WASD to walk · F to return to car</span>
               <button onClick={() => setPanel(harbor.name)}>Open marina</button>
             </div>
           ) : near === harbor && !vessel ? (
-            <div className="visit marina-boarding" role="group" aria-label="Marina boarding">
+            <div className="visit" role="group" aria-label="Marina boarding">
               {["boat", "jet ski"].map((kind) => <button key={kind} onClick={() => board(kind)}>Board {kind}</button>)}
             </div>
           ) : near && (
-            <button className="visit" onClick={() => open(near)}>
-              Visit {near.name} <kbd>E</kbd>
-            </button>
+            <div className="visit">
+              <button onClick={() => open(near)}>
+                Visit {near.name} <kbd>E</kbd>
+              </button>
+            </div>
           )}
           <div className="pad">
-            {[ArrowLeft, ArrowRight, ArrowDown, ArrowUp].map((Icon, i) => {
-              const key = "adsw"[i]
-              return (
-                <button
-                  key={key}
-                  aria-label={["Turn left", "Turn right", "Reverse", "Accelerate"][i]}
-                  onPointerDown={(e) => {
-                    e.currentTarget.setPointerCapture(e.pointerId)
-                    keys.current.add(key)
-                  }}
-                  onLostPointerCapture={() => keys.current.delete(key)}
-                >
-                  <Icon size={27} />
-                </button>
-              )
-            })}
+            {[[ArrowLeft, "a", "Turn left"], [ArrowRight, "d", "Turn right"]].map(([Icon, key, name]) => (
+              <button key={key} aria-label={name} {...hold(key)}><Icon size={26} /></button>
+            ))}
+            {!parked && !vessel && <button className="extra drift-key" {...hold("space")}>Drift</button>}
+            {!parked && <button className="extra" aria-label="Nitro" {...hold("shift")}><Zap size={22} fill="currentColor" /></button>}
+            {[[ArrowDown, "s", "Reverse"], [ArrowUp, "w", "Accelerate"]].map(([Icon, key, name]) => (
+              <button key={key} aria-label={name} {...hold(key)}><Icon size={26} /></button>
+            ))}
           </div>
         </>
       )}
-      <div className="guide" hidden={garage || !playing}>
-        <span>
-          <kbd>W</kbd>
-          <kbd>A</kbd>
-          <kbd>S</kbd>
-          <kbd>D</kbd> {vessel || (parked ? "Walk" : "Drive")}
-        </span>
-        <span>
-          <kbd>F</kbd> {vessel ? "Dock" : parked ? "Return" : "Walk"}
-        </span>
-        <span>
-          <kbd>E</kbd> Interact
-        </span>
-        <span>
-          <kbd>M</kbd> Map
-        </span>
-        <span>
-          <kbd>H</kbd> Horn
-        </span>
-        <span>
-          <kbd>Esc</kbd> Menu
-        </span>
+      {news && <p className="news" role="status" key={news}>{news}</p>}
+      <div className="guide" hidden={garage || !playing || !guide || !ready}>
+        {[
+          ["W A S D", race ? "Drive" : way],
+          ...(parked ? [["Shift", "Run"]] : [...(vessel ? [] : [["Space", "Drift"]]), ["Shift", vessel ? "Full throttle" : "Nitro"]]),
+          ...(race ? [["R", "Last checkpoint"]] : [["F", vessel ? "Dock" : parked ? "Return" : "Walk"], ["G", "Races"]]),
+          ["C", "Camera"],
+          ...(race ? [] : [["M", "Map"], ["H", "Horn"]]),
+          ["Esc", "Menu"],
+        ].map(([keys_, does]) => (
+          <span key={does}>
+            {keys_.split(" ").map((k) => <kbd key={k}>{k}</kbd>)} {does}
+          </span>
+        ))}
       </div>
-      <dialog data-stop={panel} ref={dialog} aria-label={panel} onCancel={() => setPanel("")}>
-        <button className="dismiss" aria-label="Close" onClick={() => setPanel("")}>
-          <X />
+      <dialog data-stop={panel} ref={dialog} aria-label={panel} onCancel={close}>
+        <button className="dismiss" aria-label="Close" onClick={close}>
+          <X size={20} />
         </button>
         <h2>{panel}</h2>
-        <WorldSocial active={playing && !garage} panel={panel} name={you.name} xp={xp} found={found} />
+        <WorldSocial active={playing && !garage} panel={panel} name={you.name} xp={xp} found={found} records={records} />
         {["Coffee shop", "Achievements", "Leaderboard"].includes(panel) ? (
           null
         ) : panel === "Marina" ? (
@@ -713,75 +833,99 @@ export default function Island({ visit, saveVisit }) {
             <p>Free rentals. Steer with WASD or the arrow controls. Use Dock & walk (F) to step ashore. Your car stays where you parked it.</p>
             {["boat", "jet ski"].map((kind) => <button key={kind} onClick={() => board(kind)}>Board {kind} →</button>)}
           </>
+        ) : panel === "Races" ? (
+          <Races records={records.races} onStart={enter} />
+        ) : panel === "Race result" && outcome ? (
+          <RaceResult outcome={outcome} onAgain={() => enter(outcome.id)} onOther={() => { setRace(null); setPanel("Races") }} onLeave={close} />
         ) : panel === "Paused" ? (
           <>
-            <button onClick={() => setPanel("")}>Resume</button>
-            <button onClick={() => setPanel("Achievements")}>Achievements</button>
-            <button onClick={() => setPanel("Leaderboard")}>Top XP</button>
-            {toggle}
-            <button
-              onClick={() => {
-                setPanel("")
-                turntable.current = 0
-                setGarage(true)
-              }}
-            >
-              Change driver
-            </button>
-            <button
-              onClick={() => {
-                setParked(null)
-                setVessel(null)
-                car.current = start()
-                setPanel("")
-              }}
-            >
-              Reset car
-            </button>
-            <button
-              onClick={() => {
-                setPlaying(false)
-                setPanel("")
-              }}
-            >
-              Title screen
-            </button>
+            <button className="go" onClick={() => setPanel("")}>Resume</button>
+            {race && (
+              <div className="menu">
+                <button onClick={() => enter(race.id)}>Restart race</button>
+                <button onClick={() => { setRace(null); setPanel("") }}>Leave race</button>
+              </div>
+            )}
+            <h3 id="sensitivity"><SlidersHorizontal size={16} /> Sensitivity</h3>
+            <div className="sliders" role="group" aria-labelledby="sensitivity">
+              {[["steer", "Steering"], ["look", "Camera"]].map(([key, label]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    type="range"
+                    min={RANGE[0] * 100}
+                    max={RANGE[1] * 100}
+                    step={10}
+                    value={Math.round(feel[key] * 100)}
+                    aria-valuetext={`${Math.round(feel[key] * 100)}%`}
+                    onChange={(e) => tune({ ...feel, [key]: e.target.value / 100 })}
+                  />
+                  <output>{Math.round(feel[key] * 100)}%</output>
+                </label>
+              ))}
+              {(feel.steer !== 1 || feel.look !== 1) && <button onClick={() => tune(FEEL)}>Back to normal</button>}
+            </div>
+            <h3 id="time-of-day"><Sun size={16} /> Time of day</h3>
+            <div className="switch" role="group" aria-labelledby="time-of-day">
+              {Object.entries(HOURS).map(([name, hour]) => <button key={name} onClick={() => { game.current?.setHour(hour); setPanel("") }}>{name}</button>)}
+            </div>
+            <h3 id="weather"><CloudRain size={16} /> Weather</h3>
+            <div className="switch" role="group" aria-labelledby="weather">
+              {[["Clear", false], ["Rain", true]].map(([name, on]) => <button key={name} onClick={() => { game.current?.setRain(on); setPanel("") }}>{name}</button>)}
+            </div>
+            <h3 id="graphics"><Camera size={16} /> Graphics</h3>
+            <div className="switch" role="group" aria-labelledby="graphics">
+              {["auto", ...LEVELS].map((l) => (
+                <button key={l} aria-pressed={level === l} onClick={() => { saveLevel(l === "auto" ? null : l); setLevel(l); setPanel("") }}>
+                  {l[0].toUpperCase() + l.slice(1)}
+                </button>
+              ))}
+            </div>
+            <div className="menu">
+              <button onClick={() => setPanel("Races")}>Races</button>
+              <PlaylistButton />
+              <button onClick={() => setPanel("Achievements")}>Achievements</button>
+              <button onClick={() => setPanel("Leaderboard")}>Top XP</button>
+              {toggle}
+              <button
+                onClick={() => {
+                  setPanel("")
+                  setRace(null)
+                  turntable.current = 0
+                  setGarage(true)
+                }}
+              >
+                Change driver
+              </button>
+              <button
+                onClick={() => {
+                  setRace(null)
+                  setParked(null)
+                  setVessel(null)
+                  car.current = start()
+                  setPanel("")
+                }}
+              >
+                Reset car
+              </button>
+              <button onClick={() => { game.current?.rescue(); setPanel("") }}>{race ? "Last checkpoint" : "Back on the road"}</button>
+              <button onClick={() => { game.current?.chase.next(); setPanel("") }}>Change camera</button>
+              <button onClick={leave}>Title screen</button>
+            </div>
+            <p className="keys">
+              <kbd>R</kbd> puts the car back on the road, <kbd>C</kbd> changes the camera, and dragging looks around. A gamepad works too.
+            </p>
             {textLink}
           </>
         ) : panel === "City map" ? (
           <>
             <p>
-              {completed}/{stops.length} challenges · {xp}/{maxXP} XP
-            </p>
-            <p>
+              {completed}/{stops.length} challenges · {xp}/{maxXP} XP.{" "}
               {xp === maxXP
-                ? "City complete! You found every star and finished every challenge."
-                : "Choose a destination. Each challenge earns 50 XP. Stars and location stamps earn 10 XP each."}
+                ? "City complete. You found every star and finished every challenge."
+                : "Each challenge earns 50 XP. Stars and location stamps earn 10 XP each."}
             </p>
-            <div className="stops">
-              {services.map((s) => <button key={s.name} onClick={() => travel(s)}>{s.place}</button>)}
-              {stops.map((s) => (
-                <button key={s.name} style={{ borderTopColor: s.color }} onClick={() => travel(s)}>
-                  <span>
-                    {found.includes(s.name) ? "✓ " : ""}
-                    {s.name}
-                    <small>{s.place}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-            <details>
-              <summary>
-                Studios & reading spots · {extras.filter((s) => found.includes(s.name)).length}/
-                {extras.length} stamps
-              </summary>
-              {extras.map((s) => (
-                <button key={s.name} onClick={() => travel(s)}>
-                  {found.includes(s.name) ? "✓ " : ""}
-                  {s.project ? caseStudies[s.index]?.name : POSTS[s.index]?.title || s.name}
-                </button>
-              ))}
-            </details>
+            <WorldMap found={found} here={car.current} goal={goal} onTravel={travel} onGuide={guideTo} />
           </>
         ) : current && !current.question ? (
           <Discovery stop={current} found={found} award={award} />
