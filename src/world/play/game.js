@@ -587,7 +587,8 @@ export default class Game {
     const { slow, engine } = this
     if (raw > 0.25) return // the tab was hidden
     slow.time += raw
-    if (++slow.frames < 90) return
+    // Limit the wait to one second per sample, even when a busy street drops to 20 fps.
+    if (++slow.frames < 90 && slow.time < 1) return
     const ms = (slow.time / slow.frames) * 1000, crawl = ms > 27, least = crawl ? 0.42 : 0.6
     slow.time = slow.frames = 0
     if (slow.before && ms > slow.before * 0.97 && !crawl) {

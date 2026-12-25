@@ -204,10 +204,14 @@ it("goes back to the title, not to dead controls, when the city stops for good",
   broken = true
   rerender(<Island {...page.props} />)
   broken = false
-  expect(screen.getByText(/3D is unavailable/)).toBeTruthy()
+  expect(screen.getByRole("alert").textContent).toMatch(/couldn’t finish loading/)
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aayush Kumar")
   expect(screen.getByRole("link", { name: "Text version" })).toBeTruthy()
   expect(screen.queryByRole("button", { name: "Pause" })).toBeNull()
+  fireEvent.click(screen.getByRole("button", { name: "Retry on Low" }))
+  expect(screen.queryByRole("alert")).toBeNull()
+  expect(screen.getByRole("button", { name: "Choose driver" })).toBeTruthy()
+  expect(localStorage.getItem("aayush-island-graphics")).toBeNull()
   vi.restoreAllMocks()
 })
 

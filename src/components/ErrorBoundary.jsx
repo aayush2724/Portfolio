@@ -12,6 +12,7 @@ export default class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     console.error("Portfolio Error:", error, errorInfo);
+    this.props.onError?.(error);
   }
 
   render() {

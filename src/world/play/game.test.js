@@ -28,3 +28,9 @@ it("ignores the pause after a hidden tab", () => {
   let n = 0
   expect(settle(() => (n++ % 50 ? 16.7 : 4000), 200).scale).toBe(1)
 })
+
+it("responds within two seconds of sustained lag but ignores a single hitch", () => {
+  expect(settle(() => 50, 2.1).scale).toBeLessThan(1)
+  let frame = 0
+  expect(settle(() => (++frame === 35 ? 160 : 16.7), 4).scale).toBe(1)
+})

@@ -25,12 +25,12 @@ export function Name() {
 }
 
 /** The first thing on screen, while the city loads and after. Its buttons are the children. */
-export default function Title({ children }) {
+export default function Title({ children, problem }) {
   return (
     <section className="splash" style={{ "--ago": useAgo() }}>
       <Name />
       <h2>Backend & AI Engineer</h2>
-      <p>My portfolio is a city you can drive through. Prefer to read? The text version has all of it.</p>
+      {problem ? <p role="alert">{problem}</p> : <p>My portfolio is a city you can drive through. Prefer to read? The text version has all of it.</p>}
       <div className="actions">{children}</div>
     </section>
   )

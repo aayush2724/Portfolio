@@ -53,28 +53,37 @@ export default function DriveWorld(props) {
       el.style.transform = `translate(${left.toFixed(1)}px,${((0.5 - spot.y * 0.5) * high).toFixed(1)}px) translate(-50%,-100%)`
     }
 
-    const signs = (p, at) => {
-      const show = p.playing && !p.garage && !p.paused && !p.near && !p.race, wanted = new Map()
-      if (show)
+    let nextScan = 0
+    const signs = (p, at, now) => {
+      if (!p.playing || p.garage || p.paused || p.near || p.race) {
+        if (nextScan) for (const el of labels.current) el.hidden = true
+        nextScan = 0
+        return
+      }
+      // Refresh nearby stops ten times a second, but track the camera every frame.
+      if (now >= nextScan) {
+        nextScan = now + 100
+        const wanted = new Map()
         for (const s of PLACES) {
           const d = Math.hypot(s.x - at.x, s.z - at.z)
           if (d < (s.big ? 150 : 42)) wanted.set(s, d)
         }
-      const nearest = new Map([...wanted].sort((a, b) => a[1] - b[1]).slice(0, LABELS))
-      for (const el of labels.current) if (el.stop && !nearest.has(el.stop)) el.stop = null
-      for (const s of nearest.keys())
-        if (!labels.current.some((el) => el.stop === s)) {
-          const el = labels.current.find((l) => !l.stop)
-          el.stop = s
-          el.firstChild.textContent = s.question ? s.name : s.place
+        const nearest = new Map([...wanted].sort((a, b) => a[1] - b[1]).slice(0, LABELS))
+        for (const el of labels.current) if (el.stop && !nearest.has(el.stop)) el.stop = null
+        for (const s of nearest.keys())
+          if (!labels.current.some((el) => el.stop === s)) {
+            const el = labels.current.find((l) => !l.stop)
+            el.stop = s
+            el.firstChild.textContent = s.question ? s.name : s.place
+          }
+        for (const el of labels.current) {
+          if (el.hidden === Boolean(el.stop)) el.hidden = !el.stop
+          if (!el.stop) continue
+          const far = `${Math.round(nearest.get(el.stop))} m`
+          if (el.lastChild.textContent !== far) el.lastChild.textContent = far
         }
-      for (const el of labels.current) {
-        if (el.hidden === Boolean(el.stop)) el.hidden = !el.stop
-        if (!el.stop) continue
-        const far = `${Math.round(nearest.get(el.stop))} m`
-        if (el.lastChild.textContent !== far) el.lastChild.textContent = far
-        pin(el, el.stop.x, el.stop.big ? 4.4 : 3, el.stop.z)
       }
+      for (const el of labels.current) if (el.stop) pin(el, el.stop.x, el.stop.big ? 4.4 : 3, el.stop.z)
     }
 
     const frame = (now) => {
@@ -94,20 +103,26 @@ export default function DriveWorld(props) {
         const reach = p.vessel ? 5 : p.parked ? 1.6 : 3
         stars.forEach((s, i) => { if (!p.done.has(i) && Math.hypot(s.x - at.x, s.z - at.z) < reach && Math.abs(s.y - (at.y ?? 0)) < 5) p.collect(i) })
       }
-      signs(p, at)
+      signs(p, at, now)
       if (speech.current && p.near) pin(speech.current, p.near.door.x, 2.25, p.near.door.z)
-      p.onFrame?.(gauge)
+      if (!p.paused) p.onFrame?.(gauge)
     }
 
     try {
-      tier = losses.current.length > 1 ? "low" : level === "auto" ? pickLevel() : level
-      renderer = new WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" })
-      // Older iPhones only have the second one, and half floats are all the city draws into.
-      if (!renderer.capabilities.isWebGL2 || !["EXT_color_buffer_float", "EXT_color_buffer_half_float"].some((x) => renderer.extensions.has(x))) throw new Error("This browser cannot draw the city")
+      // Use the browser's default adapter if the high-performance one is blocked.
+      const options = { antialias: false, depth: false, stencil: false }
+      const context = canvas.getContext("webgl2", { ...options, powerPreference: "high-performance" }) || canvas.getContext("webgl2", options)
+      if (!context) throw new Error("webgl-disabled")
+      renderer = new WebGLRenderer({ canvas, context, ...options })
+      if (!["EXT_color_buffer_float", "EXT_color_buffer_half_float"].some((x) => renderer.extensions.has(x))) throw new Error("webgl-color")
+      // Benchmark on the city's own context. Some browsers allow very few at once.
+      tier = losses.current.length > 1 ? "low" : level === "auto" ? pickLevel(renderer) : level
       game = new Game(renderer, tier, { places: PLACES, stars })
       if (calm.current) game.engine.pipeline.options.blur = false
     } catch (reason) {
       fail(reason)
+      renderer?.dispose()
+      renderer?.forceContextLoss()
       canvas.remove()
       return
     }
@@ -120,7 +135,7 @@ export default function DriveWorld(props) {
       gone = true
       const now = performance.now()
       losses.current = [...losses.current.filter((t) => now - t < 180000), now]
-      if (losses.current.length > 2) return fail(new Error("The graphics chip keeps being reset"))
+      if (losses.current.length > 2) return fail(new Error("webgl-reset"))
       const again = () => {
         if (document.hidden) return
         document.removeEventListener("visibilitychange", again)

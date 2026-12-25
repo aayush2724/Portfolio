@@ -269,14 +269,10 @@ function loadProgress() {
   }
   return []
 }
-/** Takes the city's place where it cannot run. The controls would do nothing then, so the page goes back to its title. */
-function NoGame({ leave }) {
-  useEffect(leave, [leave])
-  return (
-    <div className="world">
-      <p className="no-game">3D is unavailable on this device. The text version has everything in it.</p>
-    </div>
-  )
+const graphicsHelp = {
+  "webgl-disabled": "This browser couldn’t start WebGL 2. Try opening the site in a full browser with graphics acceleration enabled.",
+  "webgl-color": "This browser lacks the HDR color buffers the city needs. Try an updated browser or graphics driver.",
+  "webgl-reset": "The browser reset the graphics several times. Close other graphics-heavy tabs and try again.",
 }
 /** Where a link like /#world/projects begins: in the car, at that section's place. */
 export function dropOff(section) {
@@ -294,6 +290,8 @@ export default function Island({ place, visit, saveVisit }) {
   const [sound, setSound] = useState(visit?.sound ?? true)
   const [playerName, setPlayerName] = useState(loadName)
   const [ready, setReady] = useState(false)
+  const [problem, setProblem] = useState("")
+  const [attempt, setAttempt] = useState(0)
   const [level, setLevel] = useState(() => savedLevel() || "auto")
   const [feel, setFeel] = useState(savedFeel)
   const [goal, setGoal] = useState(null)
@@ -628,7 +626,11 @@ export default function Island({ place, visit, saveVisit }) {
   const ride = RIDES[driver.ride]
   return (
     <main className={"island " + (garage ? "garage" : playing ? "driving" : "title") + (ready ? " ready" : "")}>
-      <ErrorBoundary key={level} fallback={<NoGame leave={leave} />}>
+      <ErrorBoundary key={level + attempt} fallback={<div className="world" />} onError={(error) => {
+        leave()
+        setReady(false)
+        setProblem(graphicsHelp[error.message] || "The city couldn’t finish loading. Try again with lower graphics settings.")
+      }}>
         <div
           className="world"
           onPointerDown={garage || playing ? (e) => e.currentTarget.setPointerCapture(e.pointerId) : undefined}
@@ -650,7 +652,7 @@ export default function Island({ place, visit, saveVisit }) {
           />
         </div>
       </ErrorBoundary>
-      {!ready && (
+      {!ready && !problem && (
         <div className="loader" role="progressbar" aria-label="Loading the city" aria-valuemin={0} aria-valuemax={100} ref={loader}>
           <span>Opening the city</span>
           <i />
@@ -731,6 +733,15 @@ export default function Island({ place, visit, saveVisit }) {
             {textLink}
           </div>
         </section>
+      ) : problem ? (
+        <Title problem={problem}>
+          <button className="go" onClick={() => {
+            setProblem("")
+            setLevel("low")
+            setAttempt((n) => n + 1)
+          }}>Retry on Low</button>
+          {textLink}
+        </Title>
       ) : !playing ? (
         <Title>
           <button

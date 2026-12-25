@@ -33,6 +33,7 @@ const lose = () => act(async () => void document.querySelector("canvas").dispatc
 const city = () => act(async () => void render(<ErrorBoundary fallback="No 3D"><DriveWorld level="high" driver={{}} game={{}} /></ErrorBoundary>))
 beforeEach(() => {
   built.length = 0
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({})
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} })
   vi.stubGlobal("requestAnimationFrame", () => 0)
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
@@ -63,4 +64,19 @@ it("waits until someone looks at the page before it builds the city again", asyn
   hidden.mockReturnValue(false)
   await act(async () => void document.dispatchEvent(new Event("visibilitychange")))
   expect(built).toHaveLength(2)
+})
+
+it("uses the default adapter if the high-performance context fails", async () => {
+  const context = HTMLCanvasElement.prototype.getContext.mockReturnValueOnce(null)
+  await city()
+  expect(context.mock.calls[0][1].powerPreference).toBe("high-performance")
+  expect(context.mock.calls[1][1].powerPreference).toBeUndefined()
+  expect(built).toEqual(["high"])
+})
+
+it("does not build a city when the browser blocks WebGL 2", async () => {
+  HTMLCanvasElement.prototype.getContext.mockReturnValue(null)
+  await city()
+  expect(screen.getByText("No 3D")).toBeTruthy()
+  expect(built).toEqual([])
 })
