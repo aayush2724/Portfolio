@@ -109,11 +109,7 @@ export default function DriveWorld(props) {
     }
 
     try {
-      // Use the browser's default adapter if the high-performance one is blocked.
-      const options = { antialias: false, depth: false, stencil: false }
-      const context = canvas.getContext("webgl2", { ...options, powerPreference: "high-performance" }) || canvas.getContext("webgl2", options)
-      if (!context) throw new Error("webgl-disabled")
-      renderer = new WebGLRenderer({ canvas, context, ...options })
+      renderer = new WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false })
       if (!["EXT_color_buffer_float", "EXT_color_buffer_half_float"].some((x) => renderer.extensions.has(x))) throw new Error("webgl-color")
       // Benchmark on the city's own context. Some browsers allow very few at once.
       tier = losses.current.length > 1 ? "low" : level === "auto" ? pickLevel(renderer) : level
