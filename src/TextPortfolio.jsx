@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from "react";
 import { MotionConfig } from "framer-motion";
 import AccentCursor from "./components/AccentCursor";
+import PageLoading from "./components/PageLoading";
 import Navbar from "./components/Navbar";
 import HeroBold from "./components/HeroBold";
 import CityMap from "./components/CityMap";
@@ -163,7 +164,7 @@ function Portfolio({ route }) {
       <>
         <SkipLink />
         <ScrollProgress />
-        <Suspense fallback={<div className="min-h-screen" />}>
+        <Suspense fallback={<PageLoading />}>
           <CaseStudyPage id={route.id} />
           <PortfolioBot />
         </Suspense>
@@ -178,7 +179,7 @@ function Portfolio({ route }) {
       <>
         <SkipLink />
         <ScrollProgress />
-        <Suspense fallback={<div className="min-h-screen" />}>
+        <Suspense fallback={<PageLoading />}>
           <BlogPage slug={route.id} />
           <PortfolioBot />
         </Suspense>

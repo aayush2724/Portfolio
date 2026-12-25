@@ -8,6 +8,7 @@ import { POSTS } from "./posts"
 const index = readFileSync("index.html", "utf8")
 
 it("home page words match index.html", () => {
+  expect(index).toMatch(/<div id="root">\s*<main[\s\S]*href="\/resume.pdf"/)
   expect(index).toContain(`<title>${HOME_META.title}</title>`)
   expect(index).toContain(`<meta name="description" content="${HOME_META.description}" />`)
   expect(index).toContain(`<link rel="canonical" href="${SITE_URL}${HOME_META.path}" />`)
@@ -24,7 +25,8 @@ it("builds one page for every case study and post, each describing itself", () =
     expect(html).toContain(`<meta property="og:url" content="${SITE_URL}${page.path}" />`)
     expect(html).not.toContain(HOME_META.description)
     // The app still has to start on it.
-    expect(html).toContain('<div id="root"></div>')
+    expect(html).toMatch(/<div id="root">\s*<main/)
+    expect(html).not.toContain("I build APIs and AI tools")
     expect(html).toContain('<script type="module" src="/src/main.jsx">')
     expect(html).toContain('<link rel="stylesheet"')
     if (page.image) expect(existsSync(`public${page.image}`), page.image).toBe(true)

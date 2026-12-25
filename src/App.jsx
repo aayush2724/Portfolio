@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { flushSync } from "react-dom";
 import { BookOpen, Play } from "lucide-react";
+import PageLoading from "./components/PageLoading";
 import Title from "./components/Title";
 import { reducedMotion } from "./context/motion";
 import { legacyPath, onLinkClick, parseRoute } from "./lib/route";
@@ -78,5 +79,5 @@ export default function App() {
   if (route.name === "island") {
     return <Suspense fallback={opening}><Island key={route.place} place={route.place} visit={visit} saveVisit={saveVisit} /></Suspense>;
   }
-  return <Suspense fallback={<div className="min-h-screen" />}><TextPortfolio route={route} /></Suspense>;
+  return <Suspense fallback={<PageLoading />}><TextPortfolio route={route} /></Suspense>;
 }

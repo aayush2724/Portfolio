@@ -2,7 +2,7 @@
  * Vite plugin: after the build, write one HTML file per case study and blog
  * post (dist/work/<id>.html, dist/blog/<slug>.html, dist/blog.html) and list
  * them in the sitemap. Each is index.html with that page's own title,
- * description, address, share image and no-script text; the same app starts
+ * description, address, share image and initial text; the same app starts
  * on it. Unknown addresses have no file, so the host still serves 404.html.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -83,8 +83,8 @@ export function pageHtml(template, page) {
   html = swap(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`)
   html = swap(
     html,
-    /<noscript>\s*<main[\s\S]*?<\/noscript>/, // a comment above also says <noscript>
-    `<noscript><main class="mx-auto max-w-2xl space-y-4 bg-bg px-6 py-16 font-body text-fg"><h1>${esc(page.heading)}</h1>\n<p>${description}</p>\n${page.body}\n<p><a href="/">Aayush Kumar’s portfolio</a></p></main></noscript>`,
+    /<main[\s\S]*?<\/main>/,
+    `<main class="mx-auto max-w-2xl space-y-4 bg-bg px-6 py-16 font-body text-fg"><h1>${esc(page.heading)}</h1>\n<p>${description}</p>\n${page.body}\n<p><a href="/">Aayush Kumar’s portfolio</a></p></main>`,
   )
   html = meta(html, "name", "description", description)
   html = meta(html, "property", "og:type", page.date ? "article" : "website")
