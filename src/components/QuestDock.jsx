@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import { CarFront, Check, MessageCircle, Star, Terminal, X } from "lucide-react"
 import Radar from "./Radar"
+import { useLowPower } from "../context/motion"
 import { useScene } from "../context/useScene"
 import { ASSISTANT_STATE_EVENT, closeAssistant, openAssistant } from "../lib/assistantEvents"
 import { getCaseStudyById } from "../data/caseStudies"
 import { getPost } from "../data/posts"
-import { PLACES, SECTIONS } from "../data/places"
 
 const quests = [
   ["hq", "Look at the city map", 50],
@@ -33,6 +33,7 @@ function load() {
 export default function QuestDock({ route }) {
   const home = route.name === "home"
   const scene = useScene(home)
+  const light = useLowPower()
   const [asking, setAsking] = useState(false)
   useEffect(() => {
     const on = (e) => setAsking(Boolean(e.detail?.open))
@@ -81,16 +82,8 @@ export default function QuestDock({ route }) {
   }, [])
 
   return (
-    <>
-    {/* Where you are, as the game says it when you drive into a new part of town. */}
-    {home && PLACES[scene] && (
-      <p key={scene} className="whereabouts" aria-hidden="true">
-        {PLACES[scene].place}
-        <small>{SECTIONS.find((s) => s.id === scene).label}</small>
-      </p>
-    )}
     <aside aria-label="Portfolio game" className="gamebar" data-home={home}>
-      {home && <Radar />}
+      {home && !light && <Radar />}
       <div className="gamebar-row">
         <button type="button" onClick={() => panel.current.showModal()}>
           <Star size={16} strokeWidth={1.75} fill="currentColor" />
@@ -139,6 +132,5 @@ export default function QuestDock({ route }) {
         </button>
       </dialog>
     </aside>
-    </>
   )
 }

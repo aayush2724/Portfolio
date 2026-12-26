@@ -8,19 +8,17 @@ milestone: AI Evaluation & Dashboard Engineering
 metric: 4,089 tests at the reported checkpoint
 ---
 
-I moved from architectural planning into implementation and measurable evaluation of the Conversation Intelligence system. I developed an offline evaluation framework that replays synthetic conversations through actual application components.
+I wanted to know whether the proposed conversation engine could leave an enquiry alone when it didn’t have enough evidence. A test made entirely of obvious quotation requests wouldn’t tell me that.
 
-## Evaluation infrastructure
+Consider a forwarded thread that contains an old price and a new question. A useful test needs to check what appears in the operator’s queue afterwards. Scoring the model’s answer in isolation would miss a bug in the routing that follows it.
 
-- Versioned datasets with checksum verification.
-- Frozen evaluation labels.
-- Deterministic conversation replay.
-- False-positive and false-negative reporting.
-- Statistical confidence bounds.
-- Network-isolated testing.
-- Permanent regression fixtures.
+## Making the inbox repeatable
 
-## Measured improvements
+I built an offline evaluation framework that replays synthetic conversations through real application components. I froze the expected labels, versioned the datasets and checked their checksums. That way I could change the implementation and know I was asking it the same questions.
+
+I kept the runs isolated from the network and tracked false positives, false negatives and statistical confidence bounds. A conversation that exposes a bug can stay in the suite as a permanent fixture.
+
+## What changed on the replay
 
 | Metric | Before | After |
 |---|---:|---:|
@@ -32,22 +30,16 @@ I moved from architectural planning into implementation and measurable evaluatio
 
 These figures describe a small synthetic dataset. Production accuracy has yet to be measured.
 
-## Dashboard improvements
+The row I’d read first is the last one. Four unsafe automatic decisions disappeared on this replay. The row I’d investigate next is employee quotation recognition. It moved from zero to 80%, so there were still examples of human work the system missed.
 
-- Consistent KPI and enquiry-list counting.
-- Duplicate-aware mailbox statistics.
-- Separate confirmation queue for uncertain correspondence.
-- Safe reopening of resolved enquiries.
-- Responsive employee and admin dashboard layouts.
+## Following a decision onto the dashboard
 
-## Repository and release engineering
+An operator who clicks a count of pending enquiries should be able to find those same enquiries in the list. I aligned the counting rules, accounted for duplicates in mailbox statistics and gave uncertain messages a separate confirmation queue. I also worked on reopening resolved enquiries and the layouts employees and administrators use on smaller screens.
 
-I prepared improvements to the development workflow through verified clean Git history, automated ancestry checks and pull-request-based CI validation.
+A separate queue makes abstention visible. If the system declines to decide and the message vanishes from the screen, the customer is still waiting.
 
-## Development milestone
+## The decision to keep it off
 
-The latest reported local checkpoint passed 4,089 tests. The new quotation intent engine is still disabled pending validation and activation.
+The local checkpoint passed **4,089 tests** across the application. That figure describes the broader test suite. The percentages above came from a much smaller synthetic evaluation.
 
-## Engineering takeaway
-
-An AI feature should be evaluated as part of the entire software system. Correctness depends on routing, persistence, state transitions, user interfaces and safe failure handling as well as the model's predictions.
+I also prepared clean-history checks and pull-request CI to control which revisions could move forward. The new intent engine remained disabled at this checkpoint. I still needed evidence from real conversations before letting it change a live queue.

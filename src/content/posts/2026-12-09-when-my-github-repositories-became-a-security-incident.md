@@ -6,9 +6,7 @@ tags: [Cybersecurity, DevSecOps, Git Internals, Engineering]
 series: Incident & recovery
 ---
 
-Sometimes, the most valuable engineering lessons come from problems you never planned to encounter.
-
-Over the past few weeks, I found myself investigating suspicious changes across multiple GitHub repositories. What initially looked like isolated malicious files turned into a much broader supply-chain security investigation.
+Two commits can have the same author and the same message, and ask your computer to do entirely different things. During this investigation I found changes that reused familiar-looking details. I had to stop reading the history like a diary and start comparing what each revision actually contained.
 
 ## How it started
 
@@ -36,6 +34,14 @@ The investigation identified malicious code paths that could execute through nor
 I suspended three high-risk Render backends, paused four affected Vercel projects, disconnected their Git deployment integrations, and disabled GitHub Actions in six repositories with unsafe workflows.
 
 Using read-only Git operations, I created forensic backups of 26 accessible repositories and recovered all 185 historical commits identified in the investigation, including commits no longer referenced by active branches. The final collection was packaged into a verified forensic archive.
+
+## Why I kept a copy of the bad history
+
+I had two jobs that seemed to pull in opposite directions. I wanted a small, reviewed copy of the code I could work on. I also wanted to be able to answer questions about revisions I would never willingly run.
+
+A branch shows you one route through the history. Once that route changes, an older commit can disappear from the normal view even though it matters to the investigation. If I’d kept only the recovered working tree, I’d have lost the comparisons that helped me decide what to trust in the first place.
+
+That’s why the archive and the copy I wanted on my laptop had different requirements. The archive had to preserve the evidence. The working copy had to have a boundary I could explain, file by file.
 
 ## Recovering an audited Argus snapshot
 

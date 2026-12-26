@@ -1,9 +1,10 @@
 import { expect, it } from "vitest"
+import { TIERS } from "../engine"
 import Game from "./game"
 
 /** Runs only the speed rule: `cost(scale)` is how many milliseconds a frame takes at that resolution. */
-const settle = (cost, seconds = 60) => {
-  const game = { scale: 1, slow: { time: 0, frames: 0, bad: 0, before: 0 }, engine: { pipeline: { options: { ao: true, rays: true } } }, sharpen(s) { this.scale = s } }
+const settle = (cost, seconds = 60, tier = TIERS.high) => {
+  const game = { scale: tier.scale, slow: { time: 0, frames: 0, bad: 0, before: 0 }, engine: { tier, pipeline: { options: { ao: true, rays: true } } }, sharpen(s) { this.scale = s } }
   for (let t = 0; t < seconds; ) { const dt = cost(game.scale, game) / 1000; Game.prototype.pace.call(game, dt); t += dt }
   return game
 }
@@ -33,4 +34,10 @@ it("responds within two seconds of sustained lag but ignores a single hitch", ()
   expect(settle(() => 50, 2.1).scale).toBeLessThan(1)
   let frame = 0
   expect(settle(() => (++frame === 35 ? 160 : 16.7), 4).scale).toBe(1)
+})
+
+it.each([TIERS.medium, TIERS.low])("increases detail only when frames stay smooth and rolls back an expensive step", (tier) => {
+  expect(settle(() => 16.7, 6, tier).scale).toBe(tier.scale)
+  expect(settle(() => 16.7, 70, tier).scale).toBe(tier.ceiling)
+  expect(settle((scale) => scale > tier.scale ? 24 : 16.7, 12, tier).scale).toBe(tier.scale)
 })

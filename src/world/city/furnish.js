@@ -89,6 +89,7 @@ export function lights(things, buildings) {
   const out = [], warm = [2.9, 1.7, 0.84], white = [2.1, 2, 1.75]
   for (const l of things.lamp) out.push({ x: l.x, z: l.z, dx: Math.sin(l.turn) * 2.3, dz: Math.cos(l.turn) * 2.3, r: 17, color: (Math.round(l.x / 120) + Math.round(l.z / 90)) % 3 ? warm : white })
   for (const l of things.lampTwin) for (const s of [1, -1]) out.push({ x: l.x, z: l.z, dx: s * 3, r: 20, color: warm })
+  for (const t of things.table) out.push({ x: t.x, z: t.z, r: 4.5, color: [1.15, 0.51, 0.18] })
   for (const l of things.globe) out.push({ x: l.x, z: l.z, r: 9, color: [1.5, 0.98, 0.52] })
   for (const b of buildings)
     for (const s of b.solids) {

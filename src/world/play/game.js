@@ -425,7 +425,7 @@ export default class Game {
     this.fade = damp(this.fade, 0, 5, dt)
     const fx = engine.pipeline.fx, boost = mode === "car" ? this.me.boost : 0
     fx.fade = clamp(Math.max(this.fade, dark), 0, 1)
-    fx.aberration = 0.0014 + boost * 0.01 + chase.shake * 0.02
+    fx.aberration = boost * 0.005 + chase.shake * 0.01
     this.level = you ? Math.max(0, you.y) : 0
     this.boxes.visible = mode === "garage"
     G.uStage.value.w = Math.hypot(eye.x - LOOKOUT.x, eye.z - LOOKOUT.z) < 300 ? 17 : 0
@@ -562,7 +562,7 @@ export default class Game {
     for (const p of this.people.list) {
       const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz)
       if (d > 140 || (d > 12 && dx * look[8] + dz * look[10] > -d * seen)) continue
-      p.crowd.put({ x: p.x, y: p.y, z: p.z, angle: p.angle, stride: p.stride, speed: p.speed, wear: p.wear, id: p.id, size: p.tall }, d)
+      p.crowd.put({ x: p.x, y: p.y, z: p.z, angle: p.angle, stride: p.stride, speed: p.speed, wear: p.wear, pose: p.wave > 0 ? 2 : 0, id: p.id, size: p.tall }, d)
     }
     if (mode === "walk") this.actor(s.driver).put({ ...this.walker, wear: this.dress(s.driver) })
     if (mode === "garage") {
@@ -596,7 +596,29 @@ export default class Game {
       slow.stuck = true
     }
     slow.before = 0
-    if (ms < 17.6 || (slow.stuck && !crawl)) { slow.bad = 0; return }
+    // Recover in small steps after sustained headroom. Back off if a step costs too much.
+    if (ms < 17.6) {
+      slow.bad = 0
+      slow.good = (slow.good || 0) + 1
+      if (slow.good >= (slow.backoff || 8) && this.scale < engine.tier.ceiling) {
+        slow.good = 0
+        slow.trial = this.scale
+        this.sharpen(Math.min(engine.tier.ceiling, this.scale + 0.04))
+      }
+      if (slow.good >= 2 && slow.trial) {
+        slow.trial = 0
+        slow.backoff = 8
+      }
+      return
+    }
+    slow.good = 0
+    if (slow.trial) {
+      this.sharpen(slow.trial)
+      slow.trial = 0
+      slow.backoff = 45
+      return
+    }
+    if (slow.stuck && !crawl) { slow.bad = 0; return }
     if (++slow.bad < 2) return
     slow.bad = 0
     if (this.scale > least + 0.02) {

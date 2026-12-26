@@ -62,12 +62,12 @@ vec3 old(vec2 q){ vec2 p=q*outRes,c=floor(p-.5)+.5,f=p-c; vec2 w0=f*(-.5+f*(1.-.
  vec4 s=vec4(textureLod(tOld,vec2(b.x,a.y),0.).rgb,1.)*w.x*w0.y+vec4(textureLod(tOld,vec2(a.x,b.y),0.).rgb,1.)*w0.x*w.y+vec4(textureLod(tOld,b,0.).rgb,1.)*w.x*w.y+vec4(textureLod(tOld,vec2(d.x,b.y),0.).rgb,1.)*w3.x*w.y+vec4(textureLod(tOld,vec2(b.x,d.y),0.).rgb,1.)*w.x*w3.y;
  return max(s.rgb/s.a,vec3(0.)); }
 void main(){ vec2 p=uv*inRes-jit,c=floor(p); vec3 s=vec3(0.),m1=vec3(0.),m2=vec3(0.); float w=0.,best=0.,near=1.; vec2 at=uv; ivec2 lim=ivec2(inRes)-1;
- for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ ivec2 q=clamp(ivec2(c)+ivec2(x,y),ivec2(0),lim); vec3 k=toY(texelFetch(tNow,q,0).rgb); vec2 d=vec2(q)+.5-p; float g=exp(-2.4*dot(d,d)); s+=k*g; w+=g; best=max(best,g); m1+=k; m2+=k*k;
+ for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ ivec2 q=clamp(ivec2(c)+ivec2(x,y),ivec2(0),lim); vec3 k=toY(texelFetch(tNow,q,0).rgb); vec2 d=vec2(q)+.5-p; float g=exp(-3.6*dot(d,d)); s+=k*g; w+=g; best=max(best,g); m1+=k; m2+=k*k;
   float z=texelFetch(tDepth,q,0).r; if(z<near){ near=z; at=(vec2(q)+.5)/inRes; } }
  vec3 now=s/w; m1/=9.; vec3 sd=sqrt(max(m2/9.-m1*m1,0.)); vec2 vel=motion(at,near); vec2 q=uv-vel;
  if(keep<.5||any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.)))){ gl_FragColor=vec4(fromY(now),1.); return; }
  vec3 h=toY(old(q)); float sp=length(vel*outRes); vec3 e=sd*mix(1.35,.9,clamp(sp*.05,0.,1.))+1e-4; vec3 off=h-m1; vec3 un=abs(off/e); float mx=max(un.x,max(un.y,un.z)); if(mx>1.) h=m1+off/mx;
- float a=mix(.055,.16,clamp(sp*.03,0.,1.))*mix(.35,1.,best); gl_FragColor=vec4(fromY(mix(h,now,a)),1.); }`,
+ float a=mix(.075,.24,clamp(sp*.04,0.,1.))*mix(.35,1.,best); gl_FragColor=vec4(fromY(mix(h,now,a)),1.); }`,
     { ...m, tNow: v(null), tOld: v(null), inRes: v(new Vector2()), outRes: v(new Vector2()), jit: v(new Vector2()), keep: v(0) })
 
     this.down = pass(`uniform sampler2D t; uniform vec2 px; uniform float first;
@@ -91,8 +91,8 @@ void main(){ vec2 d=(at.xy-uv)/20.*.9,q=uv+d*fract(52.9829189*fract(dot(gl_FragC
 ${MOVE}
 vec3 aces(vec3 c){ c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c; c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081); return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.); }
 void main(){ vec2 px=1./res; vec3 c=textureLod(t,uv,0.).rgb; vec2 q=uv-.5;
- float d=textureLod(tDepth,uv,0.).r; vec2 v=motion(uv,d)*blur; float n=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*mod(frame,64.),vec2(.06711056,.00583715))));
- float len=length(v*res); if(len>1.5){ v*=min(1.,34./len); vec3 s=c; float w=1.; for(int i=0;i<8;i++){ vec2 k=uv+v*((float(i)+n)/8.-.5); s+=textureLod(t,clamp(k,px,1.-px),0.).rgb; w+=1.; } c=s/w; }
+ vec2 v=vec2(0.); if(blur>0.) v=motion(uv,textureLod(tDepth,uv,0.).r)*blur; float n=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*mod(frame,64.),vec2(.06711056,.00583715))));
+ float len=length(v*res); if(len>1.5){ v*=min(1.,14./len); vec3 s=c; float w=1.; for(int i=0;i<8;i++){ vec2 k=uv+v*((float(i)+n)/8.-.5); s+=textureLod(t,clamp(k,px,1.-px),0.).rgb; w+=1.; } c=s/w; }
  else if(sharp>0.){ vec3 a=textureLod(t,uv+vec2(px.x,0.),0.).rgb,b=textureLod(t,uv-vec2(px.x,0.),0.).rgb,e=textureLod(t,uv+vec2(0.,px.y),0.).rgb,f=textureLod(t,uv-vec2(0.,px.y),0.).rgb; vec3 lo=min(c,min(min(a,b),min(e,f))),hi=max(c,max(max(a,b),max(e,f))); c=clamp(c+(c*4.-a-b-e-f)*sharp,lo,hi); }
  if(aberration>0.&&len<=1.5){ vec2 k=q*dot(q,q)*aberration; c.r=textureLod(t,uv+k,0.).r; c.b=textureLod(t,uv-k,0.).b; }
  c=mix(c,textureLod(tBloom,uv,0.).rgb,bloom);
@@ -100,8 +100,8 @@ void main(){ vec2 px=1./res; vec3 c=textureLod(t,uv,0.).rgb; vec2 q=uv-.5;
  c*=exposure*(1.-dot(q,q)*.62)*clamp(exp((log(.17)-textureLod(tEye,vec2(.5),0.).r)*.42),.72,1.75);
  c=max(c*gain+lift*.02,0.); float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,sat),0.);
  c=aces(c); c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));
- c+=(hash32(gl_FragCoord.xy+fract(frame*.137)*311.)-.5)*(.016*(1.-min(l,1.)*.4)+.004); gl_FragColor=vec4(c*(1.-fade),1.); }`,
-    { ...m, t: v(null), tBloom: v(null), tRays: v(black), tEye: v(null), res: v(new Vector2()), exposure: v(1), blur: v(0), frame: G.uFrame, bloom: v(0.07), sat: v(1.08), boost: v(0), aberration: v(0), fade: v(0), rays: v(0), sharp: v(0.16), lift: v(new Vector3(0, 0, 0)), gain: v(new Vector3(1, 1, 1)) })
+ c+=(hash32(gl_FragCoord.xy+fract(frame*.137)*311.)-.5)*(.008*(1.-min(l,1.)*.4)+.002); gl_FragColor=vec4(c*(1.-fade),1.); }`,
+    { ...m, t: v(null), tBloom: v(null), tRays: v(black), tEye: v(null), res: v(new Vector2()), exposure: v(1), blur: v(0), frame: G.uFrame, bloom: v(0.07), sat: v(1.08), boost: v(0), aberration: v(0), fade: v(0), rays: v(0), sharp: v(0.22), lift: v(new Vector3(0, 0, 0)), gain: v(new Vector3(1, 1, 1)) })
   }
 
   setSize(width, height, scale) {
@@ -119,14 +119,16 @@ void main(){ vec2 px=1./res; vec3 c=textureLod(t,uv,0.).rgb; vec2 q=uv-.5;
     this.lit.texture = this.scene.texture
     this.renderer.setRenderTarget(this.scene)
     this.renderer.setRenderTarget(this.lit)
-    this.half = buffer(iw >> 1, ih >> 1)
+    this.half = this.options.ao ? buffer(iw >> 1, ih >> 1) : null
     if (outputs) {
       this.history = [buffer(w, h), buffer(w, h)]
       this.mips = []
       for (let i = this.quick ? 2 : 1; i <= 6; i++) this.mips.push(buffer(Math.max(2, w >> i), Math.max(2, h >> i)))
       this.ups = this.mips.slice(0, -1).map((t) => buffer(t.width, t.height))
-      this.ray = buffer(Math.max(2, w >> 2), Math.max(2, h >> 2))
-      this.shafts = buffer(this.ray.width, this.ray.height)
+      if (this.options.rays) {
+        this.ray = buffer(Math.max(2, w >> 2), Math.max(2, h >> 2))
+        this.shafts = buffer(this.ray.width, this.ray.height)
+      }
       this.fresh = true
     }
     G.uRes.value.set(iw, ih)
@@ -239,7 +241,7 @@ void main(){ vec2 px=1./res; vec3 c=textureLod(t,uv,0.).rgb; vec2 q=uv-.5;
     f.tBloom.value = from.texture
     f.res.value.copy(this.size)
     f.exposure.value = this.exposure
-    f.blur.value = o.blur ? 0.32 : 0
+    f.blur.value = o.blur ? 0.16 : 0
     f.aberration.value = this.fx.aberration
     f.fade.value = this.fx.fade
     this.final.draw(renderer, null)

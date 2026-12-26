@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Palette, X } from "lucide-react"
 import Shot from "./Shot"
+import { PortfolioTools } from "./HeroBold"
 import SoundToggle from "./SoundToggle"
 import useFocusTrap from "../context/useFocusTrap"
 import { DUR, EASE } from "../context/ease"
@@ -98,6 +99,7 @@ export default function MenuOverlay({ open, onClose, active }) {
               <X size={20} strokeWidth={1.75} />
             </button>
           </div>
+          <PortfolioTools onClose={onClose} />
           <nav aria-label="Sections">
             <ol>
               {LINKS.map(({ id, label, place }) => (

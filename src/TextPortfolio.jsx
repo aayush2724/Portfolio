@@ -11,7 +11,7 @@ import QuestDock from "./components/QuestDock";
 import LookPanel from "./components/LookPanel";
 import ScrollProgress from "./components/ScrollProgress";
 import { useLenis } from "./context/useLenis";
-import { usePrefersReducedMotion } from "./context/motion";
+import { useLowPower, usePrefersReducedMotion } from "./context/motion";
 import { strip, wear } from "./lib/look";
 import "./components/text.css";
 
@@ -99,6 +99,12 @@ export function SectionAnchor({ id, moved }) {
 
 export default function TextPortfolio({ route }) {
   const still = usePrefersReducedMotion();
+  const light = useLowPower();
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute("data-light", light);
+    return () => root.removeAttribute("data-light");
+  }, [light]);
   // The visitor's look goes on before the first paint and comes off with the page.
   useLayoutEffect(() => {
     wear();
@@ -193,7 +199,7 @@ function Portfolio({ route }) {
     <>
       <SkipLink />
 
-      <ScrollProgress />
+      <ScrollProgress drive />
 
       {/* Custom accent cursor */}
       <AccentCursor />

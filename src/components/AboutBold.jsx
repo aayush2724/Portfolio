@@ -1,14 +1,11 @@
-import { LEETCODE_SOLVED } from "../data/stats"
 import Reveal from "./Reveal"
 import SectionHead from "./SectionHead"
 import ScrollRevealText from "./ScrollRevealText"
 
 const FACTS = [
   ["Studying", "3rd-year B.E. CSE (AI & ML), NIE Mysore, 9.3/10 CGPA"],
-  ["Based in", "India · IST"],
   ["Open to", "Remote internships, freelance work and collaborations"],
   ["Into", "Guitar, DSA, system design, open source"],
-  ["On repeat", "Stairway to Heaven, Led Zeppelin"],
 ]
 
 /** The facts, on the licence that goes with the number plate in the city. */
@@ -48,29 +45,20 @@ export default function AboutBold() {
           as="div"
           className="manifesto"
           segments={[
-            { text: "I ship software" },
-            { text: "end to end,", className: "text-accent" },
-            { text: "from the React screen you click to the Python service and the AI behind it." },
+            { text: "I study computer science and lead the OWASP chapter at" },
+            { text: "NIE Mysore.", className: "text-accent" },
           ]}
         />
         <div className="about">
           <Reveal className="prose">
             <p>
-              I’m Aayush, President of the OWASP NIE Student Chapter and a backend and AI builder. My experience includes two months of freelance
-              work with Outlier AI, testing model performance and evaluating response quality.
+              On <b>Translog</b>, one of the trickiest parts was telling a new request from a reply. A single email can look like either until you read the rest of the conversation.
             </p>
             <p>
-              I’m currently building <b>Beatzy</b>, a music analysis SaaS that identifies tracks and works out their tempo, key, chords and mood. I
-              recently shipped Auralis, an AI sales bot that reached the Innovac grand finale, and Kaki Harshita and I built LeadForge, a B2B lead
-              pipeline that placed third at NIT Trichy. I like exploring unfamiliar codebases, testing new ideas with AI-native tools, and shipping
-              quickly.
-            </p>
-            <p>
-              Beyond code, you’ll find me playing <b>Stairway to Heaven</b> on my guitar or grinding <b>{LEETCODE_SOLVED}+ LeetCode problems</b> in
-              C++.
+              When I’m learning a song on guitar, I want to know its key and chords. That’s part of what I built <b>Beatzy</b> to do.
             </p>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal>
             <Licence />
           </Reveal>
         </div>

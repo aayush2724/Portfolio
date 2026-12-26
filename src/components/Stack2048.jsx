@@ -155,7 +155,7 @@ export default function Stack2048() {
 
   return (
     <section id="play" className="scene">
-      <SectionHead id="play" title="Ship it" aside="2048, but every merge climbs the stack I build with, from HTML all the way to Shipped. Hover the board and use the arrow keys, or swipe." />
+      <SectionHead id="play" title="Ship it" aside="Swipe or use the arrow keys to merge matching tiles. Can you get from HTML to Shipped?" />
       <div className="column">
         <Reveal>
           <div className="game">

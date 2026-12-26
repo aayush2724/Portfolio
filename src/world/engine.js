@@ -5,11 +5,11 @@ import Shadows from "./gfx/shadows"
 import Pipeline from "./gfx/pipeline"
 import { paintSurfaces } from "./gfx/surfaces"
 
-/** Settings per level of graphics power. `most` limits the size of the picture, `scale` is the share of its pixels that are really rendered, `cell` how finely the player's car is made. */
+/** Settings per level of graphics power. `most` limits the size of the picture, `scale` is the starting fraction of each dimension, ceiling the limit after sustained smooth frames, `cell` how finely the player's car is made. */
 export const TIERS = {
-  high: { most: 2.3e6, scale: 1, shadows: 2048, reach: [16, 70, 380], clouds: 1536, cell: 0.026, sharp: 8, ao: true, rays: true, blur: true, reflect: 0.5, texture: 1024 },
-  medium: { most: 1.15e6, scale: 0.75, shadows: 1024, reach: [15, 62, 330], clouds: 1024, cell: 0.026, sharp: 4, ao: true, rays: true, blur: true, reflect: 0.34, texture: 512 },
-  low: { most: 1.1e6, scale: 0.55, shadows: 1024, reach: [16, 80, 260], clouds: 512, cell: 0.04, sharp: 2, ao: false, rays: false, blur: false, reflect: 0, texture: 512 },
+  high: { most: 2.3e6, scale: 1, ceiling: 1, shadows: 2048, reach: [16, 70, 380], clouds: 1536, cell: 0.026, sharp: 8, ao: true, rays: true, blur: true, reflect: 0.5, texture: 1024 },
+  medium: { most: 1.15e6, scale: 0.75, ceiling: 1, shadows: 1024, reach: [15, 62, 330], clouds: 1024, cell: 0.026, sharp: 4, ao: true, rays: true, blur: true, reflect: 0.34, texture: 512 },
+  low: { most: 921600, scale: 0.55, ceiling: 0.75, shadows: 768, reach: [16, 80, 260], clouds: 512, cell: 0.04, sharp: 2, ao: false, rays: false, blur: false, reflect: 0, texture: 512 },
 }
 const ahead = new Vector3(), spot = new Vector3()
 
@@ -18,6 +18,7 @@ export default class Engine {
     this.renderer = renderer
     this.gl = renderer.getContext()
     this.tier = TIERS[tier]
+    this.cityDetail = tier !== "low"
     renderer.autoClear = false
     renderer.info.autoReset = false
     renderer.debug.checkShaderErrors = !!import.meta.env?.DEV // checking makes the page wait for the graphics driver
@@ -28,7 +29,7 @@ export default class Engine {
     this.camera = new PerspectiveCamera(60, 1, 0.12, 5200)
     this.pipeline = new Pipeline(renderer, tier !== "high")
     Object.assign(this.pipeline.options, { ao: this.tier.ao, rays: this.tier.rays, blur: this.tier.blur })
-    this.shadows = new Shadows(renderer, { size: this.tier.shadows, reach: this.tier.reach })
+    this.shadows = new Shadows(renderer, { size: this.tier.shadows, reach: this.tier.reach, light: tier === "low" })
     this.focus = new Vector3()
     this.light = 1
     this.before = [] // extra pictures some materials need, such as mirrors
@@ -75,7 +76,7 @@ export default class Engine {
     camera.updateMatrixWorld()
     camera.getWorldDirection(ahead)
     mark("sky")
-    if (this.tier.clouds > 1024 || G.uFrame.value % 2) this.sky.update()
+    if (G.uFrame.value % (this.cityDetail ? 2 : 4) === 1 || this.tier.clouds > 1024) this.sky.update()
     this.expose(1 - Math.exp(-dt * 1.6))
     mark("shadows")
     this.shadows.update(this.focus, ahead, this.allShadows)

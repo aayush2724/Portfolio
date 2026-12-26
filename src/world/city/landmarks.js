@@ -1,4 +1,4 @@
-import { BufferAttribute, Color, Matrix4, Mesh, PlaneGeometry, Shape, ShapeGeometry } from "three"
+import { BufferAttribute, BufferGeometry, Color, Matrix4, Mesh, PlaneGeometry, Shape, ShapeGeometry } from "three"
 import Build, { built } from "../gfx/build"
 import { material } from "../gfx/shared"
 import { SURFACE } from "../gfx/surfaces"
@@ -109,6 +109,22 @@ function bookshop(b, boards) {
   boards.hang(boards.text("THE BOOKSHOP", { font: FONT.serif, back: "#17261f", color: "#f1d9a0", w: 640, h: 96 }), { x, y: 12.6, z: z + 0.2, w: 22, h: 3.3, glow: 0.9 })
 }
 
+// Raised neon lettering, facing the street on the two brick wings.
+function codeSign(b, prompt, scale) {
+  const stroke = (x, y, u, v) => b.tube([x * scale, y * scale, 0], [u * scale, v * scale, 0], 0.095 * scale)
+  if (prompt) {
+    stroke(-1.2, 0.7, -0.38, 0)
+    stroke(-0.38, 0, -1.2, -0.7)
+    stroke(-0.15, -0.7, 1.05, -0.7)
+  } else {
+    for (const side of [-1, 1]) {
+      stroke(side * 0.7, 0.57, side * 1.3, 0)
+      stroke(side * 1.3, 0, side * 0.7, -0.57)
+    }
+    stroke(-0.29, -0.84, 0.29, 0.84)
+  }
+}
+
 function school(b, boards) {
   const { x, z } = S.Skills, front = z - 11
   b.move(x, G0, front).paint(...PALE).box(0, 0, 2.2, 14, 0.7, 5.4)
@@ -118,6 +134,12 @@ function school(b, boards) {
   for (const s of [-1, 1]) for (const t of [-1, 1]) b.box(s * 2.5, 4.5, t * 2.5, 0.7, 4, 0.7)
   b.box(0, 8.5, 0, 6.6, 0.5, 6.6).paint(...COPPER).lathe([[3.4, 9], [3.2, 10.6], [2.2, 12.2], [0.4, 13.2], [0.05, 16]], 16).paint(...GOLD).box(0.5, 15.6, 0, 1.8, 0.2, 0.08).paint(...WARM).lathe([[0.02, 5], [0.7, 5.6], [0.02, 6.4]], 10)
   b.move(x, G0, z + 8).paint(...PALE).lathe([[1.5, 0], [1.5, 0.5], [0.3, 0.6]], 16).paint("#d5d8da", { rough: 0.3, metal: 0.8 }).tube([0, 0.5, 0], [0, 12, 0], 0.09, 0.06, 8).paint(...GOLD).lathe([[0.02, 12], [0.16, 12.15], [0.02, 12.3]], 8)
+  for (const side of [-1, 1]) {
+    b.move(x + 36 * side, G0 + 7, z + 11.1).paint(...IRON).box(0, -2.6, 0, 8, 5.2, 0.32)
+      .paint("#0b1822").box(0, -2.4, 0.16, 7.6, 4.8, 0.08)
+    b.move(x + 36 * side, G0 + 7, z + 11.48).paint(side < 0 ? "#4eeac6" : "#ffc264", { glow: 0.72 })
+    codeSign(b, side < 0, 2)
+  }
   // Paths over the lawn, benches either side, a hoop for the break.
   b.move().paint("#a39f95", { rough: 0.92, surface: "pavers" }).box(x, G0 + 0.01, z + 11, 5, 0.03, 43, "b").box(x, G0 + 0.015, z + 8, 50, 0.03, 4, "b")
   b.paint("#3f5f86", { rough: 0.85 }).box(x + 27, G0 + 0.02, z + 22, 15, 0.03, 13, "b").paint("#f0efe9", { rough: 0.7 }).box(x + 27, G0 + 0.05, z + 22, 14, 0.01, 0.1, "b")
@@ -171,6 +193,36 @@ function villa(b, boards) {
   for (const [hx, hz, w, d] of [[x - 26, z + 27, 34, 1.1], [x + 5.5, z + 27, 5, 1.1], [x + 29, z + 27, 20, 1.1], [x - 43, z + 0.5, 1.1, 54], [x + 39.5, z + 0.5, 1.1, 54]]) b.box(hx, G0, hz, w, 1.35, d, "b")
   b.paint(...white).box(x - 7.6, G0, z + 27, 1, 2.1, 1).box(x + 2.4, G0, z + 27, 1, 2.1, 1).paint(...LAMP).box(x - 7.6, G0 + 2.1, z + 27, 0.5, 0.35, 0.5).box(x + 2.4, G0 + 2.1, z + 27, 0.5, 0.35, 0.5)
   boards.hang(boards.text("HOME", { font: FONT.thin, back: "#9a6840", color: "#fff6e6", w: 256, h: 96 }), { x: x + 2.4, y: G0 + 2.6, z: z - 8.4, w: 4.2, h: 1.5, glow: 1.2 })
+}
+
+// Two chip murals recessed beneath the lab's project posters. The same traces
+// join the static city batch on Low and share a single animated mesh otherwise.
+function circuits(b, traces) {
+  const { x, z } = S.Projects
+  for (const wing of [-1, 1]) {
+    const cx = x + wing * 21, face = z + 20.3, tint = wing < 0 ? "#31dceb" : "#af8aff"
+    b.move(cx, 3.36, face).paint(...IRON).box(0, -2.54, -0.16, 17, 5.08, 0.33)
+      .paint("#091723", { rough: 0.28 }).box(0, -2.4, 0, 16.7, 4.8, 0.08)
+      .paint(tint, { glow: 0.22 }).box(0, -1.53, 0.09, 3.06, 3.06, 0.1)
+      .paint("#101622", { metal: 0.5 }).box(0, -1.45, 0.16, 2.9, 2.9, 0.16)
+    b.move(cx, 3.36, face + 0.34).paint("#d5fbff", { glow: 0.71 })
+    codeSign(b, wing < 0, 0.87)
+    for (const side of [-1, 1]) {
+      for (let i = -3; i <= 3; i++) {
+        const h = i * 0.34, end = 7.82 - ((i + 3) % 3) * 0.67
+        const bend = 3.95 - Math.abs(i) * 0.57
+        const path = [[1.53, h], [bend, h], [bend + 1, h * 1.95], [end, h * 1.95]]
+        traces.move(cx, 3.36, face + 0.095).paint(i % 2 ? tint : "#5c91bf", { glow: 0.11 })
+        for (let j = 1; j < path.length; j++) {
+          const [a, y] = path[j - 1], [u, v] = path[j]
+          traces.tube([a * side, y, 0], [u * side, v, 0], 0.038, 0.038, 5, false)
+        }
+        b.move(cx, 3.36, face).paint(...GOLD).box(side * 1.68, h - 0.07, 0.12, 0.34, 0.14, 0.14)
+          .paint(tint, { glow: 0.33 }).tube([end * side, h * 1.95, 0.04], [end * side, h * 1.95, 0.14], 0.105)
+      }
+    }
+  }
+  b.move()
 }
 
 function lab(b, boards) {
@@ -248,10 +300,51 @@ function lookout(b) {
 function cafe(b, boards) {
   const { x, z, w, d } = CAFE
   b.move(x, 0, z).paint("#a87a4e", { rough: 0.75, surface: "wood" }).box(0, 0, 0, w + 12, 0.3, d + 7).paint("#f1ece0", { rough: 0.7 }).box(0, 0.3, 1.5, w, 0.12, d - 2).box(0, 3.9, 1, w + 3, 0.5, d + 2.4).paint("#9a6840", { rough: 0.7, surface: "wood" }).box(0, 0.4, 6.2, w, 3.5, 0.3).box(-w / 2 + 0.2, 0.4, 1.6, 0.4, 3.5, d - 3)
-  b.paint("#ffd6a0", { rough: 0.12, metal: 0.2, glow: 0.085 }).box(1, 0.4, -3.6, w - 2, 3.5, 0.08).box(w / 2 - 0.2, 0.4, 1.6, 0.08, 3.5, d - 3).paint(...IRON)
+  // Open service windows, with a recessed bar behind the frames.
+  b.paint(...IRON).box(w / 2 - 0.2, 0.4, 1.6, 0.22, 3.5, d - 3)
   for (let k = 0; k <= 8; k++) b.box(-w / 2 + (k * w) / 8, 0.4, -3.66, 0.09, 3.5, 0.12)
+  b.paint("#b27648", { rough: 0.7, surface: "wood" }).box(0, 0.3, -2.85, w, 1.06, 1.4)
+    .paint(...STONE).box(0, 1.36, -2.9, w, 0.09, 1.65)
+    .paint(...WARM).box(0, 1.28, -3.57, w, 0.035, 0.04)
+  b.paint("#e1ab70", { glow: 0.038 }).box(0, 0.4, 1.2, w - 0.5, 3.5, 0.2)
+  for (const h of [1.65, 2.48]) {
+    b.paint(...IRON).box(0, h, 0.85, w - 0.5, 0.065, 0.52)
+    for (let i = -19; i <= 19; i++) {
+      if (Math.abs(i) < 5 || i % 7 === 0) continue
+      b.paint(["#693320", "#165348", "#efe1c4"][Math.abs(i) % 3], { rough: 0.26 })
+        .box(i * 0.52, h + 0.065, 0.8, 0.24, 0.3 + Math.abs(i % 4) * 0.06, 0.21)
+    }
+  }
+  for (let k = 0; k < 8; k++) {
+    const u = (k - 3.5) * w / 8
+    b.paint(...IRON).tube([u, 3.9, -2.6], [u, 2.87, -2.6], 0.018)
+      .tube([u, 2.67, -2.6], [u, 2.9, -2.6], 0.28, 0.08)
+      .paint(...LAMP).tube([u, 2.61, -2.6], [u, 2.67, -2.6], 0.15, 0.26)
+  }
+  for (const u of [-6, 6]) {
+    b.paint(...IRON).box(u, 1.45, -2.84, 1.15, 0.55, 0.64)
+      .paint(...GOLD).box(u, 1.85, -3.17, 1.16, 0.06, 0.04)
+    for (const dx of [-0.32, 0, 0.32]) b.paint(...PALE).tube([u + dx, 2, -2.9], [u + dx, 2.14, -2.9], 0.065, 0.09)
+  }
+  const menu = boards.text("ESPRESSO   /   FILTER   /   CHAI", { font: FONT.mono, back: "#182824", color: "#ffe4b4", w: 768, h: 112 })
+  boards.hang(menu, { x, y: 2.45, z: z + 0.48, w: 5.6, h: 0.82, glow: 0.7, turn: Math.PI })
   b.paint("#d8573a", { rough: 0.8 })
   for (let k = 0; k < 11; k++) b.paint(k % 2 ? "#f6efe2" : "#d8573a", { rough: 0.85 }).quad([-w / 2 + ((k + 1) * w) / 11, 3.7, -3.6], [-w / 2 + (k * w) / 11, 3.7, -3.6], [-w / 2 + (k * w) / 11, 2.95, -5.8], [-w / 2 + ((k + 1) * w) / 11, 2.95, -5.8]).quad([-w / 2 + (k * w) / 11, 3.68, -3.6], [-w / 2 + ((k + 1) * w) / 11, 3.68, -3.6], [-w / 2 + ((k + 1) * w) / 11, 2.93, -5.8], [-w / 2 + (k * w) / 11, 2.93, -5.8])
+  b.move()
+  // Festoon cables clear the parasols even at the bottom of each span.
+  b.move(x, 0, z - 9.25)
+  for (const post of [-11, 0, 11]) b.paint(...IRON).box(post, 0.3, 0, 0.085, 3.9, 0.085)
+  for (const start of [-11, 0]) {
+    let last = [start, 4.15, 0]
+    for (let i = 1; i <= 10; i++) {
+      const t = i / 10, h = 4.15 - 2.8 * t * (1 - t), at = start + 11 * t
+      const next = [at, h, 0]
+      b.paint(...IRON).tube(last, next, 0.016, 0.016, 4, false)
+      if (i < 10) b.tube(next, [at, h - 0.12, 0], 0.026, 0.04, 5)
+        .paint(...LAMP).tube([at, h - 0.12, 0], [at, h - 0.22, 0], 0.067, 0.045, 7)
+      last = next
+    }
+  }
   b.move()
   // A coffee cup in fat pixels, lit like neon.
   const cup = boards.art(256, 256, (g) => {
@@ -399,7 +492,7 @@ function water(g, y, hue, glow) {
 const ellipse = (rx, rz) => new ShapeGeometry(new Shape().absellipse(0, 0, rx, rz, 0, Math.PI * 2), 40)
 
 /** Builds every landmark into the city and returns what moves or is planted around them. */
-export function landmarks(walls, b) {
+export function landmarks(walls, b, detail) {
   const boards = new Boards()
   masses.forEach((m) => raise(m, walls, b))
   clockTower(b, boards)
@@ -410,6 +503,8 @@ export function landmarks(walls, b) {
   lake(b)
   villa(b, boards)
   const posters = lab(b, boards)
+  const traces = detail ? new Build() : null
+  circuits(b, traces || b)
   lighthouse(b, boards)
   lookout(b)
   cafe(b, boards)
@@ -426,11 +521,59 @@ export function landmarks(walls, b) {
     boards.hang(posters[i % posters.length], { x: x + Math.sin(turn) * -0.06, y: foot + w / 4, z: z + Math.cos(turn) * -0.06, w, h: w / 2, turn, glow: 0.62 })
   }
   hoardings.forEach(([x, y, z, turn, w], i) => hoarding(x, y, z, turn, w, i))
-  return { boards, wheel: wheel(), flag }
+  return { boards, wheel: wheel(), flag, traces }
+}
+
+// One flock mesh. Each bird banks around its own loop and alternates flapping and gliding.
+function gulls(city) {
+  const points = [], flight = [], random = dice(292)
+  for (const x of [PIER.x + 48, CAFE.x, MARINA.x]) {
+    for (let i = 0; i < 7; i++) {
+      const path = [x + random.range(-9, 9), random.range(9, 17), random.range(248, 275), random() * 6.28]
+      for (const side of [-1, 1]) {
+        const nose = [0, 0.02, 0.32], tail = [0, 0, -0.31], breast = [side * 0.085, -0.06, 0.02]
+        const wrist = [side * 0.36, 0.1, 0.14], back = [side * 0.38, 0.06, -0.085], tip = [side * 0.79, 0, -0.18]
+        for (const v of [nose, breast, tail, nose, wrist, breast, breast, wrist, back, breast, back, tail, wrist, tip, back]) {
+          points.push(...v)
+          flight.push(...path)
+        }
+      }
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(points), 3))
+  geometry.setAttribute("flight", new BufferAttribute(new Float32Array(flight), 4))
+  geometry.computeVertexNormals()
+  geometry.computeBoundingSphere()
+  geometry.boundingSphere.center.set(CAFE.x, 13, 261)
+  geometry.boundingSphere.radius = 225
+  city.mesh(geometry, material({
+    name: "gulls", side: 2, vertHead: "attribute vec4 flight;", vary: "varying float wingtip;",
+    vertex: `
+      float phase=flight.w, a=uTime*(.26+.04*sin(phase))+phase;
+      float flap=sin(uTime*19.+phase*7.)*smoothstep(.1,.8,sin(uTime*1.6+phase));
+      wingtip=smoothstep(.49,.78,abs(p.x));
+      p.y+=abs(p.x)*(.12+.52*flap)+p.x*.24;
+      mat2 turn=mat2(cos(a),sin(a),-sin(a),cos(a));
+      p.xz=turn*(p.xz+vec2(32.,0.)); n.xz=turn*n.xz;
+      p+=flight.xyz+vec3(0.,2.4*sin(a*2.+phase),0.);`,
+    fragment: "s.alb=mix(vec3(.84,.83,.79),vec3(.025),smoothstep(.18,.5,wingtip)); s.rough=.85;",
+  }), { cast: false, layer: 0 })
 }
 
 /** Water, clock hands and the flag: the parts with a material or a movement of their own. */
-export function fittings(city, { flag, wheel: w }) {
+export function fittings(city, { flag, wheel: w, traces }) {
+  if (traces) {
+    const pulse = built({
+      name: "data pulses",
+      fragment: `
+        float x=abs(P.x-${S.Projects.x.toFixed(2)})-21.;
+        float t=fract((x+sin(P.y*6.)*.8)*.13-uTime*.46);
+        s.emit+=s.alb*9.*smoothstep(.88,1.,t);`,
+    })
+    city.mesh(traces.geometry(), pulse, { cast: false, layer: 0 })
+  }
+  if (city.engine.cityDetail) gulls(city)
   const wet = pond()
   city.mesh(water(ellipse(LAKE.rx, LAKE.rz), G0 + 0.05, "#1c4a42", 0).translate(LAKE.x, 0, LAKE.z), wet, { cast: false, layer: 2, order: 6 })
   city.mesh(water(ellipse(6.65, 6.65), G0 + 0.62, "#2c8f9c", 0.35).translate(S.Journey.x, 0, S.Journey.z + 15), wet, { cast: false, layer: 2, order: 6 })

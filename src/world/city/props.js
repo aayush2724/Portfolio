@@ -88,8 +88,12 @@ export const bollard = () => new Build().paint(...DARK).lathe([[0.08, 0], [0.08,
 export const planter = () => new Build().paint("#8d8a83", { rough: 0.9, surface: "concrete" }).box(0, 0, 0, 1.5, 0.55, 0.6).paint("#5d7a2e", { rough: 0.75, surface: "leaves" }).move(0, 0.55, 0).lathe([[0.02, -0.02], [0.5, 0], [0.42, 0.3], [0.2, 0.48], [0.01, 0.52]], 9).move().geometry()
 export const table = () => {
   const b = new Build().paint(...DARK).tube([0, 0, 0], [0, 0.72, 0], 0.03, 0.03, 6).lathe([[0.02, 0], [0.24, 0.01], [0.24, 0.03], [0.02, 0.04]], 12).paint("#d9d4c8", { rough: 0.35 }).lathe([[0.36, 0.72], [0.37, 0.75], [0.01, 0.75]], 16)
+  // A saucer, porcelain cup and coffee surface, shared by every terrace table.
+  b.move(0.19, 0.75, -0.08).paint("#fff3dc", { rough: 0.25 })
+    .lathe([[0.005, 0], [0.1, 0.012], [0.035, 0.014], [0.05, 0.107], [0.044, 0.107], [0.043, 0.094]], 10)
+    .paint("#422112", { rough: 0.18 }).lathe([[0.043, 0.094], [0, 0.094]], 10)
   for (const a of [0.4, 2.2, 4.1]) {
-    b.move(Math.cos(a) * 0.72, 0, Math.sin(a) * 0.72, -a + Math.PI / 2).paint("#b9874e", { rough: 0.6 }).box(0, 0.43, 0, 0.42, 0.04, 0.42).box(0, 0.5, 0.2, 0.42, 0.42, 0.03).paint(...DARK)
+    b.move(Math.cos(a) * 0.72, 0, Math.sin(a) * 0.72, -a + Math.PI / 2).paint("#b9874e", { rough: 0.6 }).box(0, 0.43, 0, 0.42, 0.04, 0.42).box(0, 0.47, 0.2, 0.42, 0.45, 0.03).paint(...DARK)
     for (const [x, z] of [[-0.18, -0.18], [0.18, -0.18], [0.18, 0.18], [-0.18, 0.18]]) b.box(x, 0, z, 0.025, 0.43, 0.025, "bt")
   }
   b.move().paint("#e9e4d8", { rough: 0.8 }).tube([0, 0.7, 0], [0, 2.5, 0], 0.025, 0.02, 6).paint("#c23b2e", { rough: 0.85 })

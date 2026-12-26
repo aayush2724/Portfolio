@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { ArrowUpRight, Check, Copy, Download } from "lucide-react"
 import Reveal from "./Reveal"
-import Rise from "./Rise"
 import Shot from "./Shot"
 import { PlaceTag } from "./SectionHead"
 import { useIstClock } from "../context/useIstClock"
@@ -31,9 +30,12 @@ export default function ContactBold() {
       <Shot name="contact" film="wide" />
       <Reveal className="column">
         <PlaceTag id="contact" />
-        <Rise id="contact-title" text="Contact" />
+        <h2 id="contact-title">Contact</h2>
         <a href={"mailto:" + EMAIL} className="email">
           {EMAIL}
+          <svg className="ink-line" viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true">
+            <path pathLength="1" d="M3 11 Q115 -1 391 5 Q404 6 382 8 L295 13" />
+          </svg>
         </a>
         <div className="ways">
           <button type="button" className="btn go big" onClick={copy}>
@@ -41,7 +43,7 @@ export default function ContactBold() {
             <span aria-live="polite">{copyStatus || "Copy email"}</span>
           </button>
           <a href="/resume.pdf" download="Aayush_Kumar_Resume.pdf" className="btn big">
-            <Download size={18} strokeWidth={1.75} /> Download résumé
+            <Download size={18} strokeWidth={1.75} /> Download resume
           </a>
         </div>
         <dl className="particulars">

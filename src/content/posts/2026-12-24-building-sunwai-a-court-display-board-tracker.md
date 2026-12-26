@@ -37,6 +37,14 @@ On 22 December one court went from serial 58 to 167. Another went from 20 to 188
 
 Now a big step forward counts as the court leaving the regular list. Sunwai says the board has jumped, keeps the place where it left off, and says when the court continues from there. A smaller step has to be confirmed by the next serial before it counts.
 
+## Put yourself at serial 74
+
+Take the recorded jump from 58 to 167 and imagine you’re waiting for 74. Before the jump, there are sixteen serial numbers between the number on your brief and the one on the screen. After it, subtracting the two numbers produces a negative answer. What should your phone tell you?
+
+The first version effectively turned that subtraction into a story about what happened in the courtroom. The recording only proves that the display changed. The court that came back after forty minutes is a good illustration of how misleading the story could be.
+
+In a replay I want to be able to pause right there, before I know whether the bench will return. The bot has to make its decision with the same limited information the advocate has at that minute. It can report the jump and remember 58. It can’t tell the advocate to give up on 74.
+
 ## Only say what was seen
 
 A wrong alert here can cost someone a hearing, so the bot only reports what it observed.
@@ -54,6 +62,12 @@ Each alert is saved before it's sent and marked as sent only after Telegram acce
 The recordings turned out to be the most useful part. I can replay a real court day through the engine and see every message it would have sent. When something goes wrong live, that moment becomes a test. There are 186 tests now.
 
 The parser gets the same treatment. The list for 21 December has 5,423 entries across 63 boards, and all 63 match their printed totals.
+
+## A message can go stale in the queue
+
+Imagine the bot prepares a “you’re next” alert and restarts before it can send it. By the time it comes back, the board may already show the advocate’s own matter. Delivering every queued alert in order would preserve the history of the bot and give the advocate yesterday’s news.
+
+That’s why the pending alert needs one more check against what’s relevant now. I want the recording to remember the whole sequence. The person checking a phone in the corridor needs the latest useful part.
 
 ## Privacy
 

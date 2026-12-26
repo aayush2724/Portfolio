@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/api/v1/contact", "destination": "https://portfolio-assistant-lfiy.onrender.com/api/v1/contact" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

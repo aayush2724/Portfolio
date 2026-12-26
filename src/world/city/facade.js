@@ -66,9 +66,10 @@ export default class Walls {
   }
 }
 
-export const facade = () =>
+export const facade = (detail) =>
   material({
     name: "facade",
+    defines: detail ? { ROOM_DETAIL: 1 } : {},
     vary: "varying vec4 vWall; flat varying vec4 vLook; flat varying vec3 vTint;",
     vertHead: "attribute vec4 wall; attribute vec4 look; attribute vec4 tint;",
     vertex: "vWall=wall; vLook=look; vTint=tint.rgb*tint.rgb;",
@@ -148,6 +149,7 @@ if(open){
       vec2 rid=shop?id:vec2(floor(id.x*.5),id.y); vec3 size=shop?vec3(uw,3.4,6.5):vec3(bw*2.,fh,4.6); vec2 rq=shop?vec2(q.x+uw*.5,q.y):vec2(q.x+bw*.5+(id.x-rid.x*2.)*bw,q.y);
       float lod=smoothstep(.12,.5,px); vec3 in_=vec3(.3,.25,.2)*(shop?.8:.55);
       if(lod<1.&&uLite<.5) in_=mix(room(clamp(rq,vec2(.01),size.xy-.01),normalize(vec3(-E.xy,E.z)),size,rid+seed,shop?1.:0.),in_,lod);
+      #ifdef ROOM_DETAIL
       // A second depth plane puts desks and monitor stands in front of the back wall.
       if(!shop&&offices>.5&&uLite<.5&&px<.12){
         vec2 desk=rq-E.xy/E.z*1.35;
@@ -160,8 +162,31 @@ if(open){
           in_=mix(object,in_,smoothstep(.035,.12,px));
         }
       }
+      #endif
       // Who is home: offices light whole floors, flats light single rooms.
       float r=offices>.5?hash2(vec2(id.y*3.1,floor(id.x/6.))+seed):hash2(rid+seed*2.3); float on=shop?step(.12,r):step(r,offices>.5?.46:.4);
+#ifdef ROOM_DETAIL
+      // A pendant and bookcase at different depths shift past one another as the viewer moves.
+      if(!shop && offices<.5 && style!=6. && uLite<.5 && px<.105){
+        vec2 ray=E.xy/E.z;
+        vec2 shelf=rq-ray*2.8;
+        if(r>.5) shelf.x=size.x-shelf.x;
+        float fade=1.-smoothstep(.025,.105,px);
+        if(shelf.x>.16 && shelf.x<1.62 && shelf.y>0. && shelf.y<2.16){
+          vec2 cell=(shelf-vec2(.16,0.))/vec2(.104,.36);
+          vec3 book=hash32(floor(cell)+rid+seed);
+          vec3 wood=vec3(.105,.053,.026);
+          vec3 item=fract(cell.y)<.1 || shelf.x<.21 || shelf.x>1.57 ? wood :
+            fract(cell.y)<.54+.4*book.z ? .025+book*.18 : wood*.28;
+          in_=mix(in_,item,fade);
+        }
+        vec2 shade=rq-ray*1.6-vec2(size.x*(.32+.36*r),size.y-.88);
+        float x=abs(shade.x),y=shade.y;
+        if(x<.014 && y>.22 && y<.88) in_=mix(in_,vec3(.035),fade);
+        if(y>0. && y<.24 && x<.31-.53*y)
+          in_=mix(in_,vec3(1.,.79,.52)*(.7+on*uNight*2.4)*(1.-y*2.),fade);
+      }
+#endif
       vec3 bulb=offices>.5?mix(vec3(1.,.9,.76),vec3(.86,.95,1.),h.x):mix(vec3(1.,.6,.3),vec3(1.,.82,.6),h.x); if(shop) bulb=mix(vec3(1.,.84,.66),vec3(.95,.97,1.),h.y);
       vec3 day=textureLod(uIrr,envUV(N),0.).rgb+uBounce,em=in_*(bulb*on*(shop?1.25*max(uNight,.6):.72*uNight)*(.55+.9*h.y)+day*(shop?.36:.05+.012*on));
       if(shop&&lod<1.&&uLite<.5&&abs(rq.x-E.x/E.z*.7-uw*.5-uw*.28*(h.x<.5?-1.:1.))>1.04){ // the plinth and what stands on it, lit by lamps, sky and any sun that gets in

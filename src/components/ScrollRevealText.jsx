@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { motion, useScroll, useTransform } from "framer-motion"
-import { usePrefersReducedMotion } from "../context/motion"
+import { useLowPower } from "../context/motion"
 
 /**
  * Scroll-linked word reveal: every word starts dim and brightens to full as it
@@ -37,18 +37,9 @@ export default function ScrollRevealText({
   className = "",
   as: Tag = "p",
 }) {
-  const ref = useRef(null)
-  const reduced = usePrefersReducedMotion()
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    // Reveal runs while the block travels from 90% to 40% of the viewport —
-    // fully bright well before it reaches the fold's midpoint.
-    offset: ["start 0.9", "start 0.4"],
-  })
-
   const segs = segments || [{ text }]
 
-  if (reduced) {
+  if (useLowPower()) {
     return (
       <Tag className={className}>
         {segs.map((s, i) => (
@@ -59,6 +50,18 @@ export default function ScrollRevealText({
       </Tag>
     )
   }
+
+  return <AnimatedText segs={segs} className={className} as={Tag} />
+}
+
+function AnimatedText({ segs, className, as: Tag }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    // Reveal runs while the block travels from 90% to 40% of the viewport —
+    // fully bright well before it reaches the fold's midpoint.
+    offset: ["start 0.9", "start 0.4"],
+  })
 
   const words = segs.flatMap((s) =>
     s.text

@@ -2,7 +2,7 @@
 export const BLOG_SCENARIOS = {
   "what-im-listening-to-live": {
     cover: "now-playing",
-    alt: "Headphones and a turntable in a low-lit listening room",
+    alt: "A sleeping cat beside a record player and headphones in a rainy attic",
     model: "music",
     title: "The song changed. Did the card?",
     intro: "You switch tracks on your phone, then open the portfolio on your laptop. Follow the signal to see what the card can show.",
@@ -14,7 +14,7 @@ export const BLOG_SCENARIOS = {
   },
   "why-my-404-page-is-a-terminal": {
     cover: "terminal-404",
-    alt: "A glowing retro terminal surrounded by archive folders",
+    alt: "A kitten at a glowing terminal in a library archive",
     model: "archive",
     title: "Find the missing page",
     intro: "You followed an old bookmark and landed in a terminal. The missing page is somewhere inside the portfolio’s fictional filesystem.",
@@ -26,7 +26,7 @@ export const BLOG_SCENARIOS = {
   },
   "restoring-translog-production": {
     cover: "translog-recovery",
-    alt: "A freight dispatch control room overlooking a container yard at night",
+    alt: "A dispatch desk overlooking cranes and a container ship at night",
     model: "freight",
     title: "Recover the morning dispatch queue",
     intro: "A worker stops processing mail before the morning shift. Dispatchers still need yesterday’s enquiries and conversation history when service returns.",
@@ -38,7 +38,7 @@ export const BLOG_SCENARIOS = {
   },
   "fixing-email-classification-and-conversation-tracking": {
     cover: "email-threads",
-    alt: "Linked envelopes and shipping documents on a dispatcher’s desk",
+    alt: "Three envelopes connected by red thread on a freight map",
     model: "mail",
     title: "Triage the dispatch inbox",
     intro: "Three messages arrive in a freight mailbox. Each mentions the same route. Decide what enters the quotation queue by opening each message.",
@@ -50,7 +50,7 @@ export const BLOG_SCENARIOS = {
   },
   "shipment-processing-and-live-freight-pricing": {
     cover: "freight-pricing",
-    alt: "Freight scales and a cargo container at an industrial loading bay",
+    alt: "A wooden crate and a metal case on scales beside a cargo plane",
     model: "freight",
     title: "Price a shipment after an outage",
     intro: "A customer adds shipment dimensions while the pricing service is unavailable. Follow the reply from the deferred queue to a dispatcher’s screen.",
@@ -62,7 +62,7 @@ export const BLOG_SCENARIOS = {
   },
   "designing-conversation-intelligence": {
     cover: "conversation-intent",
-    alt: "Mail trays and a magnifying loupe at a freight counter",
+    alt: "A little mail-sorting robot examining a letter through a lens",
     model: "mail",
     title: "Read the thread before acting",
     intro: "Your dispatch inbox contains a bare ‘yes, please’ alongside a forwarded conversation. Check three kinds of evidence before changing the enquiry.",
@@ -74,7 +74,7 @@ export const BLOG_SCENARIOS = {
   },
   "evaluation-driven-ai-and-responsive-dashboards": {
     cover: "dashboard-evaluation",
-    alt: "A logistics dashboard on a monitor and phone at an analyst’s desk",
+    alt: "A phone and monitor displaying the same cargo charts at dawn",
     model: "workstation",
     title: "Why do the two counters disagree?",
     intro: "A dispatcher sees the same correspondence across two mailboxes. Replay the fictional case and check what the dashboard should count.",
@@ -86,7 +86,7 @@ export const BLOG_SCENARIOS = {
   },
   "when-my-github-repositories-became-a-security-incident": {
     cover: "repository-incident",
-    alt: "Sealed evidence at a repository incident-response workbench",
+    alt: "A broken red seal and folders beside an open archive vault",
     model: "archive",
     title: "An unexpected file appears in a release",
     intro: "A deployment looks healthy, but a source review turns up an unexpected file. You are responsible for deciding when the release can resume.",
@@ -98,7 +98,7 @@ export const BLOG_SCENARIOS = {
   },
   "rebuilding-my-development-environment-on-cachyos": {
     cover: "cachyos-workstation",
-    alt: "A clean dual-screen Linux workstation with a laptop and external monitor",
+    alt: "A laptop and monitor sharing a mountain wallpaper at sunrise",
     model: "workstation",
     title: "Bring a new workstation back online",
     intro: "You have a fresh Linux install and a backup of your old development environment. Rebuild a working setup in three passes.",
@@ -110,7 +110,7 @@ export const BLOG_SCENARIOS = {
   },
   "building-argus-python-first": {
     cover: "argus-auditing",
-    alt: "A magnifying glass, code printouts and evidence ledgers on an audit desk",
+    alt: "A magnifying glass tracing a path across a software blueprint",
     model: "archive",
     title: "Review a scanner alert",
     intro: "A scanner flags a risky-looking expression in a sample application. As a reviewer, follow the alert through the proposed Argus workflow.",
@@ -122,7 +122,7 @@ export const BLOG_SCENARIOS = {
   },
   "durable-background-jobs-with-postgresql": {
     cover: "durable-jobs",
-    alt: "A parcel transferring between lanes on an industrial dispatch conveyor",
+    alt: "Two robots at a conveyor with an orange parcel between them",
     model: "jobs",
     title: "A worker goes offline mid-scan",
     intro: "You submit a scan, and its worker loses power before publishing. Walk through the proposed recovery and see who is allowed to finish.",
@@ -134,7 +134,7 @@ export const BLOG_SCENARIOS = {
   },
   "reducing-software-supply-chain-exposure": {
     cover: "supply-chain",
-    alt: "Sealed packages at a receiving station with an inspection scanner",
+    alt: "A scanner casting green light over a line of packages",
     model: "freight",
     title: "A package arrives at the gate",
     intro: "A contributor proposes a new dependency. Think like a receiving inspector and put it through the project’s proposed checks.",
@@ -146,7 +146,7 @@ export const BLOG_SCENARIOS = {
   },
   "debugging-sandbox-networking-and-container-isolation": {
     cover: "network-isolation",
-    alt: "A network cable leading into a sealed network test enclosure",
+    alt: "An orange network cable leading to a switch inside a glass case",
     model: "network",
     title: "The package index looks offline",
     intro: "A resolver keeps retrying downloads from inside a restricted environment. Follow the request to find the layer that actually fails.",
@@ -158,7 +158,7 @@ export const BLOG_SCENARIOS = {
   },
   "building-sunwai-a-court-display-board-tracker": {
     cover: "sunwai-board",
-    alt: "Illustration of a court display board beside a phone showing a bot alert",
+    alt: "Advocates watching a courthouse display board as a phone lights up",
     model: "network",
     title: "The board skipped your matter",
     intro: "Your matter is at serial 74. The court was hearing serial 58, and the board now shows 167. Decide what to tell the advocate.",

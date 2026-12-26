@@ -40,6 +40,11 @@ class Settings(BaseSettings):
 
     cors_allowed_origins: str = "https://aayush-2724.vercel.app,http://localhost:5173,http://localhost:4173"
 
+    # Public portfolio contact form. Use a Gmail app password, never the account password.
+    contact_smtp_user: str | None = None
+    contact_smtp_password: str | None = None
+    contact_to_email: str = "aayush2615@gmail.com"
+
     # ── LLM (OpenRouter by default; any OpenAI-compatible endpoint works) ──
     llm_provider: str = "openrouter"
     llm_base_url: str = "https://openrouter.ai/api/v1"
@@ -110,6 +115,10 @@ class Settings(BaseSettings):
     @property
     def llm_configured(self) -> bool:
         return bool(self.llm_api_key)
+
+    @property
+    def contact_configured(self) -> bool:
+        return bool(self.contact_smtp_user and self.contact_smtp_password)
 
 
 @lru_cache

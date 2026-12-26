@@ -1,22 +1,36 @@
 ---
 title: What I'm listening to, live
 date: 2026-11-06
-summary: YouTube Music has no API for this, so the "Currently vibing to" card takes the scenic route through a scrobbler and Last.fm.
+summary: How a hardcoded favourite became a live music card, and why I ask ListenBrainz two different questions.
 tags: [portfolio, music, react]
 ---
 
-The Beyond Code section has had a "Currently vibing to" card for a while. It said Stairway to Heaven. It always said Stairway to Heaven, because it was a string in a component.
+For a while, anyone who visited Beyond Code could tell you exactly what I was listening to. Monday morning? Stairway to Heaven. Wednesday afternoon? Stairway to Heaven. Close the music player and go to sleep? Still Stairway to Heaven.
 
-I listen on YouTube Music, which exposes nothing about what's playing. Every live now-playing widget on the web solves this the same way: a scrobbler. Web Scrobbler in the browser, and Pano Scrobbler on Android, watch the player and send each play to Last.fm. Last.fm then has a public endpoint that returns the most recent track, flagged if it's playing right now, with album art.
+It was a string in a React component. I really was learning the song on guitar. I just wasn’t listening to it twenty-four hours a day.
 
-## What the site does
+## Getting a song from my phone to your screen
 
-A hook polls that endpoint every thirty seconds, but only while the card is near the viewport and the tab is visible. The response is parsed into one track: title, artist, album, cover, and whether it's live. If something is playing, the card shows the cover with a lime label and three bouncing equaliser bars. If not, it shows the last play and how long ago it was. If the request fails, it keeps whatever it had. If nothing is configured, it falls back to Stairway to Heaven, which is at least honest.
+I listen on YouTube Music. I couldn’t ask the player on my phone what it was doing from a web page open on somebody else’s laptop. I needed a place where the two could meet.
 
-The parsing is a pure function with tests, because Last.fm's JSON has a few quirks: the artist field changes shape depending on a query flag, a single result can arrive as an object instead of an array, and missing art comes back as a placeholder image rather than nothing.
+A scrobbler keeps a listening diary. Web Scrobbler in my browser and Pano Scrobbler on Android can send track details to a shared profile. My original version read that profile from Last.fm. The portfolio could finally change songs without me deploying it.
 
-The API key is read-only and lives in an environment variable. The request goes from your browser to Last.fm for my public profile, the same as loading an image from a CDN, and nothing about you is stored anywhere.
+## The moment the music stops
+
+Try opening the page just after a track ends. The most recent song has a title, an artist and sometimes a very nice cover. None of that tells you whether I’m still listening.
+
+That distinction matters more to me than the little equaliser. If I walk away from a playlist, I want the card to say when I last played a song. A visitor should be able to come back an hour later and see the same cover with a different answer.
 
 ## Update, 24 December 2026
 
-Last.fm now needs a paid Pro account to read listening data through its API, so the card stopped working. I moved it to ListenBrainz, which is free and open. The scrobblers support it already, and reading a public profile needs no API key.
+When the Last.fm lookup stopped working for my account, I moved to ListenBrainz. My scrobblers could already send listens there, and the site could read my public profile without a key.
+
+The card now asks two questions in parallel. What’s playing? What’s the last recorded listen? The second answer can appear while the first request is still in flight. If a different song is live, the previous one gets a small line underneath.
+
+A failed lookup used to put me right back where I started, with a favourite masquerading as a recent play. Now the card keeps the last confirmed listen it has. On a fresh visit with no data it says so. The vinyl graphic fills in for missing artwork.
+
+## A quiet tab
+
+The card checks every thirty seconds while it’s near the screen and the tab is visible. If you spend ten minutes reading about freight pricing, my listening history can wait.
+
+Stairway to Heaven still has a place on the page. It’s in the paragraph about the guitar, where I put it on purpose.

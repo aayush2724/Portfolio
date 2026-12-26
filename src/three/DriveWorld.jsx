@@ -12,6 +12,8 @@ const LABELS = 6
 const FONTS = ["800 20px Inter", "300 20px Inter", "400 20px 'Instrument Serif'", "700 20px 'JetBrains Mono'"]
 const lettering = () => Promise.race([Promise.allSettled(FONTS.map((f) => document.fonts?.load(f))), new Promise((go) => setTimeout(go, 2500))])
 const spot = new Vector3()
+const lean = { antialias: false, depth: false, stencil: false }
+const lowPower = { ...lean, powerPreference: "low-power" }
 
 /** Connects the page to the game: hands it what the page knows, and tells the page what happened in the street. */
 export default function DriveWorld(props) {
@@ -25,18 +27,23 @@ export default function DriveWorld(props) {
   calm.current = still
 
   useEffect(() => {
-    const box = holder.current, canvas = box.insertBefore(document.createElement("canvas"), box.firstChild), handle = latest.current.game
-    let alive = true, id = 0, last = 0, turn = 0, tick = 0, goal = null, wide = 0, high = 0, renderer, game, tier
+    const box = holder.current, handle = latest.current.game
+    let canvas, watch, retry, detail
+    let alive = true, id = 0, last = 0, pixelWidth = 0, pixelHeight = 0, turn = 0, tick = 0, goal = null, wide = 0, high = 0, renderer, game, tier
     latest.current.onLoad?.(0)
     const fail = (reason) => { if (alive && !(reason instanceof Stopped)) setError(reason) }
     const size = () => {
       const { clientWidth: w, clientHeight: h } = box, dpr = Math.min(window.devicePixelRatio || 1, 2), k = dpr * Math.min(1, Math.sqrt(TIERS[tier].most / Math.max(1, w * h * dpr * dpr)))
       if (!w || !h) return
+      const width = Math.round(w * k), height = Math.round(h * k)
       wide = w
       high = h
+      if (width === pixelWidth && height === pixelHeight) return
+      pixelWidth = width
+      pixelHeight = height
       for (const el of labels.current) el.text = "" // measure them again
-      renderer.setSize(Math.round(w * k), Math.round(h * k), false)
-      game.setSize(Math.round(w * k), Math.round(h * k))
+      renderer.setSize(width, height, false)
+      game.setSize(width, height)
     }
 
     /** Puts a page element over a point in the world. */
@@ -88,6 +95,7 @@ export default function DriveWorld(props) {
 
     const frame = (now) => {
       id = requestAnimationFrame(frame)
+      if (document.hidden) { last = 0; return }
       const p = latest.current, dt = Math.min(1, (now - (last || now)) / 1000), at = p.car.current
       last = now
       if (p.garage && !calm.current) p.turntable.current += dt * 0.1
@@ -108,59 +116,93 @@ export default function DriveWorld(props) {
       if (!p.paused) p.onFrame?.(gauge)
     }
 
-    try {
-      renderer = new WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false })
-      if (!["EXT_color_buffer_float", "EXT_color_buffer_half_float"].some((x) => renderer.extensions.has(x))) throw new Error("webgl-color")
-      // Benchmark on the city's own context. Some browsers allow very few at once.
-      tier = losses.current.length > 1 ? "low" : level === "auto" ? pickLevel(renderer) : level
-      game = new Game(renderer, tier, { places: PLACES, stars })
-      if (calm.current) game.engine.pipeline.options.blur = false
-    } catch (reason) {
-      fail(reason)
-      renderer?.dispose()
-      renderer?.forceContextLoss()
-      canvas.remove()
-      return
-    }
-    size()
     // Phones take the graphics memory back from a page in the background. The city is built again once someone looks,
     // on Low if that happens twice within three minutes. After a third time it is not going to work.
     let gone = false
+    const again = () => {
+      if (document.hidden) return
+      document.removeEventListener("visibilitychange", again)
+      if (alive) setRun((n) => n + 1)
+    }
     const lost = () => {
-      if (gone) return
+      if (gone || !alive) return
       gone = true
+      cancelAnimationFrame(id)
       const now = performance.now()
       losses.current = [...losses.current.filter((t) => now - t < 180000), now]
       if (losses.current.length > 2) return fail(new Error("webgl-reset"))
-      const again = () => {
-        if (document.hidden) return
-        document.removeEventListener("visibilitychange", again)
-        if (alive) setRun((n) => n + 1)
-      }
       document.addEventListener("visibilitychange", again)
       again()
     }
-    const watch = new ResizeObserver(size)
-    watch.observe(box)
-    canvas.addEventListener("webglcontextlost", lost)
-    lettering()
-      .then(() => game.load((share, what) => alive && latest.current.onLoad?.(share, what), () => alive, latest.current.driver.ride))
-      .then(() => {
+    const low = level === "low" || losses.current.length > 1
+    const profiles = low ? [lowPower, undefined, lean] : [lean, undefined, lowPower]
+    let index = 0
+    const start = async () => {
+      if (document.hidden) {
+        document.addEventListener("visibilitychange", start, { once: true })
+        return
+      }
+      // A failed canvas can stay unusable. Give the GPU time to recover and try browser defaults on a fresh one.
+      canvas = document.createElement("canvas")
+      canvas.width = canvas.height = 1
+      const report = (event) => { if (event.statusMessage) detail = event.statusMessage }
+      canvas.addEventListener("webglcontextcreationerror", report)
+      let context
+      try {
+        context = profiles[index] ? canvas.getContext("webgl2", profiles[index]) : canvas.getContext("webgl2")
+      } catch (reason) {
+        detail = reason?.message || String(reason)
+      }
+      canvas.removeEventListener("webglcontextcreationerror", report)
+      if (!context || context.isContextLost()) {
+        if (context) detail = "WebGL 2 lost its context during creation."
+        if (index + 1 < profiles.length) {
+          index++
+          retry = setTimeout(start, index === 1 ? 250 : 1000)
+          return
+        }
+        return fail(new Error("webgl-disabled", { cause: detail || "The browser returned no WebGL 2 context." }))
+      }
+      box.insertBefore(canvas, box.firstChild)
+      canvas.addEventListener("webglcontextlost", lost)
+      try {
+        renderer = new WebGLRenderer({ canvas, context })
+        if (!["EXT_color_buffer_float", "EXT_color_buffer_half_float"].some((x) => renderer.extensions.has(x))) throw new Error("webgl-color")
+        tier = low ? "low" : level
+        if (tier === "auto") tier = index > 0 || losses.current.length ? "low" : pickLevel(renderer)
+        game = new Game(renderer, tier, { places: PLACES, stars })
+        if (calm.current) game.engine.pipeline.options.blur = false
+        size()
+        watch = new ResizeObserver(size)
+        watch.observe(box)
+        await lettering()
+        if (!alive || gone) return
+        await game.load((share, what) => alive && !gone && latest.current.onLoad?.(share, what), () => alive && !gone, latest.current.driver.ride)
+        if (!alive || gone) return
         handle.current = game
         latest.current.onLoad?.(1)
         id = requestAnimationFrame(frame)
-      })
-      .catch((reason) => (renderer.getContext().isContextLost() ? lost() : fail(reason)))
+      } catch (reason) {
+        if (!alive || gone) return
+        if (context.isContextLost()) return lost()
+        if (!renderer) context.getExtension("WEBGL_lose_context")?.loseContext()
+        fail(reason)
+      }
+    }
+    start()
     return () => {
       alive = false
       handle.current = null
+      clearTimeout(retry)
       cancelAnimationFrame(id)
-      watch.disconnect()
-      canvas.removeEventListener("webglcontextlost", lost)
-      game.dispose()
-      renderer.dispose()
-      renderer.forceContextLoss()
-      canvas.remove()
+      document.removeEventListener("visibilitychange", start)
+      document.removeEventListener("visibilitychange", again)
+      watch?.disconnect()
+      canvas?.removeEventListener("webglcontextlost", lost)
+      game?.dispose()
+      renderer?.dispose()
+      renderer?.forceContextLoss()
+      canvas?.remove()
     }
   }, [level, run])
 

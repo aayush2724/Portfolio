@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useInView } from "framer-motion"
-import { usePrefersReducedMotion } from "../context/motion"
+import { useLowPower } from "../context/motion"
 
 /**
  * Number that counts up with an ease-out when it enters the viewport.
@@ -8,7 +8,7 @@ import { usePrefersReducedMotion } from "../context/motion"
  * Shared by the hero stats row and CodingStatsBold.
  */
 export default function CountUp({ end, duration = 2, suffix = "", prefix = "" }) {
-  const reduced = usePrefersReducedMotion()
+  const reduced = useLowPower()
   const [count, setCount] = useState(0)
   const ref = useRef(null)
   // Inset only the bottom edge — an all-sides inset (e.g. "-100px") never

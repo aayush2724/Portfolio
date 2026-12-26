@@ -64,7 +64,7 @@ export function raise(building, walls, b) {
       b.paint(trim, { rough: 0.8, surface: "stone" })
       ring(b, s.poly, 4.55, 4.95, 0.22)
       ring(b, s.poly, 4.35, 4.55, 0.1)
-      awnings(b, s, fronts, dice(building.key + 17), lift)
+      if (s.awnings !== false) awnings(b, s, fronts, dice(building.key + 17), lift)
     }
     if (s.style === "hotel" && s.y1 - s.y0 > 8) balconies(b, s, fronts, r, lift)
     if (last) roof(b, s, y1, r, tower)

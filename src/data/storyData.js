@@ -179,14 +179,14 @@ export const challenges = {
 export const achievements = [
   {
     id: "hackathonPodium",
-    title: "Hackathon Podium",
-    description: "Secured 3rd place at ThinkRoot × Vortex'26 (NIT Trichy) with LeadForge (P95.AI Lead Engine), a B2B lead pipeline built with Kaki Harshita.",
+    title: "LeadForge",
+    description: "Kaki Harshita and I built a B2B lead pipeline for ThinkRoot × Vortex ’26.",
     tag: "3rd · NIT Trichy",
   },
   {
     id: "hackathonFinalist",
     title: "Auralis",
-    description: "Reached the Innovac hackathon grand finale with Auralis, an AI sales bot.",
+    description: "Our AI sales assistant reached the Innovac hackathon final.",
     tag: "Top 200 of 8,700+",
   },
   {

@@ -27,7 +27,7 @@ const at = new Vector3(), right = new Vector3(), up = new Vector3(), centre = ne
 
 /** Sun shadows in three rings: sharp around the car, softer and rarer further out. */
 export default class Shadows {
-  constructor(renderer, { size = 1024, reach = [15, 62, 330] } = {}) {
+  constructor(renderer, { size = 1024, reach = [15, 62, 330], light = false } = {}) {
     this.renderer = renderer
     this.scene = new Scene()
     this.scene.matrixWorldAutoUpdate = false
@@ -37,7 +37,7 @@ export default class Shadows {
       camera.matrixWorldAutoUpdate = false
       const target = shadowTarget(size)
       G[`uSh${i}`].value = target.depthTexture
-      return { camera, target, radius, every: [1, 2, 9][i], at: new Vector3(1e9, 0, 0), sun: new Vector3() }
+      return { camera, target, radius, every: (light ? [1, 4, 16] : [1, 2, 9])[i], at: new Vector3(1e9, 0, 0), sun: new Vector3() }
     })
     G.uShBias.value.fromArray(reach.map((r) => (r * 2.6) / size))
     this.frame = 0

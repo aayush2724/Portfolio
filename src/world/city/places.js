@@ -38,7 +38,7 @@ export const masses = [
     { poly: rect(S.About.x - 15.2, S.About.z - 17, 18, 8.4), y0: 4.7, y1: 8.4, style: "glass", tint: "#8a7a66", roof: "none", bare: true },
   ]),
   mass(9005, 60, "nsew", [ // design lab: podium and a twisting tower
-    { poly: rect(S.Projects.x, S.Projects.z - 3, 66, 46), y0: 0, y1: TWIST.y, style: "glass", tint: "#8a8f98", roof: "none", shop: true },
+    { poly: rect(S.Projects.x, S.Projects.z - 3, 66, 46), y0: 0, y1: TWIST.y, style: "glass", tint: "#8a8f98", roof: "none", shop: true, awnings: false },
     ...Array.from({ length: TWIST.levels }, (_, k) => {
       const a = k * TWIST.turn, r = 17.5 * (1 - 0.018 * k), n = 24
       const poly = Array.from({ length: n }, (_, i) => {

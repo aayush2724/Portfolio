@@ -31,6 +31,8 @@
   display: block;
   width: 100%;
   margin-top: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 .drive-mix input::file-selector-button {
   padding: 9px 12px;
@@ -64,13 +66,24 @@
 #drive-playlist h2 {
   font: 600 1.65rem var(--display);
 }
-#drive-playlist button {
+#drive-playlist form button {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border: 1px solid var(--line);
   border-radius: var(--r-s, 10px);
+}
+.drive-mix .mix-reset {
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--accent);
+}
+.drive-mix .mix-cover svg { flex-shrink: 0; }
+@media (max-width: 420px), (max-height: 480px) {
+  #drive-playlist { padding: 14px; max-height: 92dvh; }
+  .drive-mix .mix-cover { padding: 12px; gap: 10px; }
+  .drive-mix select, .drive-mix input { font-size: 16px; }
 }
 .drive-mix select {
   width: 100%;

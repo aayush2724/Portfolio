@@ -54,6 +54,7 @@ export default function ActivityHeatmap({
   const [width, setWidth] = useState(0)
   const measureRef = useRef(null)
   const seen = useInView(measureRef, { once: true, amount: 0.4 })
+  const near = useInView(measureRef, { once: true, margin: "600px 0px" })
 
   const { weeks, total, hasData } = useMemo(() => buildGrid(calendar), [calendar])
   const levels = useMemo(() => levelsFor(color), [color])
@@ -141,8 +142,8 @@ export default function ActivityHeatmap({
               ))}
             </div>
 
-            <div className="flex" style={{ gap }}>
-              {visible.map((week, wi) => (
+            <div className="flex" style={{ gap, height: 7 * step - gap }}>
+              {near && visible.map((week, wi) => (
                 <div key={week.find(Boolean)?.date ?? wi} className="heat-week flex flex-col" style={{ gap, "--n": wi }}>
                   {week.map((day, di) =>
                     day ? (

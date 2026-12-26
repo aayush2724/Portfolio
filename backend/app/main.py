@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import register_error_handlers
-from app.api.v1.public import assistant, health, projects
+from app.api.v1.public import assistant, contact, health, projects
 from app.assistant.service import AssistantService
 from app.config import get_settings
 from app.db.session import dispose_engine, get_sessionmaker
@@ -99,6 +99,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(projects.router, prefix="/api/v1")
     app.include_router(assistant.router, prefix="/api/v1")
+    app.include_router(contact.router, prefix="/api/v1")
     register_error_handlers(app)
     return app
 

@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import Lenis from "lenis"
-import { coarsePointer, usePrefersReducedMotion } from "./motion"
+import { useLowPower } from "./motion"
 
 /**
  * Global smooth/inertia scrolling. Call once near the root (e.g. in App).
@@ -11,9 +11,9 @@ import { coarsePointer, usePrefersReducedMotion } from "./motion"
  * mobile scroll lag.
  */
 export function useLenis() {
-  const still = usePrefersReducedMotion()
+  const native = useLowPower()
   useEffect(() => {
-    if (coarsePointer() || still) return
+    if (native) return
 
     const lenis = new Lenis({
       lerp: 0.08,
@@ -39,5 +39,5 @@ export function useLenis() {
       lenis.destroy()
       delete window.__lenis
     }
-  }, [still])
+  }, [native])
 }

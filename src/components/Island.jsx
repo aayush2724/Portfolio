@@ -131,7 +131,7 @@ function Details({ name, beep }) {
           I’m Aayush Kumar, a computer science student at NIE Mysore and president of the OWASP NIE Student
           Chapter. I build backend services and AI tools with Python, FastAPI and LangGraph.
         </p>
-        <a href="/resume.pdf">Read my résumé ↗</a>
+        <a href="/resume.pdf">Read my resume ↗</a>
         <a href="#about">More about me →</a>
       </>
     )
@@ -270,7 +270,7 @@ function loadProgress() {
   return []
 }
 const graphicsHelp = {
-  "webgl-disabled": "This browser couldn’t start WebGL 2. Try opening the site in a full browser with graphics acceleration enabled.",
+  "webgl-disabled": "The browser couldn’t start 3D in this tab. Try again or explore the text version.",
   "webgl-color": "This browser lacks the HDR color buffers the city needs. Try an updated browser or graphics driver.",
   "webgl-reset": "The browser reset the graphics several times. Close other graphics-heavy tabs and try again.",
 }
@@ -386,6 +386,11 @@ export default function Island({ place, visit, saveVisit }) {
   const beep = (hz) => play((ctx) => tone(ctx, hz))
   const playRef = useRef(play)
   playRef.current = play
+
+  function honk() {
+    playRef.current(horn)
+    game.current?.people?.greet(game.current.me)
+  }
 
   // Arrival chime whenever a new stop comes into range.
   useEffect(() => {
@@ -573,7 +578,7 @@ export default function Island({ place, visit, saveVisit }) {
       if (k === "e" && near) setPanel(near.name)
       if (k === "f" && !race) changeMode()
       if (k === "g" && !race) setPanel("Races")
-      if (k === "h") playRef.current(horn)
+      if (k === "h" && !parked) honk()
       if (k === "m" && !race) setPanel("City map")
       if (k === "c") game.current?.chase.next()
       if (k === "r") game.current?.rescue()
@@ -595,7 +600,7 @@ export default function Island({ place, visit, saveVisit }) {
       window.removeEventListener("keyup", key)
       window.removeEventListener("blur", clear)
     }
-  }, [playing, panel, near, garage, race, changeMode])
+  }, [playing, panel, near, garage, race, parked, changeMode])
 
   // The keys are shown for a while whenever they change, then get out of the way.
   const [guide, setGuide] = useState(true)
@@ -630,7 +635,7 @@ export default function Island({ place, visit, saveVisit }) {
       <ErrorBoundary key={level + attempt} fallback={<div className="world" />} onError={(error) => {
         leave()
         setReady(false)
-        setProblemDetail(error?.message || String(error))
+        setProblemDetail(error.message === "webgl-disabled" ? error.cause : error.message || String(error))
         setProblem(graphicsHelp[error.message] || "The city couldn’t finish loading. Try again with lower graphics settings.")
       }}>
         <div
@@ -741,9 +746,9 @@ export default function Island({ place, visit, saveVisit }) {
             setProblem("")
             setLevel("low")
             setAttempt((n) => n + 1)
-          }}>Retry on Low</button>
-          {problemDetail && <details className="graphics-details"><summary>Technical details</summary><code>{problemDetail}</code></details>}
+          }}>{level === "low" ? "Retry 3D" : "Retry on Low"}</button>
           {textLink}
+          {problemDetail && <details className="graphics-details"><summary>Technical details</summary><code>{problemDetail}</code></details>}
         </Title>
       ) : !playing ? (
         <Title>
@@ -773,7 +778,7 @@ export default function Island({ place, visit, saveVisit }) {
             <button className="hud-free" aria-label="Races" onClick={() => setPanel("Races")}>
               <Flag size={18} />
             </button>
-            <button aria-label="Horn" onClick={() => play(horn)} disabled={!sound || !!parked}>
+            <button aria-label="Horn" onClick={honk} disabled={!!parked}>
               <Megaphone size={18} />
             </button>
             <button aria-label="City map" onClick={() => setPanel("City map")}>

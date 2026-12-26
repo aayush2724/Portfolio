@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { usePrefersReducedMotion } from "../context/motion"
+import { useLowPower } from "../context/motion"
 
 /**
  * Desktop cursor, inverting-blob technique.
@@ -24,16 +24,12 @@ export default function AccentCursor() {
   const dotRef = useRef(null)
   const blobRef = useRef(null)
   const textRef = useRef(null)
-  const still = usePrefersReducedMotion()
+  const still = useLowPower()
   const enabled = !still && !("ontouchstart" in window || navigator.maxTouchPoints > 0)
   const [text, setText] = useState("")
   // Mirror `text` into a ref so the rAF loop can read it without being torn
   // down and restarted on every change.
   const label = useRef("")
-  useEffect(() => {
-    label.current = text
-  }, [text])
-
   useEffect(() => {
     if (!enabled) return
     const root = document.documentElement
@@ -49,6 +45,7 @@ export default function AccentCursor() {
       mouse.y = e.clientY
       st.seen = true
       st.inside = true
+      wake()
     }
     const onOver = (e) => {
       const t = e.target
@@ -56,24 +53,30 @@ export default function AccentCursor() {
       const labelEl = t.closest("[data-cursor]")
       st.hover = !labelEl && !!t.closest('a, button, [role="button"], .coverflow-card')
       const next = labelEl ? labelEl.getAttribute("data-cursor") || "" : st.external
+      label.current = next
       setText(next)
+      wake()
     }
     // The 3D room (and anything else without DOM targets) can ask for a word.
     const onExternal = (e) => {
       st.external = (e.detail && String(e.detail)) || ""
+      label.current = st.external
       setText(st.external)
+      wake()
     }
-    const onDown = () => { st.pressed = true }
-    const onUp = () => { st.pressed = false }
-    const onLeave = () => { st.inside = false }
-    const onEnter = () => { st.inside = true }
+    const onDown = () => { st.pressed = true; wake() }
+    const onUp = () => { st.pressed = false; wake() }
+    const onLeave = () => { st.inside = false; wake() }
+    const onEnter = () => { st.inside = true; wake() }
 
     // Track the live frame id: the loop reschedules itself, so cancelling only
     // the first id would leak a permanent rAF loop.
     let raf = 0
     let prevX = mouse.x
     let prevY = mouse.y
+    const wake = () => { if (!raf) raf = requestAnimationFrame(frame) }
     const frame = () => {
+      raf = 0
       vel.x = lerp(vel.x, mouse.x - prevX, 0.35)
       vel.y = lerp(vel.y, mouse.y - prevY, 0.35)
       prevX = mouse.x
@@ -111,7 +114,7 @@ export default function AccentCursor() {
         tEl.style.transform = `translate(${blob.x}px, ${blob.y}px) scale(${press})`
         tEl.style.opacity = visible && hasLabel ? "1" : "0"
       }
-      raf = requestAnimationFrame(frame)
+      if (speed > 0.05 || Math.abs(blob.size - target) > 0.1 || Math.abs(blob.x - mouse.x) + Math.abs(blob.y - mouse.y) > 0.1) wake()
     }
 
     window.addEventListener("mousemove", onMove, { passive: true })
@@ -121,7 +124,7 @@ export default function AccentCursor() {
     window.addEventListener("cursor-label", onExternal)
     document.addEventListener("mouseleave", onLeave)
     document.addEventListener("mouseenter", onEnter)
-    raf = requestAnimationFrame(frame)
+    wake()
 
     return () => {
       root.classList.remove("cursor-custom")

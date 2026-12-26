@@ -47,16 +47,16 @@ export const CHOICES = {
   size: { normal: "Normal", large: "Large", larger: "Larger" },
   motion: { auto: "Auto", full: "Full", calm: "Calm", off: "Off" },
 }
-export const NORMAL = { color: "#ffb43a", paint: "", ground: "ink", time: "night", weather: "clear", letters: "clash", corners: "soft", size: "normal", motion: "auto" }
+export const NORMAL = { color: "#ffb43a", paint: "", ground: "ink", time: "night", weather: "snow", letters: "clash", corners: "soft", size: "normal", motion: "auto" }
 
 /** Ready-made looks. Text size and motion are about the visitor, not the look, so none of these touches them. */
 export const LOOKS = {
   Sunset: {},
-  Neon: { color: "#ff7ab8", paint: "#6a35d8", ground: "plum", corners: "round" },
+  Neon: { weather: "clear", color: "#ff7ab8", paint: "#6a35d8", ground: "plum", corners: "round" },
   Harbor: { color: "#5fd0ff", paint: "#0f7aa6", ground: "harbor", weather: "rain" },
-  Terminal: { color: "#4fe0b0", paint: "#1f8f74", ground: "black", letters: "mono", corners: "sharp" },
-  Daylight: { color: "#c2410c", ground: "paper", time: "day" },
-  Editorial: { color: "#1c1a16", paint: "#76808c", ground: "paper", time: "day", letters: "serif", corners: "sharp" },
+  Terminal: { weather: "clear", color: "#4fe0b0", paint: "#1f8f74", ground: "black", letters: "mono", corners: "sharp" },
+  Daylight: { weather: "clear", color: "#c2410c", ground: "paper", time: "day" },
+  Editorial: { weather: "clear", color: "#1c1a16", paint: "#76808c", ground: "paper", time: "day", letters: "serif", corners: "sharp" },
 }
 export const lookNamed = (name) => {
   const { size: _size, motion: _motion, ...rest } = NORMAL

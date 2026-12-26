@@ -1,35 +1,56 @@
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 import { SECTION_ORDER } from "../data/places"
 
-/** The id of the home section across the middle of the screen, or null. */
+// Navigation and the quest log share a two-pixel strip across the viewport.
+const subscribers = new Set()
+let current = null, observer, mounts
+
+function observeSections() {
+  for (const id of SECTION_ORDER) {
+    const section = document.getElementById(id)
+    if (section) observer.observe(section)
+  }
+}
+
+function watchMiddle() {
+  observer?.disconnect()
+  const inset = Math.max(0, Math.floor(window.innerHeight / 2) - 1)
+  observer = new IntersectionObserver((entries) => {
+    let next = current
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) next = target.id
+      else if (next === target.id) next = null
+    }
+    if (next === current) return
+    current = next
+    subscribers.forEach((notify) => notify())
+  }, { rootMargin: `-${inset}px 0px` })
+  observeSections()
+}
+
+function subscribe(notify) {
+  const main = document.getElementById("main")
+  if (!main) return () => {}
+  if (!subscribers.size) {
+    watchMiddle()
+    // Suspense inserts the remaining sections after the initial render.
+    mounts = new MutationObserver(observeSections)
+    mounts.observe(main, { childList: true })
+    window.addEventListener("resize", watchMiddle)
+  }
+  subscribers.add(notify)
+  return () => {
+    subscribers.delete(notify)
+    if (!subscribers.size) {
+      observer.disconnect()
+      mounts.disconnect()
+      window.removeEventListener("resize", watchMiddle)
+      current = null
+    }
+  }
+}
+
+const idle = () => () => {}
 export function useScene(enabled) {
-  const [id, setId] = useState(null)
-  useEffect(() => {
-    if (!enabled) return undefined
-    let raf = 0
-    const read = () => {
-      raf = 0
-      const mid = window.innerHeight / 2
-      let current = null
-      for (const sid of SECTION_ORDER) {
-        const el = document.getElementById(sid)
-        if (!el) continue
-        const r = el.getBoundingClientRect()
-        if (r.top <= mid && r.bottom > mid) current = sid
-      }
-      setId(current)
-    }
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(read)
-    }
-    read()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    window.addEventListener("resize", onScroll)
-    return () => {
-      window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("resize", onScroll)
-      if (raf) cancelAnimationFrame(raf)
-    }
-  }, [enabled])
-  return id
+  return useSyncExternalStore(enabled ? subscribe : idle, () => enabled ? current : null)
 }

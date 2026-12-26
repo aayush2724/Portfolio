@@ -31,10 +31,26 @@ export default class People {
       onWalk(b, s, lane, at)
       const d = Math.hypot(at.x - eye.x, at.z - eye.z)
       if (d > 155 || d < (close ? 12 : 75)) continue
-      Object.assign(p, { block: b, s, lane, way: r.chance(0.5) ? 1 : -1, pace: r.range(1.05, 1.75), pause: 0, x: at.x, z: at.z, dodge: 0, fear: 0, ox: 0, oz: 0 })
+      Object.assign(p, { block: b, s, lane, way: r.chance(0.5) ? 1 : -1, pace: r.range(1.05, 1.75), pause: 0, wave: 0, x: at.x, z: at.z, dodge: 0, fear: 0, ox: 0, oz: 0 })
       return
     }
     p.x = p.z = 1e5
+  }
+
+  // Only the closest pedestrian answers a slow, friendly honk.
+  greet(car) {
+    if (!car || Math.abs(car.speed) > 5 || car.y > 3) return
+    let closest, range = 16
+    for (const p of this.near) {
+      const distance = Math.hypot(p.x - car.x, p.z - car.z)
+      if (p.fear > 0 || distance >= range) continue
+      closest = p
+      range = distance
+    }
+    if (!closest || closest.wave > 0) return
+    closest.wave = 2
+    closest.pause = Math.max(closest.pause, 2)
+    closest.face = Math.atan2(closest.x - car.x, closest.z - car.z)
   }
 
   /** `eye` is where the player is; `cars` are bodies worth running from. */
@@ -51,6 +67,7 @@ export default class People {
         const along = (dx * c.vx + dz * c.vz) / v, off = (dx * -c.vz + dz * c.vx) / v
         if (along < -1 || along > v * 0.95 + 2 || Math.abs(off) > 2.6) continue
         const side = off >= 0 ? 1 : -1, rush = 6.8
+        p.wave = 0
         p.fear = 1.4
         p.fx = (-c.vz / v) * side * rush
         p.fz = (c.vx / v) * side * rush
@@ -81,7 +98,10 @@ export default class People {
       p.z = z
       // Step round lamp posts and benches.
       if (d < 60) solids.touch(p.x, p.z, 0.32, 0.2, (_s, nx, nz, depth) => { if (depth < 1) (p.x += nx * depth), (p.z += nz * depth) })
-      if (p.fear <= 0) { const face = back_(p) ? Math.atan2(p.ox, p.oz) : at.angle + (p.way > 0 ? 0 : Math.PI); p.angle += turn(face - p.angle) * Math.min(1, dt * 5) }
+      if (p.wave > 0) {
+        p.wave -= dt
+        p.angle += turn(p.face - p.angle) * Math.min(1, dt * 8)
+      } else if (p.fear <= 0) { const face = back_(p) ? Math.atan2(p.ox, p.oz) : at.angle + (p.way > 0 ? 0 : Math.PI); p.angle += turn(face - p.angle) * Math.min(1, dt * 5) }
       p.stride += p.speed * dt
       if (d < 30) this.near.push(p)
     }

@@ -1,12 +1,12 @@
 import { useRef, useState } from "react"
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight, ArrowUp } from "lucide-react"
 import { MD_CTX, readmeHeadings, renderMarkdown } from "./GithubReadme"
 import { POSTS, getPost } from "../data/posts"
 import { formatDate } from "../data/content"
 import { BLOG_META, postMeta } from "../data/pages"
 import { usePageMeta } from "../lib/pageMeta"
 import PageBar from "./PageBar"
-import Rise from "./Rise"
+import ReadingCat from "./ReadingCat"
 import SectionHead from "./SectionHead"
 import Shot from "./Shot"
 import BlogTimeline from "./BlogTimeline"
@@ -55,16 +55,6 @@ export default function BlogPage({ slug }) {
   return (
     <main id="main" tabIndex={-1} className="scene page">
       {bar}
-      {scenario ? (
-        <div className="shot">
-          <picture>
-            <source media="(max-width: 600px)" srcSet={`/blog/${scenario.cover}-small.webp`} />
-            <img src={`/blog/${scenario.cover}.webp`} alt={scenario.alt} width="1440" height="810" />
-          </picture>
-        </div>
-      ) : (
-        <Shot name="blog" film="wide" eager />
-      )}
       <div className="column">
         <article className="post" ref={articleRef}>
           <BlogReadingGuide key={"guide-" + post.slug} articleRef={articleRef} />
@@ -72,7 +62,7 @@ export default function BlogPage({ slug }) {
             <p>
               <time dateTime={post.date}>{formatDate(post.date)}</time>, {post.minutes} min read
             </p>
-            <Rise as="h1" text={post.title} className="post-title" />
+            <h1 className="post-title" tabIndex={-1}>{post.title}</h1>
             {post.summary && <p className="head-aside">{post.summary}</p>}
             {post.tags.length > 0 && (
               <ul className="tags" aria-label="Tags">
@@ -82,9 +72,21 @@ export default function BlogPage({ slug }) {
               </ul>
             )}
           </header>
-          {scenario && <BlogScenario key={post.slug} scenario={scenario} />}
+          {scenario && (
+            <picture className="journal-art">
+              <source media="(max-width: 680px)" srcSet={`/blog/${scenario.cover}-small.webp`} />
+              <img src={`/blog/${scenario.cover}.webp`} alt={scenario.alt} width="1440" height="810" decoding="async" />
+            </picture>
+          )}
           <ArticleContents key={"contents-" + post.slug} body={post.body} />
           <div className="blog-body">{renderMarkdown(post.body, { ...MD_CTX, anchors: true })}</div>
+          {scenario && <BlogScenario key={post.slug} scenario={scenario} />}
+          <button type="button" className="quiet-link story-end" onClick={() => {
+            articleRef.current.querySelector("h1").focus({ preventScroll: true })
+            window.scrollTo({ top: 0 })
+          }}>
+            <ReadingCat /> Back to top <ArrowUp size={16} />
+          </button>
         </article>
         {post.series ? <SeriesNavigation post={post} /> : <PostList heading="More posts" posts={POSTS.filter((p) => p.slug !== post.slug).slice(0, 3)} />}
       </div>
@@ -110,7 +112,7 @@ function BlogIndex() {
           ))}
         </div>
       )}
-      {TRANSLOG.length > 0 && (!series || series === "Translog") && <BlogTimeline posts={TRANSLOG} />}
+      {TRANSLOG.length > 0 && series === "Translog" && <BlogTimeline posts={TRANSLOG} />}
       <p role="status" className="sr-only">
         {posts.length} posts
       </p>

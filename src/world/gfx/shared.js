@@ -82,7 +82,10 @@ vec3 envAt(vec3 d,float lod){ return textureLod(uEnv,envUV(d),lod).rgb; }
 vec3 mirrored(vec3 P,vec2 bend){ vec4 h=uReflectM*vec4(P-cameraPosition,0.); return textureLod(uReflect,clamp(h.xy/h.w*.5+.5+bend,.002,.998),0.).rgb; }
 
 float tap(sampler2DShadow m,vec3 c,vec2 r,float a){
-  // Eight taps on a turning spiral. Each frame turns it, and the anti-aliasing averages the frames.
+  // Keep the filter radius in shadow texels across all three graphics levels.
+  float resolution=float(textureSize(m,0).x);
+  r/=resolution;
+  if(resolution<1024. || uLite>.5) return texture(m,c);
   float s=0.; mat2 rot=mat2(cos(a),sin(a),-sin(a),cos(a));
   vec2 t0=rot*vec2(.35,0.),t1=rot*vec2(-.45,.41),t2=rot*vec2(.07,-.79),t3=rot*vec2(.56,.73);
   s+=texture(m,vec3(c.xy+t0*r,c.z))+texture(m,vec3(c.xy+t1*r,c.z));
@@ -93,11 +96,11 @@ float sunShadow(vec3 P,vec3 N){
   float a=ign(gl_FragCoord.xy)*6.2831853;
   vec3 c=(uShM[0]*vec4(P+N*uShBias.x,1.)).xyz;
   vec3 e=abs(c-.5);
-  if(max(max(e.x,e.y),e.z)<.485) return tap(uSh0,c,vec2(1.6/1024.),a);
+  if(max(max(e.x,e.y),e.z)<.485) return tap(uSh0,c,vec2(1.6),a);
   c=(uShM[1]*vec4(P+N*uShBias.y,1.)).xyz; e=abs(c-.5);
-  if(max(max(e.x,e.y),e.z)<.485) return tap(uSh1,c,vec2(1.4/1024.),a);
+  if(max(max(e.x,e.y),e.z)<.485) return tap(uSh1,c,vec2(1.4),a);
   c=(uShM[2]*vec4(P+N*uShBias.z,1.)).xyz; e=abs(c-.5);
-  if(max(max(e.x,e.y),e.z)<.495) return tap(uSh2,c,vec2(1.2/1024.),a);
+  if(max(max(e.x,e.y),e.z)<.495) return tap(uSh2,c,vec2(1.2),a);
   return 1.;
 }
 // How much open sky a point sees. Between towers the street is darker than the roofs.
@@ -127,7 +130,8 @@ vec3 headlights(vec3 P,vec3 N){
   vec3 l=d/r; vec3 side=normalize(cross(uHeadDir,vec3(0,1,0)));
   float f=dot(l,uHeadDir); if(f<.55) return vec3(0.);
   float x=dot(l,side)/f,y=l.y/f+.012;
-  float beam=exp(-x*x*7.)*(.55+.45*exp(-pow(abs(x)-.12,2.)*60.));
+  float offset=abs(x)-.12;
+  float beam=exp(-x*x*7.)*(.55+.45*exp(-offset*offset*60.));
   beam*=smoothstep(.055,-.03,y)*(.35+.65*smoothstep(-.42,-.05,y));
   float a=beam/(1.+r*.09+r*r*.0042)*smoothstep(95.,60.,r)*smoothstep(.0,1.2,r);
   return vec3(1.,.95,.86)*a*uHead*max(dot(N,-l)*.85+.15,0.);

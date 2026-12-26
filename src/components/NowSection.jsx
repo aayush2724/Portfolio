@@ -2,6 +2,7 @@ import { useRef } from "react"
 import { useInView } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import Reveal from "./Reveal"
+import ReadingCat from "./ReadingCat"
 import SectionHead from "./SectionHead"
 import { MD_CTX, renderMarkdown } from "./GithubReadme"
 import { NOW, POSTS } from "../data/posts"
@@ -39,7 +40,7 @@ export default function NowSection() {
   const latest = POSTS.slice(0, 3)
   return (
     <section id="now" className="scene">
-      <SectionHead id="now" title="Now" aside="What I'm actually doing at the moment, not a bio." />
+      <SectionHead id="now" title="Now" />
       <div className="column">
         {NOW.updated && <Tuner date={NOW.updated} />}
         <div className="now-rows">
@@ -58,7 +59,7 @@ export default function NowSection() {
             <div>
               <h3>Recent writing</h3>
               <a href="/blog" className="quiet-link">
-                All posts <ArrowRight size={18} strokeWidth={1.75} />
+                <ReadingCat /> All posts <ArrowRight size={18} strokeWidth={1.75} />
               </a>
             </div>
             <ol>

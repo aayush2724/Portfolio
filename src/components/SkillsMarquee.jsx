@@ -3,13 +3,13 @@ import { motion } from "framer-motion"
 import { ArrowRight, X } from "lucide-react"
 import SectionHead from "./SectionHead"
 import ToolRow from "./ToolRow"
-import { Stagger, StaggerItem } from "./Reveal"
-import { useLowPower, usePrefersReducedMotion } from "../context/motion"
+import Reveal from "./Reveal"
+import { useLowPower } from "../context/motion"
 import { filterProjectsBySkills, countProjectsForSkill } from "../data/featuredProjects"
 
 /**
  * The stack as five classes at the Tech school. A card runs its small demo
- * under the pointer (once, on arrival, where there is no pointer) and opens a
+ * under the pointer on capable devices and opens a
  * sheet with every tool; a tool there shows the projects built with it.
  */
 const STACK = [
@@ -218,9 +218,7 @@ const DEMOS = { ui: DemoUI, api: DemoApi, sort: DemoSort, agent: DemoAgent, depl
 
 function StackCard({ cat, onOpen }) {
   const lowPower = useLowPower()
-  const reduced = usePrefersReducedMotion()
   const [hovered, setHovered] = useState(false)
-  const [seen, setSeen] = useState(false)
   const Demo = DEMOS[cat.demo]
   const rest = cat.skills.length - 6
   return (
@@ -232,13 +230,12 @@ function StackCard({ cat, onOpen }) {
       onClick={() => onOpen(cat)}
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
-      onViewportEnter={() => setSeen(true)}
     >
       <span className="muted">{cat.label}</span>
       <h3>{cat.headline}</h3>
-      <div className="h-10 my-6">
-        <Demo active={reduced || (lowPower ? seen : hovered)} />
-      </div>
+      {!lowPower && <div className="skill-demo h-10 my-6">
+        <Demo active={hovered} />
+      </div>}
       <p>
         {cat.skills.slice(0, 6).join(", ")} <b>and {rest} more</b>
       </p>
@@ -266,16 +263,16 @@ export default function SkillsMarquee() {
 
   return (
     <section id="skills" className="scene">
-      <SectionHead id="skills" title="Skills" aside="Open a discipline to see every tool in it and what I built with them." />
+      <SectionHead id="skills" title="Skills" aside="Choose a skill to see where I’ve used it." />
       <div className="column">
         <ToolRow />
-        <Stagger className="skill-cards">
+        <div className="skill-cards">
           {STACK.map((cat) => (
-            <StaggerItem key={cat.label}>
+            <Reveal key={cat.label}>
               <StackCard cat={cat} onOpen={show} />
-            </StaggerItem>
+            </Reveal>
           ))}
-        </Stagger>
+        </div>
       </div>
 
       <dialog ref={sheet} data-lenis-prevent="" aria-labelledby="skill-title" className="sheet skill-sheet">

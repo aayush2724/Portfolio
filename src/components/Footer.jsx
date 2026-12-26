@@ -1,36 +1,34 @@
-import { useEffect, useState } from "react"
+import { useIstClock } from "../context/useIstClock"
 import { ArrowUp, CarFront } from "lucide-react"
+import ReadingCat from "./ReadingCat"
 import Shot from "./Shot"
 
-const clock = () => new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Calcutta", hour: "2-digit", minute: "2-digit", second: "2-digit" })
-
-/** The end of the page: the sun comes up over the bay while the visitor reads the small print. */
 export default function Footer() {
-  const [time, setTime] = useState(clock)
-  useEffect(() => {
-    const interval = setInterval(() => setTime(clock()), 1000)
-    return () => clearInterval(interval)
-  }, [])
-
+  const time = useIstClock()
   return (
     <footer className="end">
       <Shot name="dawn" film="wide" once />
-      <div className="ways column">
-        <button type="button" className="btn big" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-          <ArrowUp size={18} strokeWidth={1.75} /> Back to top
-        </button>
-        <a href="/#world" className="btn go big">
-          <CarFront size={18} strokeWidth={1.75} /> Drive the 3D city
-        </a>
+      <div className="column">
+        <p className="end-note">Thanks for riding <em>along.</em></p>
+        <div className="ways">
+          <a href="/#world" className="btn go">
+            <CarFront size={18} /> Drive the 3D city
+          </a>
+          <a className="quiet-link" href="#hero">
+            Back to top <ArrowUp size={17} />
+          </a>
+        </div>
+        <nav className="end-links" aria-label="Footer">
+          <a href="#projects">Projects</a>
+          <a href="/blog">Blog <ReadingCat /></a>
+          <a href="/resume.pdf" download="Aayush_Kumar_Resume.pdf">Resume</a>
+          <a href="/privacy">Privacy</a>
+        </nav>
+        <div className="end-line">
+          <span>© {new Date().getFullYear()} Aayush Kumar</span>
+          <span className="end-clock"><i className="dot" /> Mysore · {time} IST</span>
+        </div>
       </div>
-      <p className="end-line column">
-        <span>© {new Date().getFullYear()} Aayush Kumar</span>
-        <span>Built with React, Vite, Framer Motion & Three.js</span>
-        <a href="/privacy">Privacy</a>
-        <span className="end-clock">
-          <i className="dot" /> India {time}
-        </span>
-      </p>
     </footer>
   )
 }

@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { BookOpen, Play } from "lucide-react";
 import PageLoading from "./components/PageLoading";
 import Title from "./components/Title";
-import { reducedMotion } from "./context/motion";
+import { lowPowerNow } from "./context/motion";
 import { legacyPath, onLinkClick, parseRoute } from "./lib/route";
 import "./components/island.css"; // here and not in Island.jsx, because the loading screen wears it too
 
@@ -20,7 +20,7 @@ function currentRoute() {
 
 /** Between the city and the text version one picture melts into the other. */
 function melt(show) {
-  if (!document.startViewTransition || reducedMotion()) return show();
+  if (!document.startViewTransition || lowPowerNow()) return show();
   document.startViewTransition(async () => {
     flushSync(show);
     // The other side may still be on its way. Without its title there is nothing to melt into.

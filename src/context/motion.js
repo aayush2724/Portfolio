@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 
-const asks = (query) => typeof window !== "undefined" && window.matchMedia(query).matches
+const asks = (query) => queries?.[WATCHED.indexOf(query)]?.matches ??
+  (typeof window !== "undefined" && Boolean(window.matchMedia?.(query)?.matches))
 
 /** What the visitor chose for the text version: "full", "calm" or "off" (lib/look.js). Undefined anywhere else. */
 const chosen = () => (typeof document === "undefined" ? undefined : document.documentElement.dataset.motion)
@@ -32,29 +33,28 @@ export const lowPowerNow = () => chosen() === "calm" || coarsePointer() || small
 
 const WATCHED = ["(pointer: coarse)", "(prefers-reduced-motion: reduce)", "(max-width: 767px)"]
 
-/** Keeps one of the answers above current while the screen, the device or the visitor's choice changes. */
-function useAnswer(read) {
-  const [answer, setAnswer] = useState(read)
-  useEffect(() => {
-    const update = () => setAnswer(read())
-    const queries = WATCHED.map((query) => window.matchMedia(query))
-    update()
-    queries.forEach((mq) => mq.addEventListener("change", update))
-    window.addEventListener("look", update)
-    return () => {
-      queries.forEach((mq) => mq.removeEventListener("change", update))
-      window.removeEventListener("look", update)
+// The whole page shares one set of media listeners, even with dozens of shots and cards.
+const listeners = new Set()
+let queries
+function changed() {
+  for (const notify of listeners) notify()
+}
+function subscribe(notify) {
+  if (!listeners.size) {
+    queries = window.matchMedia ? WATCHED.map((query) => window.matchMedia(query)) : []
+    queries.forEach((mq) => mq.addEventListener?.("change", changed))
+    window.addEventListener("look", changed)
+  }
+  listeners.add(notify)
+  return () => {
+    listeners.delete(notify)
+    if (!listeners.size) {
+      queries.forEach((mq) => mq.removeEventListener?.("change", changed))
+      queries = undefined
+      window.removeEventListener("look", changed)
     }
-  }, [read])
-  return answer
+  }
 }
 
-/** Returns true if nothing should move. Use to disable heavy effects. */
-export const usePrefersReducedMotion = () => useAnswer(reducedMotion)
-
-/**
- * Single switch for "strip the expensive candy".
- * Gates scroll-linked transforms, infinite loops, blurs and blend modes that
- * a phone GPU cannot composite at 60fps.
- */
-export const useLowPower = () => useAnswer(lowPowerNow)
+export const usePrefersReducedMotion = () => useSyncExternalStore(subscribe, reducedMotion)
+export const useLowPower = () => useSyncExternalStore(subscribe, lowPowerNow)

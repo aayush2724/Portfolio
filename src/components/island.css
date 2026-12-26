@@ -220,14 +220,13 @@
   animation: letter 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--ago) + var(--n) * 40ms + 100ms) both;
 }
 .splash > :not(h1),
-.hero-copy > :not(h1),
-.hero-foot {
+.hero-copy > :not(h1) {
   animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--ago) + 520ms) both;
 }
 :is(.splash, .hero-copy) > p {
   animation-delay: calc(var(--ago) + 600ms);
 }
-:is(.splash > .actions, .hero-copy > .ways, .hero-foot) {
+:is(.splash > .actions, .hero-copy > .ways) {
   animation-delay: calc(var(--ago) + 680ms);
 }
 @keyframes letter {
@@ -943,6 +942,24 @@
   font: inherit;
   resize: vertical;
 }
+.island dialog .cafe-message label {
+  display: block;
+  margin: 12px 0 6px;
+}
+.island dialog .cafe-message input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: #07090c;
+  color: var(--fg);
+  font: inherit;
+}
+.island dialog .cafe-message small {
+  display: block;
+  margin-top: 8px;
+}
 .island dialog ol {
   padding-left: 1.4em;
   list-style: decimal;
@@ -1245,7 +1262,7 @@
   .splash h1 {
     font-size: 21vh;
   }
-  .splash p {
+  .splash p:not([role="alert"]) {
     display: none;
   }
   .splash h2 {
@@ -1283,9 +1300,14 @@
   }
 }
 
+.splash:has(.graphics-details) {
+  max-height: 88%;
+  overflow-y: auto;
+}
 .graphics-details {
+  flex-basis: 100%;
+  min-width: 0;
   max-width: 34rem;
-  margin: 12px 0;
   color: var(--muted);
   font-size: .85rem;
 }
@@ -1297,6 +1319,8 @@
 }
 .graphics-details code {
   display: block;
+  max-height: 24vh;
+  overflow-y: auto;
   overflow-wrap: anywhere;
   padding: 10px;
   border: 1px solid var(--edge);

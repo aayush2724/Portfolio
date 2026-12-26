@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { ArrowLeft, ArrowRight, Search, Wrench } from "lucide-react"
+import { ArrowLeft, ArrowRight, Search } from "lucide-react"
 import ProjectStage, { webpSrcSet } from "./ProjectStage"
 import SectionHead from "./SectionHead"
 import CaseStudyModal from "./CaseStudyModal"
-import { reducedMotion } from "../context/motion"
+import { lowPowerNow, reducedMotion } from "../context/motion"
 import { navigate } from "../lib/route"
 import { getCaseStudyByName } from "../data/caseStudies"
 import { filterProjectsBySkills } from "../data/featuredProjects"
@@ -35,7 +35,7 @@ function openCaseStudy(id) {
   const go = () => {
     navigate(`/work/${id}`)
   }
-  if (!document.startViewTransition || reducedMotion()) return go()
+  if (!document.startViewTransition || lowPowerNow()) return go()
   document.startViewTransition(() => {
     go()
     if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true })
@@ -122,6 +122,7 @@ export default function ProjectsBold() {
 
   // Warm the case-study chunk while idle, so the first morph isn't waiting on a download.
   useEffect(() => {
+    if (lowPowerNow()) return
     const ric = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500))
     const id = ric(() => import("./CaseStudyPage"))
     return () => (window.cancelIdleCallback || clearTimeout)(id)
@@ -271,12 +272,6 @@ export default function ProjectsBold() {
             </button>
           </nav>
         )}
-        <p className="note">
-          <Wrench size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span>
-            Some live demos may be offline. You can still browse the code and case studies.
-          </span>
-        </p>
       </div>
 
       <CaseStudyModal project={selectedProject} onClose={() => setSelectedProject(null)} />

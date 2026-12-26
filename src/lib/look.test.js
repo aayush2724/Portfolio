@@ -18,6 +18,12 @@ it("keeps every colour readable on every ground, the awkward ones included", () 
     }
 })
 
+it("defaults to snow while respecting saved weather", () => {
+  expect(checked(null).weather).toBe("snow")
+  expect(checked({ weather: "clear" }).weather).toBe("clear")
+  expect(checked({ weather: "rain" }).weather).toBe("rain")
+})
+
 it("ignores whatever does not belong in a saved look", () => {
   expect(checked(null)).toEqual(NORMAL)
   expect(checked({ color: "url(evil)", paint: 7, ground: "constructor", letters: "comic", motion: "off" })).toEqual({ ...NORMAL, motion: "off" })

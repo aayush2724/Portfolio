@@ -32,10 +32,10 @@ export default class City {
     this.scatter = new Scatter(engine)
     this.things = things
     this.materials = {
-      walls: facade(),
+      walls: facade(engine.cityDetail),
       things: built(),
       copies: built(), // the same look, kept apart because three re-checks a shader each time it goes from single to repeated meshes
-      ground: groundMaterial(),
+      ground: groundMaterial(engine.cityDetail),
       tinted: built({ vertHead: "attribute vec4 extra;", vertex: "vTone.rgb*=sqrt(extra.rgb);" }),
       cloth: built({ vertHead: "attribute vec4 extra;", vertex: "if(kind.w>.001) vTone.rgb*=sqrt(extra.rgb);" }),
       // Each lamp works out from the clock whether it is lit, by the same rule the traffic obeys.
@@ -83,7 +83,7 @@ export default class City {
   /** Builds block by block, so loading can show progress. */
   *build() {
     const { engine, things, materials, scatter, plants: leafy } = this
-    const walls = new Walls(), extra = new Build(), marks = landmarks(walls, extra)
+    const walls = new Walls(), extra = new Build(), marks = landmarks(walls, extra, engine.cityDetail)
     yield 0.05
     this.mesh(walls.geometry(), materials.walls)
     for (const g of tiles(extra.geometry(), 260)) this.mesh(g, materials.things)
@@ -98,8 +98,8 @@ export default class City {
     this.sea.layers.enable(2)
     this.sea.renderOrder = 7
     yield 0.2
-    this.mesh(deckGeometry(), deckMaterial(), { cast: false, order: 4 })
-    for (const g of structure()) this.mesh(g, materials.things)
+    this.mesh(deckGeometry(), deckMaterial(engine.cityDetail), { cast: false, order: 4 })
+    for (const g of structure(engine.cityDetail)) this.mesh(g, materials.things)
     this.mesh(hillSign(), materials.things)
     yield 0.25
     this.mesh(harbour(), materials.things)

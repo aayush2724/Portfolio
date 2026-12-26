@@ -18,19 +18,24 @@ function Film({ src, once }) {
     const run = () => here && !el.ended && el.play().catch(() => {})
     const watch = new IntersectionObserver(([e]) => {
       here = e.isIntersecting
-      if (here) run()
-      else el.pause()
+      if (here) {
+        run()
+        window.addEventListener("scroll", onScroll, { passive: true })
+      } else {
+        window.removeEventListener("scroll", onScroll)
+        clearTimeout(rest)
+        rest = 0
+        el.pause()
+      }
     })
     const onScroll = () => {
-      el.pause()
+      if (!here) return
+      if (!rest) el.pause()
       clearTimeout(rest)
-      rest = setTimeout(run, 140)
+      rest = setTimeout(() => { rest = 0; run() }, 140)
     }
-    approach.observe(el)
-    if (near) {
-      watch.observe(el)
-      window.addEventListener("scroll", onScroll, { passive: true })
-    }
+    if (!near) approach.observe(el)
+    else watch.observe(el)
     return () => {
       approach.disconnect()
       watch.disconnect()
@@ -52,11 +57,11 @@ function Film({ src, once }) {
  * `film` says there is a moving version: "wide" for large screens only, "both" for phones too. With `once` it ends on the picture.
  */
 export default function Shot({ name, large = false, eager = false, film = "", once = false, className = "", onLoad, children }) {
-  const { time, weather } = useLook()
+  const { time, weather, motion } = useLook()
   const still = usePrefersReducedMotion(), light = useLowPower()
   const at = pictures(time)
   const upright = typeof window !== "undefined" && window.matchMedia("(max-aspect-ratio: 1/1)").matches
-  const moving = film && time === "night" && !navigator.connection?.saveData && (film === "both" && upright ? !still && document.documentElement.dataset.motion !== "calm" : !light && !upright)
+  const moving = film && time === "night" && !navigator.connection?.saveData && (!upright || film === "both") && (!light || motion === "full")
   return (
     <div className={`shot ${className}`} aria-hidden="true">
       <picture>
@@ -69,7 +74,7 @@ export default function Shot({ name, large = false, eager = false, film = "", on
       {weather !== "clear" && !still && (
         <>
           <i className="fall" />
-          <i className="fall near" />
+          {!light && <i className="fall near" />}
         </>
       )}
     </div>

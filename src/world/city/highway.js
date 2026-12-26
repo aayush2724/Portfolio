@@ -31,9 +31,10 @@ export function deckGeometry() {
   return g
 }
 
-export const deckMaterial = () =>
+export const deckMaterial = (detail) =>
   material({
     name: "deck",
+    defines: detail ? { ROAD_DETAIL: 1 } : {},
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -4,
@@ -49,12 +50,31 @@ else { lane=(fract((a-first)/wide)-.5)*wide; for(float k=1.;k<lanes;k++) paint=m
   float mid=vSort.z>.5?bandAA(a-first+.12,.07,px):bandAA(a-.14,.055,px); if(mid>paint){ paint=mid; yellow=1.; } }
 tarmac(s,p,px,lane,half_-a,paint,yellow);
 if(vSort.w>.5){ float joint=bandAA((fract(vLane.y/40.)-.5)*40.,.09,px); s.alb=mix(s.alb,vec3(.02),joint); // expansion joints
-  float t=(fract(vLane.y/40.)-.5)*40.; float pool=exp(-t*t/90.)*(.35+.65*exp(-pow(a-5.,2.)/40.)); s.emit=s.alb*vec3(1.,.62,.32)*pool*uNight*1.05; }
+  float t=(fract(vLane.y/40.)-.5)*40.,offset=a-5.;
+  float pool=exp(-t*t/90.)*(.35+.65*exp(-offset*offset/40.));
+  s.emit=s.alb*vec3(1.,.62,.32)*pool*uNight*1.05;
+#ifdef ROAD_DETAIL
+  if(uLite<.5 && px<.32){
+    // Steel lips either side of the rubber expansion seal.
+    float lip=bandAA(abs(t)-.115,.036,px);
+    s.alb=mix(s.alb,vec3(.23,.22,.2),lip);
+    s.metal=mix(s.metal,.8,lip);
+    s.rough=mix(s.rough,.32,lip);
+    // Reflectors sit in the gaps between dashes, with amber along the median.
+    float acrossLane=a<2.?abs(a-.88):abs(abs(lane)-wide*.5);
+    float stud=bandAA(acrossLane,.082,px)*bandAA(mod(vLane.y,12.)-6.,.065,px)
+      *(1.-smoothstep(.09,.32,px));
+    vec3 lens=a<2.?vec3(1.,.48,.055):vec3(.88,.93,1.);
+    s.alb=mix(s.alb,lens*.65,stud);
+    if(stud>0.) s.emit+=lens*stud*uNight*(.16+1.8*min(1.,lum(headlights(P,s.N))));
+  }
+#endif
+}
 soak(s,p,px,half_-a,0.);`,
   })
 
 /** Walls, girders, pillars and the suspension bridge. Returns one mesh per stretch, so hidden ones are skipped. */
-export function* structure() {
+export function* structure(detail) {
   const wall = ["#b9b5ab", { rough: 0.9, surface: "concrete" }], girder = ["#8f8c84", { rough: 0.9, surface: "concrete" }]
   for (const r of ribbons) {
     if (!r.raised) continue
@@ -95,10 +115,10 @@ export function* structure() {
     }
     if (b.index.length) yield b.geometry()
   }
-  yield* bridge()
+  yield* bridge(detail)
 }
 
-function* bridge() {
+function* bridge(detail) {
   const { points } = ribbons[0], span = points.map((p, i) => ({ p, i })).filter(({ p }) => p[2] > 300 && Math.abs(p[0]) < 420), red = ["#8e2f22", { rough: 0.55, metal: 0.2 }], top = 112
   const tower = (x) => span.reduce((a, b) => (Math.abs(b.p[0] - x) < Math.abs(a.p[0] - x) ? b : a))
   const west = tower(-190), east = tower(190), O = 14.6
@@ -110,6 +130,25 @@ function* bridge() {
     }
     for (const [y, h] of [[p[1] - 5.5, 3], [58, 4], [84, 4], [top - 5, 5]]) b.box(0, y, 0, O * 2 - 3, h, 3.4)
     for (const [lo, hi] of [[p[1] + 8, 58], [62, 84]]) for (const s of [-1, 1]) b.tube([-O * s + 1.6 * s, lo, 0], [O * s - 1.6 * s, hi, 0], 0.7, 0.7, 6, false)
+    if (detail) {
+      for (const side of [-1, 1]) {
+        const x = side * O
+        // Cable saddle and the flanges of the tower legs.
+        b.paint("#56231f", { metal: 0.45 }).box(x, top, 0, 2.4, 0.55, 4.8)
+        for (const face of [-1, 1]) for (const edge of [-1, 1]) {
+          b.paint("#ac4130", { metal: 0.25 })
+            .box(x + edge * 1.57, p[1] - 2, face * 2.6, 0.27, top - p[1] - 26, 0.24)
+            .box(x + edge * 1.31, top - 28, face * 2.2, 0.24, 28, 0.2)
+        }
+      }
+      for (const y of [62, 88]) {
+        b.paint("#63251d").box(0, y, 0, 2 * O, 0.22, 5.9)
+        for (const z of [-2.86, 2.86]) {
+          b.box(0, y + 1.2, z, 2 * O, 0.09, 0.09)
+          for (let x = -12; x <= 12; x += 3) b.box(x, y + 0.2, z, 0.09, 1, 0.09)
+        }
+      }
+    }
     b.paint("#ff2a1a", { glow: 0.95 })
     for (const s of [-1, 1]) b.box(s * O, top, 0, 0.9, 0.9, 0.9)
     yield b.geometry()
@@ -120,11 +159,23 @@ function* bridge() {
     let last = null
     for (const { p, i } of span) {
       const [nx, nz] = across(points, i, true), x = p[0], w = west.p[0], e = east.p[0], mid = (w + e) / 2, half = (e - w) / 2
-      const hang = x > w && x < e ? p[1] + 4.5 + (top - 36) * ((x - mid) / half) ** 2 : null
-      const y = hang ?? Math.max(p[1] + 1.2, top - (top - 20) * Math.pow(Math.min(1, (Math.abs(x - mid) - half) / 205), 0.82))
+      const hang = x > w && x < e ? 35.5 + (top - 35.5) * ((x - mid) / half) ** 2 : null
+      const approach = x <= w ? (w - x) / (w - span[0].p[0]) : (x - e) / (span.at(-1).p[0] - e)
+      const y = hang ?? top - (top - p[1]) * Math.pow(approach, 0.82)
       const at = [x + nx * s * O, y, p[2] + nz * s * O]
       if (last) b.paint(...red).tube(last, at, 0.42, 0.42, 6, false)
-      if (y - p[1] > 2) b.paint("#7c4338", { rough: 0.6 }).tube([at[0], p[1], at[2]], at, 0.07, 0.07, 4, false)
+      if (p === span[0].p || p === span.at(-1).p) {
+        b.paint(...red).box(at[0], y - 1.6, at[2], 4.6, 3.2, 4.6)
+      } else if (y - p[1] > 2) {
+        // Anchor each hanger back into the deck edge.
+        const foot = [at[0], p[1] - 0.45, at[2]]
+        b.paint(...red).tube([x + nx * s * 12, p[1] - 0.45, p[2] + nz * s * 12], foot, 0.33, 0.33, 4)
+        if (detail) {
+          b.paint("#572826", { metal: 0.55 }).box(at[0], y - 0.57, at[2], 1.02, 1.08, 1.02)
+          b.paint("#98382a").box(foot[0], foot[1] - 0.32, foot[2], 0.68, 0.88, 0.68)
+        }
+        b.paint("#7c4338", { rough: 0.6 }).tube(foot, at, 0.07, 0.07, 4, false)
+      }
       b.paint("#ffe2b0", { glow: 0.36 }).box(at[0], y + 0.4, at[2], 0.3, 0.3, 0.3)
       last = at
     }

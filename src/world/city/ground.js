@@ -70,13 +70,19 @@ void tarmac(inout Surf s,vec2 p,float px,float lane,float gutter,float paint,flo
   vec4 a=colorAt(0.,p),b=colorAt(0.,p.yx*.31+7.3); vec4 n=texture(uRelief,vec3(p/3.2,0.)); float big=vnoise(p*.071)*.6+vnoise(p*.23+9.)*.4;
   vec3 c=mix(vec3(.066,.065,.064),a.rgb*a.rgb*(b.rgb*b.rgb/.075),.55)*mix(.75,1.4,big); s.rough=a.a; vec2 k=n.xy*2.-1.; s.ao*=mix(1.,n.a,.6);
   // Tyres polish two tracks per lane; oil drips between them.
-  float track=exp(-pow((abs(lane)-.82)/.32,2.)); c*=1.-.16*track+.1*(1.-track)*big; s.rough-=.07*track; c*=1.-.28*exp(-pow(lane/.3,2.))*smoothstep(.5,.8,vnoise(p*vec2(.4,.4)+3.));
+  float tyre=(abs(lane)-.82)/.32,track=exp(-tyre*tyre);
+  c*=1.-.16*track+.1*(1.-track)*big; s.rough-=.07*track;
+  c*=1.-.28*exp(-lane*lane/.09)*smoothstep(.5,.8,vnoise(p*vec2(.4,.4)+3.));
   // Repairs: squared-off patches with a tar seam.
   vec2 cell=floor(p/vec2(17.,13.)),q=fract(p/vec2(17.,13.))*vec2(17.,13.); vec3 h=hash32(cell+5.); vec2 half_=vec2(1.2+3.6*h.x,.8+2.2*h.y),o=abs(q-vec2(8.5,6.5)-(h.yz-.5)*5.)-half_; float e=max(o.x,o.y);
   if(h.z>.45){ c=mix(c,c*mix(.62,1.35,h.x),clamp(-e/px+.5,0.,1.)); float seam=bandAA(e,.035,px); c=mix(c,vec3(.012),seam*.85); s.rough=mix(s.rough,.42,seam); }
-  // Cracks, some filled with tar.
+#ifdef ROAD_DETAIL
+  // Cracks, some filled with tar. Skip the noise grid once the lines fade out.
+  if(px<.35 && uLite<.5){
   vec2 w=p*.17+vec2(fbm(p*.5),fbm(p*.5+31.))*.5; vec2 i=floor(w),f=fract(w); float d1=9.,d2=9.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 g=vec2(x,y),r=g+hash22(i+g)-f; float d=dot(r,r); if(d<d1){ d2=d1; d1=d; } else if(d<d2) d2=d; }
-  float line=sqrt(d2)-sqrt(d1),old=smoothstep(.5,.66,vnoise(p*.045+20.)); float crack=clamp((.016+.02*vnoise(p*2.)-line)/(px*.2)+.5,0.,1.)*old*smoothstep(.35,.08,px); c=mix(c,vec3(.01),crack*.9); k*=1.-crack; s.rough=mix(s.rough,.4,crack*step(.5,h.x));
+  float line=sqrt(d2)-sqrt(d1),old=smoothstep(.5,.66,vnoise(p*.045+20.)); float crack=clamp((.016+.02*vnoise(p*2.)-line)/(px*.2)+.5,0.,1.)*old*(1.-smoothstep(.08,.35,px)); c=mix(c,vec3(.01),crack*.9); k*=1.-crack; s.rough=mix(s.rough,.4,crack*step(.5,h.x));
+  }
+#endif
   c=mix(c,vec3(.115,.1,.08)*(.7+.6*big),.55*smoothstep(1.1,.0,gutter)); // dust settles at the edges
   // Lane paint is thick, bright and scuffed.
   float scuff=smoothstep(.22,.52,vnoise(p*5.1)*.5+vnoise(p*1.1+4.)*.35+a.r*.9)*(1.-.45*track); paint*=scuff; c=mix(c,mix(vec3(.62,.61,.57),vec3(.62,.4,.05),yellow),paint*.88); s.rough=mix(s.rough,.55,paint); k*=1.-.6*paint;
@@ -88,7 +94,7 @@ void tarmac(inout Surf s,vec2 p,float px,float lane,float gutter,float paint,flo
 void soak(inout Surf s,vec2 p,float px,float gutter,float porous){
   if(uWet<.01) return; float low=fbm(p*.085)*.75+fbm(p*.42+11.)*.32+.12*smoothstep(1.6,.2,gutter); float pool=smoothstep(.61-.17*uWet,.68-.14*uWet,low)*uWet*(1.-porous);
   s.alb*=mix(1.,mix(.52,.8,s.metal),uWet); s.rough=mix(mix(s.rough,.34+.12*(s.rough-.8),uWet*.9),.035,pool); s.alb*=1.-.4*pool; s.f0=mix(s.f0,vec3(.03),uWet);
-  vec3 up=vec3(0,1,0); vec2 rip=vec2(0.); if(uRain>.01&&uLite<.5&&px<.08) for(int i=0;i<2;i++){ vec2 g=p*(2.1+float(i)*.9)+float(i)*3.7,c=floor(g),f=fract(g)-.5; float t=fract(uTime*(1.3+.4*float(i))+hash2(c)); f-=(hash22(c+floor(uTime*(1.3+.4*float(i))+hash2(c)))-.5)*.6; float r=length(f); float ring=sin((r-t*.45)*46.)*exp(-pow((r-t*.45)*13.,2.))*(1.-t); rip+=f/max(r,1e-3)*ring; }
+  vec3 up=vec3(0,1,0); vec2 rip=vec2(0.); if(uRain>.01&&uLite<.5&&px<.08) for(int i=0;i<2;i++){ vec2 g=p*(2.1+float(i)*.9)+float(i)*3.7,c=floor(g),f=fract(g)-.5; float t=fract(uTime*(1.3+.4*float(i))+hash2(c)); f-=(hash22(c+floor(uTime*(1.3+.4*float(i))+hash2(c)))-.5)*.6; float r=length(f); float ring=sin((r-t*.45)*46.)*exp(-169.*(r-t*.45)*(r-t*.45))*(1.-t); rip+=f/max(r,1e-3)*ring; }
   s.N=normalize(mix(s.N,up,mix(.55*uWet,.985,pool))+vec3(rip.x,0.,rip.y)*.35*uRain*(.3+.7*pool));
   if(uReflectOn>.5){ s.seen=vec4(mirrored(vP,s.N.xz*vec2(.09,-.16)*(1.-.4*s.rough)),smoothstep(.42,.22,s.rough)*smoothstep(.12,.45,uWet)*smoothstep(1.6,.5,abs(vP.y-uReflectY))); }
 }
@@ -103,9 +109,10 @@ void meadow(inout Surf s,vec2 p,vec3 T,vec3 B,float px,float big,float bare){
 `
 const list = (a) => a.map((v) => v.toFixed(1)).join(",")
 
-export const groundMaterial = () =>
+export const groundMaterial = (detail) =>
   material({
     name: "ground",
+    defines: detail ? { ROAD_DETAIL: 1 } : {},
     vary: "flat varying vec4 vZone; varying float vSort;",
     vertHead: "attribute vec4 zone; attribute float sort;",
     vertex: "vZone=zone; vSort=sort;",

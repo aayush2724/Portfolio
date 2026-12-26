@@ -85,7 +85,7 @@ export default function Strings() {
         </svg>
       </div>
       <p>
-        My guitar, in standard tuning. Run the pointer across the strings.
+        Tap a string to play a note.
         <SoundToggle labelled />
       </p>
     </div>

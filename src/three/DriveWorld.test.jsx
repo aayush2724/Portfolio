@@ -4,7 +4,7 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import ErrorBoundary from "../components/ErrorBoundary"
 import DriveWorld from "./DriveWorld"
 
-const built = vi.hoisted(() => ({ tiers: [], reject: false, options: [] }))
+const built = vi.hoisted(() => ({ tiers: [], options: [] }))
 vi.mock("three", async (real) => ({
   ...(await real()),
   WebGLRenderer: class {
@@ -12,7 +12,6 @@ vi.mock("three", async (real) => ({
     extensions = { has: () => true }
     constructor(options) {
       built.options.push(options)
-      if (built.reject) throw new Error("Error creating WebGL context.")
     }
     getContext = () => ({ isContextLost: () => false })
     setSize() {}
@@ -34,12 +33,13 @@ vi.mock("../world/play/game", () => ({
 }))
 
 const lose = () => act(async () => void document.querySelector("canvas").dispatchEvent(new Event("webglcontextlost")))
-const city = () => act(async () => void render(<ErrorBoundary fallback="No 3D"><DriveWorld level="high" driver={{}} game={{}} /></ErrorBoundary>))
+const city = (level = "high", onError) => act(async () => void render(<ErrorBoundary onError={onError} fallback="No 3D"><DriveWorld level={level} driver={{}} game={{}} /></ErrorBoundary>))
+let getContext
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
   built.tiers.length = 0
   built.options.length = 0
-  built.reject = false
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({})
+  getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ isContextLost: () => false })
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} })
   vi.stubGlobal("requestAnimationFrame", () => 0)
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
@@ -47,6 +47,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -72,17 +73,73 @@ it("waits until someone looks at the page before it builds the city again", asyn
   expect(built.tiers).toHaveLength(2)
 })
 
-it("lets Three.js create the WebGL 2 context with the standard adapter", async () => {
+it("uses one WebGL 2 context for the renderer and respects the chosen graphics level", async () => {
   await city()
-  expect(built.options[0]).toMatchObject({ antialias: false, depth: false, stencil: false })
-  expect(built.options[0]).not.toHaveProperty("context")
-  expect(built.options[0]).not.toHaveProperty("powerPreference")
+  expect(getContext).toHaveBeenCalledTimes(1)
+  expect(getContext).toHaveBeenCalledWith("webgl2", { antialias: false, depth: false, stencil: false })
+  expect(built.options[0].context).toBe(getContext.mock.results[0].value)
   expect(built.tiers).toEqual(["high"])
 })
 
-it("shows the fallback when standard WebGL 2 creation fails", async () => {
-  built.reject = true
+it("recovers with browser defaults on a fresh canvas and skips the benchmark", async () => {
+  getContext.mockReturnValueOnce(null)
+  await city("auto")
+  expect(built.tiers).toEqual([])
+  await act(async () => { await vi.advanceTimersByTimeAsync(1500) })
+  expect(getContext.mock.calls[1]).toEqual(["webgl2"])
+  expect(getContext.mock.contexts[0]).not.toBe(getContext.mock.contexts[1])
+  expect(getContext).toHaveBeenCalledTimes(2)
+  expect(built.tiers).toEqual(["low"])
+  expect(document.querySelectorAll("canvas")).toHaveLength(1)
+})
+
+it("requests the low-power adapter first on Low", async () => {
+  await city("low")
+  expect(getContext).toHaveBeenCalledWith("webgl2", expect.objectContaining({ powerPreference: "low-power" }))
+  expect(built.tiers).toEqual(["low"])
+})
+
+it("waits for a visible tab and replaces a context lost before Three.js starts", async () => {
+  const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true)
+  getContext.mockReturnValueOnce({ isContextLost: () => true })
   await city()
+  expect(getContext).not.toHaveBeenCalled()
+  hidden.mockReturnValue(false)
+  await act(async () => void document.dispatchEvent(new Event("visibilitychange")))
+  expect(getContext).toHaveBeenCalledTimes(1)
+  expect(built.options).toHaveLength(0)
+  await act(async () => { await vi.advanceTimersByTimeAsync(1500) })
+  expect(built.tiers).toEqual(["high"])
+  expect(built.options[0].context).toBe(getContext.mock.results[1].value)
+})
+
+it("recovers if the browser throws on the first request and rejects the second", async () => {
+  getContext.mockImplementationOnce(() => { throw new DOMException("Adapter unavailable") }).mockReturnValueOnce(null)
+  await city("auto")
+  await act(async () => { await vi.advanceTimersByTimeAsync(1500) })
+  expect(getContext).toHaveBeenCalledTimes(3)
+  expect(built.tiers).toEqual(["low"])
+})
+
+it("stops retrying when the visitor leaves", async () => {
+  getContext.mockReturnValue(null)
+  await city()
+  cleanup()
+  await vi.advanceTimersByTimeAsync(2000)
+  expect(getContext).toHaveBeenCalledTimes(1)
+})
+
+it("reports the browser's reason after bounded WebGL 2 retries", async () => {
+  const onError = vi.fn()
+  getContext.mockImplementation(function () {
+    this.dispatchEvent(Object.assign(new Event("webglcontextcreationerror"), { statusMessage: "GPU unavailable" }))
+    return null
+  })
+  await city("high", onError)
+  await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
+  expect(getContext).toHaveBeenCalledTimes(3)
+  expect(getContext.mock.calls[2][1].powerPreference).toBe("low-power")
+  expect(onError.mock.calls[0][0]).toMatchObject({ message: "webgl-disabled", cause: "GPU unavailable" })
   expect(screen.getByText("No 3D")).toBeTruthy()
   expect(built.tiers).toEqual([])
 })

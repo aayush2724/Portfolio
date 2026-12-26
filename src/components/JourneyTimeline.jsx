@@ -29,14 +29,17 @@ export default function JourneyTimeline() {
   const carX = useTransform(scrollYProgress, [0, 1], [ends[0], ends[1] - travel])
   const skyX = useTransform(scrollYProgress, [0, 1], [0, -drift])
   const last = MILESTONES.length - 1
-  useMotionValueEvent(scrollYProgress, "change", (p) => setIndex(Math.round(p * last)))
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    if (travel) setIndex(Math.round(p * last))
+  })
 
   // How far the row must slide: its full width minus what the lane shows.
   useLayoutEffect(() => {
     const row = track.current
     const measure = () => {
       const width = row.parentElement.clientWidth
-      setTravel(Math.max(0, row.scrollWidth - width))
+      // On a phone the row scrolls horizontally on its own.
+      setTravel(Math.max(0, row.offsetWidth - width))
       setDrift(Math.max(0, sky.current.offsetWidth - width))
       const centre = (el) => el.offsetLeft + el.offsetWidth / 2 - 92
       setEnds([centre(row.firstElementChild), centre(row.lastElementChild)])
@@ -51,6 +54,11 @@ export default function JourneyTimeline() {
   function go(i) {
     const target = (i + MILESTONES.length) % MILESTONES.length
     setIndex(target)
+    const row = track.current
+    if (!travel && row.scrollWidth > row.clientWidth) {
+      row.scrollTo({ left: (target / last) * (row.scrollWidth - row.clientWidth), behavior: "instant" })
+      return
+    }
     const top = route.current.getBoundingClientRect().top + window.scrollY + (target / last) * travel
     if (window.__lenis) window.__lenis.scrollTo(top)
     else window.scrollTo?.({ top, behavior: "smooth" })
@@ -70,8 +78,8 @@ export default function JourneyTimeline() {
   )
   return (
     <section id="journey" className="scene">
-      <SectionHead id="journey" title="The journey" aside="From my first program in 2023 to now. Scroll to drive." />
-      <div ref={route} style={{ height: `calc(100svh + ${travel}px)` }}>
+      <SectionHead id="journey" title="The journey" aside="From my first program in 2023 to today." />
+      <div ref={route} style={{ height: travel ? `calc(100svh + ${travel}px)` : undefined }}>
         <div className="journey-pin">
           <motion.div ref={sky} className="journey-sky" style={{ x: skyX }} aria-hidden="true" />
           <div className="journey-tools column">
@@ -85,7 +93,11 @@ export default function JourneyTimeline() {
             {pager}
           </div>
           <div className="journey-lane">
-            <motion.ol ref={track} className="journey-cards" style={{ x }}>
+            <motion.ol ref={track} className="journey-cards" style={{ x }} onScroll={(event) => {
+              const row = event.currentTarget
+              const distance = row.scrollWidth - row.clientWidth
+              if (distance > 0) setIndex(Math.round(Math.max(0, Math.min(1, row.scrollLeft / distance)) * last))
+            }}>
               {MILESTONES.map((m, i) => (
                 <li key={m.title} className="journey-stop" data-here={i === index || undefined}>
                   <button
